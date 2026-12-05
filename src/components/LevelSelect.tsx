@@ -14,7 +14,7 @@ export function LevelSelect() {
 
   return (
     <section
-      className="relative px-4 py-24 md:px-6 md:py-32"
+      className="tone-deep relative px-4 py-24 md:px-6 md:py-32"
       onPointerMove={(e) => {
         x.set(e.clientX)
         y.set(e.clientY)

@@ -47,7 +47,7 @@ function Boot() {
     <AnimatePresence>
       {show && (
         <motion.div
-          className="fixed inset-0 z-[100] grid place-items-center bg-bg"
+          className="tone-brand fixed inset-0 z-[100] grid place-items-center"
           exit={{ clipPath: 'inset(0 0 100% 0)' }}
           transition={{ duration: 0.6, ease: [0.7, 0, 0.3, 1] }}
         >

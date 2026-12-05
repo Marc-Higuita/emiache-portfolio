@@ -1,15 +1,24 @@
 import { useEffect, useState } from 'react'
 import { usePrefs } from '../lib/prefs'
 
-/** Reads the current theme's CSS variables so 3D materials follow the theme. */
-export function useThemeColors() {
+export type Tone = 'paper' | 'paper2' | 'brand' | 'deep' | 'pop'
+
+/** Reads a tone's CSS variables (for the current palette) so 3D materials follow the theme. */
+export function useThemeColors(tone: Tone = 'paper') {
   const { theme } = usePrefs()
   const read = () => {
-    const s = getComputedStyle(document.documentElement)
+    const probe = document.createElement('div')
+    probe.className = `tone-${tone}`
+    probe.style.display = 'none'
+    document.body.appendChild(probe)
+    const s = getComputedStyle(probe)
     const v = (n: string) => s.getPropertyValue(n).trim()
-    return { bg: v('--bg'), fg: v('--fg'), surface: v('--surface'), accent: v('--accent') }
+    const out = { bg: v('--bg'), fg: v('--fg'), surface: v('--surface'), accent: v('--accent'), brand: v('--brand'), pop: v('--pop') }
+    probe.remove()
+    return out
   }
   const [c, setC] = useState(read)
-  useEffect(() => setC(read()), [theme])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => setC(read()), [theme, tone])
   return c
 }

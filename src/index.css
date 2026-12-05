@@ -2,46 +2,107 @@
 @import '@fontsource-variable/geist';
 @import '@fontsource-variable/geist-mono';
 
-/* Theme tokens: swap with data-theme on <html>. */
+/*
+ * Palettes: data-theme on <html> picks the brand colors.
+ * Tones: sections pick a mood (paper, brand, ink, pop) from the palette,
+ * so the page alternates between light and saturated moments.
+ */
 :root,
 [data-theme='blue'] {
-  --bg: #1f2bff;
-  --fg: #ffffff;
-  --surface: #3a44ff;
-  --muted: rgb(255 255 255 / 0.68);
-  --line: rgb(255 255 255 / 0.22);
-  --accent: #d7ff3a;
-  --on-accent: #111114;
+  --paper: #f4f4f1;
+  --paper-2: #e8e8e3;
+  --ink: #111114;
+  --brand: #1f2bff;
+  --brand-2: #3a44ff;
+  --pop: #d7ff3a;
+  --deep: #0d0f2e;
 }
 [data-theme='purple'] {
-  --bg: #5b21d6;
-  --fg: #ffffff;
-  --surface: #7340e8;
-  --muted: rgb(255 255 255 / 0.7);
-  --line: rgb(255 255 255 / 0.22);
-  --accent: #ff8a1f;
-  --on-accent: #111114;
+  --paper: #f6f3ff;
+  --paper-2: #e9e2fb;
+  --ink: #17112b;
+  --brand: #5b21d6;
+  --brand-2: #7340e8;
+  --pop: #ff8a1f;
+  --deep: #1b0d3d;
 }
 [data-theme='white'] {
-  --bg: #f4f4f1;
-  --fg: #111114;
-  --surface: #e2e2de;
-  --muted: rgb(17 17 20 / 0.62);
-  --line: rgb(17 17 20 / 0.14);
-  --accent: #1f2bff;
-  --on-accent: #ffffff;
+  --paper: #ffffff;
+  --paper-2: #ececea;
+  --ink: #111114;
+  --brand: #111114;
+  --brand-2: #2a2a30;
+  --pop: #1f2bff;
+  --deep: #1f2bff;
 }
 [data-theme='night'] {
-  --bg: #16161a;
-  --fg: #ededed;
-  --surface: #26262c;
-  --muted: rgb(237 237 237 / 0.62);
-  --line: rgb(237 237 237 / 0.14);
-  --accent: #ff2e4d;
-  --on-accent: #ffffff;
+  --paper: #16161a;
+  --paper-2: #212127;
+  --ink: #ededed;
+  --brand: #ff2e4d;
+  --brand-2: #ff5268;
+  --pop: #ffd23a;
+  --deep: #000000;
 }
 
-@theme {
+:root,
+.tone-paper {
+  --bg: var(--paper);
+  --fg: var(--ink);
+  --surface: var(--paper-2);
+  --accent: var(--brand);
+  --on-accent: var(--paper);
+}
+.tone-paper2 {
+  --bg: var(--paper-2);
+  --fg: var(--ink);
+  --surface: var(--paper);
+  --accent: var(--brand);
+  --on-accent: var(--paper);
+}
+.tone-brand {
+  --bg: var(--brand);
+  --fg: #ffffff;
+  --surface: var(--brand-2);
+  --accent: var(--pop);
+  --on-accent: #111114;
+}
+[data-theme='night'] .tone-brand {
+  --fg: #111114;
+  --accent: #111114;
+  --on-accent: #ffffff;
+}
+.tone-deep {
+  --bg: var(--deep);
+  --fg: #ffffff;
+  --surface: rgb(255 255 255 / 0.08);
+  --accent: var(--pop);
+  --on-accent: #111114;
+}
+.tone-pop {
+  --bg: var(--pop);
+  --fg: #111114;
+  --surface: rgb(0 0 0 / 0.08);
+  --accent: var(--brand);
+  --on-accent: #ffffff;
+}
+[data-theme='white'] .tone-pop,
+[data-theme='white'] .tone-deep {
+  --fg: #ffffff;
+  --accent: #ffffff;
+  --on-accent: #1f2bff;
+}
+:root,
+[class*='tone-'] {
+  --muted: color-mix(in srgb, var(--fg) 64%, transparent);
+  --line: color-mix(in srgb, var(--fg) 18%, transparent);
+}
+[class*='tone-'] {
+  background-color: var(--bg);
+  color: var(--fg);
+}
+
+@theme inline {
   --color-bg: var(--bg);
   --color-fg: var(--fg);
   --color-surface: var(--surface);
@@ -49,6 +110,12 @@
   --color-line: var(--line);
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
+  --color-brand: var(--brand);
+  --color-pop: var(--pop);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+}
+@theme {
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
 }
@@ -100,6 +167,28 @@ body {
 }
 @media (prefers-reduced-motion: reduce) {
   .blink {
+    animation: none;
+  }
+}
+
+/* No visible scrollbars inside components: explore by drag, wheel or buttons. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.marquee {
+  animation: marquee 40s linear infinite;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
     animation: none;
   }
 }

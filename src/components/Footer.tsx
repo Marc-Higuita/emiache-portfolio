@@ -6,7 +6,7 @@ import { UI, useT } from '../lib/i18n'
 export function Footer() {
   const t = useT()
   return (
-    <footer id="contact" className="relative overflow-hidden border-t border-line px-4 pt-20 pb-8 md:px-6">
+    <footer id="contact" className="tone-pop relative overflow-hidden px-4 pt-20 pb-8 md:px-6">
       <p className="label text-muted">{t(UI.contact)}</p>
       <h2 className="mt-3 max-w-4xl text-4xl font-semibold tracking-tight text-balance md:text-7xl">{t(UI.sayHi)}</h2>
       <div className="mt-10 flex flex-wrap items-center gap-3">

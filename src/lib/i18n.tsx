@@ -88,4 +88,6 @@ export const UI = {
   dragToRotate: { en: 'Drag to rotate', es: 'Arrastra para girar' },
   notFound: { en: 'Level not found', es: 'Nivel no encontrado' },
   continue: { en: 'Continue', es: 'Continuar' },
+  saveFile: { en: 'Save file · experience', es: 'Partida guardada · experiencia' },
+  scrollToRead: { en: 'Keep scrolling to read', es: 'Sigue bajando para leer' },
 } satisfies Record<string, L>

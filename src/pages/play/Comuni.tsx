@@ -166,7 +166,7 @@ export default function Comuni() {
             ))}
           </div>
         </div>
-        <div className="flex gap-4 overflow-x-auto pb-4">
+        <div className="no-scrollbar flex gap-4 overflow-x-auto pb-4">
           {Array.from({ length: DECK[tab].count }, (_, k) => (
             <motion.img
               key={tab + k}

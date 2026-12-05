@@ -15,7 +15,7 @@ export default function Work() {
     <div className="px-4 pt-28 pb-24 md:px-6">
       <PageHead kicker={d ? `Lv.${DISCIPLINES.find((x) => x.id === d)?.level}` : '★'} title={d ? t(DISCIPLINES.find((x) => x.id === d)!.name) : t(UI.allWork)} />
 
-      <div className="sticky top-16 z-30 -mx-4 mb-8 flex gap-1.5 overflow-x-auto px-4 py-2 md:-mx-6 md:px-6" role="tablist">
+      <div className="sticky top-16 z-30 -mx-4 mb-8 no-scrollbar flex gap-1.5 overflow-x-auto px-4 py-2 md:-mx-6 md:px-6" role="tablist">
         {[{ id: null, label: t(UI.all) }, ...DISCIPLINES.map((x) => ({ id: x.id, label: t(x.name) }))].map((f) => (
           <button
             key={f.label}

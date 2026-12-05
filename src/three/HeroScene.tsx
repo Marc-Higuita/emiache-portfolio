@@ -63,7 +63,7 @@ function Bubbles({ progress, color }: { progress: RefObject<number>; color: stri
 }
 
 export default function HeroScene({ progress, onImpact }: { progress: RefObject<number>; onImpact?: () => void }) {
-  const colors = useThemeColors()
+  const colors = useThemeColors('brand')
   return (
     <Canvas
       shadows
