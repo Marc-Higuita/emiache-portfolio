@@ -16,7 +16,7 @@ export function Header() {
   ]
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 mix-blend-normal">
+    <header className="fixed inset-x-0 top-0 z-50 bg-gradient-to-b from-bg via-bg/80 to-transparent">
       <div className="flex items-center justify-between gap-3 px-4 py-3 md:px-6">
         <Link to={href('/')} className="group flex items-center gap-2" aria-label="EMIACHE, home">
           <Logo className="size-8 transition-transform duration-500 group-hover:rotate-[360deg]" />

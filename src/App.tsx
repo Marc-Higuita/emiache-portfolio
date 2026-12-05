@@ -24,12 +24,22 @@ const routes = [
 ]
 
 function Boot() {
-  const [show, setShow] = useState(() => !sessionStorage.getItem('emiache-booted'))
+  const [show, setShow] = useState(() => {
+    try {
+      return !sessionStorage.getItem('emiache-booted')
+    } catch {
+      return false
+    }
+  })
   useEffect(() => {
     if (!show) return
     const id = setTimeout(() => {
       setShow(false)
-      sessionStorage.setItem('emiache-booted', '1')
+      try {
+        sessionStorage.setItem('emiache-booted', '1')
+      } catch {
+        /* storage blocked */
+      }
     }, 1100)
     return () => clearTimeout(id)
   }, [show])
