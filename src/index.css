@@ -1,0 +1,105 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+
+/* Theme tokens: swap with data-theme on <html>. */
+:root,
+[data-theme='blue'] {
+  --bg: #1f2bff;
+  --fg: #ffffff;
+  --surface: #3a44ff;
+  --muted: rgb(255 255 255 / 0.68);
+  --line: rgb(255 255 255 / 0.22);
+  --accent: #d7ff3a;
+  --on-accent: #111114;
+}
+[data-theme='purple'] {
+  --bg: #5b21d6;
+  --fg: #ffffff;
+  --surface: #7340e8;
+  --muted: rgb(255 255 255 / 0.7);
+  --line: rgb(255 255 255 / 0.22);
+  --accent: #ff8a1f;
+  --on-accent: #111114;
+}
+[data-theme='white'] {
+  --bg: #f4f4f1;
+  --fg: #111114;
+  --surface: #e2e2de;
+  --muted: rgb(17 17 20 / 0.62);
+  --line: rgb(17 17 20 / 0.14);
+  --accent: #1f2bff;
+  --on-accent: #ffffff;
+}
+[data-theme='night'] {
+  --bg: #16161a;
+  --fg: #ededed;
+  --surface: #26262c;
+  --muted: rgb(237 237 237 / 0.62);
+  --line: rgb(237 237 237 / 0.14);
+  --accent: #ff2e4d;
+  --on-accent: #ffffff;
+}
+
+@theme {
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+}
+
+html {
+  background: var(--bg);
+  color: var(--fg);
+  transition: background-color 0.4s ease, color 0.4s ease;
+  -webkit-font-smoothing: antialiased;
+}
+body {
+  font-family: var(--font-sans);
+  min-height: 100dvh;
+}
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.3rem 0.7rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.blink {
+  animation: blink 1.1s steps(2, start) infinite;
+}
+@keyframes blink {
+  to {
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .blink {
+    animation: none;
+  }
+}
