@@ -14,8 +14,12 @@ export const DISCIPLINES: { id: Discipline; level: string; name: L }[] = [
 export type Img = { src: string; thumb: string; w: number; h: number }
 export type Video = { poster: string; preview: string; url?: string; ratio: number }
 
+export type Layout = 'wall' | 'deck' | 'bento' | 'spread' | 'video'
+
 export type WorkProject = {
   slug: string
+  /** How the project is composed on the page. */
+  layout: Layout
   folder?: string
   discipline: Discipline
   title: string
@@ -47,6 +51,7 @@ export const WORK: WorkProject[] = [
   // 01 Illustration
   p({
     slug: 'nexi',
+    layout: 'bento',
     discipline: 'illustration',
     title: 'Nexi',
     client: 'Nexos · EAFIT',
@@ -60,6 +65,7 @@ export const WORK: WorkProject[] = [
   }),
   p({
     slug: 'nexos-illustration',
+    layout: 'wall',
     discipline: 'illustration',
     title: 'Nexos editorial illustration',
     client: 'Nexos · EAFIT',
@@ -73,6 +79,7 @@ export const WORK: WorkProject[] = [
   }),
   p({
     slug: 'characters',
+    layout: 'deck',
     discipline: 'illustration',
     title: 'Characters',
     year: '2023–2025',
@@ -86,6 +93,7 @@ export const WORK: WorkProject[] = [
   // 02 Graphic & Sports
   p({
     slug: 'cycling',
+    layout: 'wall',
     discipline: 'graphic',
     title: "Giro d'Italia Women & cycling",
     client: 'RCS Sports & Events',
@@ -99,6 +107,7 @@ export const WORK: WorkProject[] = [
   }),
   p({
     slug: 'nexos-design',
+    layout: 'wall',
     discipline: 'graphic',
     title: 'Nexos social & campaigns',
     client: 'Nexos · EAFIT',
@@ -112,6 +121,7 @@ export const WORK: WorkProject[] = [
   }),
   p({
     slug: 'tarot',
+    layout: 'deck',
     discipline: 'graphic',
     title: 'Zainua tarot',
     client: 'Editorial Amado',
@@ -122,6 +132,7 @@ export const WORK: WorkProject[] = [
   }),
   p({
     slug: 'servid',
+    layout: 'spread',
     discipline: 'graphic',
     title: 'Servid infographics',
     client: 'Editorial Amado',
@@ -135,6 +146,7 @@ export const WORK: WorkProject[] = [
   }),
   p({
     slug: 'hapax',
+    layout: 'spread',
     discipline: 'graphic',
     title: 'DJ Hapax · Siete Pulgadas',
     year: '2025',
@@ -144,6 +156,7 @@ export const WORK: WorkProject[] = [
   }),
   p({
     slug: 'eafit-groups',
+    layout: 'spread',
     discipline: 'graphic',
     title: 'EAFIT groups',
     client: 'Omega Lab · NOVA · TVU FC',
@@ -154,6 +167,7 @@ export const WORK: WorkProject[] = [
   }),
   p({
     slug: 'trip-burger',
+    layout: 'spread',
     discipline: 'graphic',
     title: 'Trip Burger',
     year: '2025',
@@ -164,6 +178,7 @@ export const WORK: WorkProject[] = [
   // 03 Branding
   p({
     slug: 'uwh',
+    layout: 'bento',
     discipline: 'branding',
     title: 'UWH Sub24 Colombia',
     client: "Colombia U24 women's underwater hockey",
@@ -177,6 +192,7 @@ export const WORK: WorkProject[] = [
   }),
   p({
     slug: 'lau-duque',
+    layout: 'bento',
     discipline: 'branding',
     title: 'By Lau Duque',
     year: '2025',
@@ -193,6 +209,7 @@ export const WORK: WorkProject[] = [
   }),
   p({
     slug: 'leo-rutas',
+    layout: 'bento',
     discipline: 'branding',
     title: 'Leo Rutas',
     year: '2025',
@@ -203,6 +220,7 @@ export const WORK: WorkProject[] = [
   // 04 3D
   p({
     slug: 'renders',
+    layout: 'wall',
     discipline: '3d',
     title: '3D renders',
     year: '2024–2025',
@@ -219,6 +237,7 @@ export const WORK: WorkProject[] = [
   }),
   p({
     slug: 'masks',
+    layout: 'deck',
     discipline: '3d',
     title: 'Masked heroes',
     year: '2025',
@@ -229,6 +248,7 @@ export const WORK: WorkProject[] = [
   // 05 Motion
   p({
     slug: 'lau-iphone',
+    layout: 'video',
     discipline: 'motion',
     title: 'Your next upgrade',
     client: 'By Lau Duque',
@@ -241,6 +261,7 @@ export const WORK: WorkProject[] = [
   }),
   p({
     slug: 'vive-tus-grupos',
+    layout: 'video',
     discipline: 'motion',
     title: 'Vive tus grupos',
     client: 'EAFIT',
