@@ -44,7 +44,7 @@ export const PLAY: PlayProject[] = [
     role: { en: 'Apparel design', es: 'Diseño de indumentaria' },
     tools: ['Illustrator', 'Three.js'],
     tagline: { en: 'Flip the kits on the rack.', es: 'Voltea las camisetas en la percha.' },
-    cover: '/ropa/nexos-05.webp',
+    cover: '/ropa/kits/gk-purple-front.webp',
     tint: '#8b5cf6',
   },
   {
