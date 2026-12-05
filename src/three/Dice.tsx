@@ -11,7 +11,7 @@ export type Face = 'actuar' | 'dibujar' | 'escribir' | 'reto' | 'comodin'
  * are a wildcard with Leo the fish (the game's guide): the player chooses the category.
  */
 export const FACES: Face[] = ['actuar', 'dibujar', 'escribir', 'reto', 'comodin', 'comodin']
-const NORMALS = [
+export const NORMALS = [
   new THREE.Vector3(1, 0, 0),
   new THREE.Vector3(-1, 0, 0),
   new THREE.Vector3(0, 1, 0),
@@ -61,7 +61,7 @@ const ICONS: Record<Face, string[]> = {
   ],
 }
 
-function faceTextures(face: Face) {
+export function faceTextures(face: Face) {
   const size = 512
   const make = (bg: string, ink: string, blur: number) => {
     const c = document.createElement('canvas')
@@ -96,7 +96,7 @@ function faceTextures(face: Face) {
 }
 
 /** Box with rounded edges that keeps per-face material groups and UVs. */
-function roundedCube(size = 1, radius = 0.14, seg = 12) {
+export function roundedCube(size = 1, radius = 0.14, seg = 12) {
   const g = new THREE.BoxGeometry(size, size, size, seg, seg, seg)
   const pos = g.attributes.position
   const h = size / 2

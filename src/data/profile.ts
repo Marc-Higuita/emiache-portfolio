@@ -23,6 +23,11 @@ export const INLINE: Record<string, { src: string; alt: string }> = {
   jaguar: { src: '/work/uwh/cami-sm.webp', alt: 'UWH Colombia player card' },
   mask: { src: '/work/masks/mask-1-sm.webp', alt: '3D mask render' },
   hero: { src: '/work/characters/ice-hero-sm.webp', alt: 'Character illustration' },
+  al: { src: '/comuni/guides/al.webp', alt: 'Al, the journalist' },
+  sam: { src: '/comuni/guides/sam.webp', alt: 'Sam, the columnist' },
+  max: { src: '/comuni/guides/max.webp', alt: 'Max, the photographer' },
+  leo: { src: '/comuni/guides/leo.webp', alt: 'Leo, the guide fish' },
+  card: { src: '/comuni/cards/actuar-01.webp', alt: 'Comuni card' },
 }
 
 /**

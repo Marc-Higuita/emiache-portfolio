@@ -38,14 +38,14 @@ function Piece({ token, i, n, progress }: { token: Token; i: number; n: number; 
 }
 
 /** A paragraph that is read word by word as you scroll through it. */
-function ScrollParagraph({ text }: { text: string }) {
+export function ScrollParagraph({ text, className = 'text-[clamp(1.9rem,4.6vw,4.4rem)] leading-[1.06] font-semibold tracking-tight' }: { text: string; className?: string }) {
   const ref = useRef<HTMLParagraphElement>(null)
   const reduced = useReducedMotion()
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.85', 'end 0.45'] })
   const tokens = tokenize(text)
   if (reduced) {
     return (
-      <p ref={ref} className="text-[clamp(1.9rem,4.6vw,4.4rem)] leading-[1.06] font-semibold tracking-tight">
+      <p ref={ref} className={className}>
         {tokens.map((t, i) =>
           t.kind === 'word' ? `${t.text} ` : <img key={i} src={INLINE[t.key]?.src} alt={INLINE[t.key]?.alt} className="mx-1 inline-block h-[0.95em] w-[1.5em] rounded object-cover" />,
         )}
@@ -53,7 +53,7 @@ function ScrollParagraph({ text }: { text: string }) {
     )
   }
   return (
-    <p ref={ref} className="text-[clamp(1.9rem,4.6vw,4.4rem)] leading-[1.06] font-semibold tracking-tight">
+    <p ref={ref} className={className}>
       {tokens.map((t, i) => (
         <Piece key={i} token={t} i={i} n={tokens.length} progress={scrollYProgress} />
       ))}
