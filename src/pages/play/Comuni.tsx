@@ -245,7 +245,7 @@ export default function Comuni() {
   }
 
   return (
-    <article className="text-white" style={{ background: PURPLE }}>
+    <article className="overflow-x-clip text-white" style={{ background: PURPLE }}>
       {/* HERO */}
       <section ref={hero} className="relative flex min-h-dvh flex-col justify-end overflow-hidden px-4 pt-28 pb-10 md:px-6">
         <div className="absolute inset-x-0 top-24 flex justify-center gap-3 md:gap-6">

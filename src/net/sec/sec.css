@@ -195,7 +195,7 @@
 .sbar-thanks { flex-basis: 100%; margin: 0; padding: 10px 14px 0; border-top: 1px solid var(--os-chrome-lo); font-size: 13px; }
 
 @media (max-width: 1100px) {
-  .inv2 { grid-template-columns: 1fr; grid-template-areas: 'head' 'tools' 'pile'; }
+  .inv2 { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'head' 'tools' 'pile'; }
   .inv2-pile { position: relative; top: 0; }
   .inv2-pile-body { height: 440px; }
   .adobe-badge { width: 104px; } .adobe-badge b { font-size: 48px; }
@@ -205,14 +205,14 @@
   .lib-link { grid-template-columns: 120px minmax(0, 1fr) auto; grid-template-areas: 'thumb name open' 'thumb desc open'; row-gap: 6px; }
   .lib-thumb { grid-area: thumb; width: 120px; }
   .lib-name { grid-area: name; } .lib-desc { grid-area: desc; } .lib-type { display: none; } .lib-open { grid-area: open; }
-  .conn { grid-template-columns: 1fr; }
+  .conn { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 720px) {
-  .ex-body { grid-template-columns: 1fr; }
+  .ex-body { grid-template-columns: minmax(0, 1fr); }
   .ex-side { position: static; grid-template-columns: repeat(2, minmax(0, 1fr)); border-right: 0; border-bottom: 1px solid #d5d8e3; }
   .ex-view { grid-column: 1 / -1; }
   .wfeed { columns: 1; }
-  .paint { grid-template-columns: 1fr; grid-template-areas: 'head' 'stage' 'tray' 'tools'; }
+  .paint { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'head' 'stage' 'tray' 'tools'; }
   .paint-stage { height: 64vh; }
   .paint-tools, .paint-tray { rotate: 0deg; }
   .lib-link { grid-template-columns: 96px minmax(0, 1fr); grid-template-areas: 'thumb name' 'desc desc' 'open open'; }
@@ -221,7 +221,7 @@
   .ward2-big { top: 8%; }
   .ward2-phrase, .ward2-run { display: none; }
   .ward2-sep { display: none; }
-  .adobe-badge { grid-area: badge; position: relative; right: auto; top: auto; margin: -8px 0 0 auto; }
+  .adobe-badge { grid-area: badge; position: relative; right: auto; top: auto; margin: -8px 12px 0 auto; }
   .inv2 { grid-template-areas: 'head' 'badge' 'tools' 'pile'; }
   .sbar > span { border-right: 0; box-shadow: none; padding: 5px 12px; }
 }
@@ -237,3 +237,4 @@
 
 /* project pages: terminal screen */
 .dev-iframe { width: 1280px; height: var(--ih, 800px); border: 0; background: #fff; transform: scale(var(--s, 1)); transform-origin: 0 0; display: block; }
+.net-sec, .profile-track, .profile-static { overflow-x: clip; }
