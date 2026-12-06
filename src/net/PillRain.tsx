@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import Matter from 'matter-js'
 
-export type Pill = { key: string; label: string; tone: 'lime' | 'blue' | 'pink' | 'white' | 'ink' }
+export type Pill = { key: string; label: string; tone: 'lime' | 'blue' | 'pink' | 'white' | 'ink'; icon?: string }
 
 /**
  * Words that fall and pile up at the bottom of the stage, like stickers in a box.
@@ -92,9 +92,9 @@ export function PillRain({ pills, active, reduced }: { pills: Pill[]; active: bo
             if (el) els.current.set(p.key, el)
             else els.current.delete(p.key)
           }}
-          className={'pill pill-' + p.tone}
+          className={p.icon ? 'pill pill-icon' : 'pill pill-' + p.tone}
         >
-          {p.label}
+          {p.icon ? <img src={p.icon} alt="" width={52} height={52} draggable={false} /> : p.label}
         </span>
       ))}
     </div>

@@ -11,10 +11,10 @@ import { usePrefs, useReducedMotion } from "../lib/prefs";
 import { SceneSlot } from "../components/SceneSlot";
 import { EMOTES, type Emote, type RenderMode } from "../three/PlayerScene";
 import { AsciiField } from "./AsciiField";
-import { BIO, PROFILE } from "./copy";
-import { ENTRY, FIELDS, MSN, SAYS } from "./heroCopy";
+import { BIO } from "./copy";
+import { SAYS } from "./heroCopy";
 import { Glyph } from "./Glyph";
-import { Dock, FileCloud } from "./HeroCloud";
+import { DesktopApps, Dock } from "./HeroCloud";
 import { PillRain, type Pill } from "./PillRain";
 import { icon, Window } from "./Window";
 
@@ -37,14 +37,14 @@ const MODES: { id: RenderMode; icon: string; name: L }[] = [
   { id: "ascii", icon: "terminal", name: { en: "ASCII mode", es: "Modo ASCII" } },
   { id: "wire", icon: "web", name: { en: "Wireframe mode", es: "Modo wireframe" } },
 ];
-const TOOL_DOCK: { icon: string; label: L }[] = [
-  { icon: "app-retro-photoshop", label: { en: "Photoshop", es: "Photoshop" } },
-  { icon: "app-retro-illustrator", label: { en: "Illustrator", es: "Illustrator" } },
-  { icon: "app-retro-after-effects", label: { en: "After Effects", es: "After Effects" } },
-  { icon: "app-retro-premiere", label: { en: "Premiere Pro", es: "Premiere Pro" } },
-  { icon: "app-retro-figma", label: { en: "Figma", es: "Figma" } },
-  { icon: "app-retro-blender", label: { en: "Blender", es: "Blender" } },
-];
+const POSE_THUMB: Record<string, string> = {
+  Saludo: "hola",
+  "Player Select": "select",
+  Floss: "floss",
+  Dab: "dab",
+  "Spin 360": "spin",
+  "Take the L": "take-the-l",
+};
 const SECTION_DOCK: { icon: string; label: L; href: string }[] = [
   { icon: "foto", label: { en: "Creative World", es: "Mundo creativo" }, href: "#world" },
   { icon: "botella", label: { en: "Sticker Playground", es: "Sticker Playground" }, href: "#stickers" },
@@ -82,26 +82,6 @@ function PlayerOne({ active }: { active: boolean }) {
     }
   };
   const host = useRef<HTMLDivElement>(null);
-  const [scatter, setScatter] = useState(0);
-  // the profile "updates itself": MSN-style status and a few rotating fields
-  const [live, setLive] = useState(0);
-  const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    if (reduced) return;
-    const t = setInterval(() => {
-      setBusy(true);
-      setTimeout(() => {
-        setLive((v) => v + 1);
-        setBusy(false);
-      }, 900);
-    }, 5200);
-    return () => clearInterval(t);
-  }, [reduced]);
-  const rot = FIELDS.slice(1);
-  const shown = [
-    FIELDS[0],
-    ...[0, 1, 2, 3, 4].map((k) => rot[(live * 2 + k * 3) % rot.length]),
-  ];
   // bubble: the character comments on what the visitor does
   const [say, setSay] = useState<string | null>(null);
   const sayT = useRef<number>(0);
@@ -209,53 +189,55 @@ function PlayerOne({ active }: { active: boolean }) {
       </div>
 
       <h1 className="sr-only">EMIACHE — The Creative Network</h1>
-      <FileCloud host={host} reduced={reduced} scatter={scatter} layer="back" />
-      <FileCloud host={host} reduced={reduced} scatter={scatter} layer="front" />
+      <DesktopApps host={host} reduced={reduced} dim={mode !== "3d"} />
 
-      <Window
-        className="p01-card"
-        title={`${PROFILE.handle} — profile.exe`}
-        icon={icon("perfil")}
-        as="aside"
-        labelledBy="p01-card-t"
-      >
-        <div className="card-top">
-          <div className="card-avatar">
-            <img src="/os/poses/pixel/head.png" alt="Marco Higuita" />
-            <span className="game">001</span>
+      <div className="p01-side">
+        <Window title="render_mode.cfg" icon={icon("cubo-3d")} tone="lime">
+          <div className="modes2" role="radiogroup" aria-label={t({ en: "Render mode", es: "Modo de render" })}>
+            {MODES.map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                role="radio"
+                className={"mode2 mode2-" + m.id}
+                aria-checked={mode === m.id}
+                onClick={() => changeMode(m.id, mode)}
+              >
+                <span className="mode2-prev" aria-hidden="true">
+                  <img src="/os/poses/pixel/idle.png" alt="" />
+                </span>
+                <span className="mode2-name">{m.id === "3d" ? "3D" : m.id === "ascii" ? "ASCII" : t({ en: "MESH", es: "MALLA" })}</span>
+              </button>
+            ))}
           </div>
-          <div>
-            <p className="card-user px">{t(ENTRY.user)}</p>
-            <p className="card-name">{PROFILE.name}</p>
-            <p className="card-handle mono">
-              {PROFILE.handle} · {PROFILE.place}
-            </p>
-            <span className={"net-chip" + (busy ? " busy" : "")}>
-              <span className="led" aria-hidden="true" />
-              <span className="chip-t">{t(MSN[live % MSN.length])}</span>
-            </span>
+          <p className="hint mono">
+            <Glyph name="play" size={9} /> {t({ en: "Click the player to switch Human.exe / ASCII", es: "Haz clic en el personaje: Human.exe / ASCII" })}
+          </p>
+        </Window>
+        <Window title="emotes.exe" icon={icon("control")} sunken>
+          <ul className="emotes">
+            {EMOTES.map((e) => (
+              <li key={e}>
+                <button type="button" aria-pressed={clip === e} onClick={() => pick(e)}>
+                  <img src={`/os/poses/pixel/${POSE_THUMB[e]}.png`} alt="" />
+                  <span>{e}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <div className="p01-turn2" role="group" aria-label={t({ en: "Turntable", es: "Plataforma giratoria" })}>
+            <button type="button" className="key" onClick={() => turn(-1)} aria-label={t({ en: "Turn left", es: "Girar a la izquierda" })}>
+              <Glyph name="left" size={12} />
+            </button>
+            <button type="button" className="key" onClick={() => setYaw(0)}>
+              {t({ en: "Front", es: "Frente" })}
+            </button>
+            <button type="button" className="key" onClick={() => turn(1)} aria-label={t({ en: "Turn right", es: "Girar a la derecha" })}>
+              <Glyph name="right" size={12} />
+            </button>
           </div>
-        </div>
-        <p className="card-tag game">{t(ENTRY.tagline)}</p>
-        <p className="card-about">{t(ENTRY.about)}</p>
-        <dl className="card-rows">
-          {shown.map((f, i) => (
-            <div key={i} className={busy && i > 0 ? "updating" : ""}>
-              <dt>{t(f.k)}:</dt>
-              <dd>{t(f.v)}</dd>
-            </div>
-          ))}
-        </dl>
-        <p className="card-upd mono">
-          <span className="led" aria-hidden="true" />{" "}
-          {busy
-            ? t({ en: "Updating profile...", es: "Actualizando perfil..." })
-            : t({
-                en: "Last updated: just now",
-                es: "Última actualización: ahora",
-              })}
-        </p>
-      </Window>
+        </Window>
+      </div>
 
       <div
         className="p01-stage-3d"
@@ -291,31 +273,13 @@ function PlayerOne({ active }: { active: boolean }) {
 
       <Dock
         items={[
-          ...TOOL_DOCK.map((d) => ({ id: d.icon, icon: d.icon, label: d.label, href: "#inventory" })),
-          "sep",
           ...SECTION_DOCK.map((d) => ({ id: d.href, icon: d.icon, label: d.label, href: d.href })),
           "sep",
-          ...MODES.map((m) => ({
-            id: m.id,
-            icon: m.icon,
-            label: m.name,
-            on: mode === m.id,
-            act: () => changeMode(m.id, mode),
-          })),
           {
             id: "pose",
             icon: "dado",
             label: { en: "Random pose", es: "Pose al azar" },
             act: () => pick(EMOTES[(n.current + 1 + Math.floor(Math.random() * (EMOTES.length - 1))) % EMOTES.length]),
-          },
-          {
-            id: "trash",
-            icon: "papelera",
-            label: scatter % 2 ? { en: "Restore files", es: "Restaurar archivos" } : { en: "Empty my head", es: "Vaciar mi cabeza" },
-            act: () => {
-              setScatter((v) => v + 1);
-              sfx(scatter % 2 ? "confirm" : "close");
-            },
           },
         ]}
       />
@@ -441,6 +405,20 @@ const MOMENTS: {
 /** Each beat paints the whole stage: full-bleed colour, huge condensed type, words that pile up. */
 const TONES = ["blue", "lime", "pink", "night"] as const;
 const PILL_TONES: Pill["tone"][] = ["lime", "white", "pink", "blue", "ink"];
+/** Pixel objects that tumble in with each beat. */
+const BEAT_ICONS = [
+  ["pez", "brillo", "corazon", "zapatilla"],
+  ["lapiz", "cubo-3d", "web", "mano"],
+  ["camiseta", "camara", "video", "musica"],
+  ["dado", "control", "pez", "brillo"],
+];
+/** Huge words that drift behind each beat. */
+const BEAT_BG = [
+  ["5FT", "10FT", "EMIACHE"],
+  ["DISEÑO", "ARTE", "TECH"],
+  ["MOTION", "3D", "BRAND", "FASHION"],
+  ["EXPERIMENT", "PLAY", "CREATE"],
+];
 const CLOSE_WORDS = {
   es: ["Experimentar", "Descubrir", "Crear", "Provocar algo"],
   en: ["Experiment", "Discover", "Make", "Make you feel"],
@@ -516,9 +494,10 @@ function AboutLayer({
         : (m.body?.[lang] ?? []).filter(([, h]) => h).map(([w]) => w),
   );
   let n = 0;
-  const pills: Pill[] = words.slice(0, beat + 1).flatMap((ws, b) =>
-    ws.map((w, k) => ({ key: `${lang}-${b}-${k}`, label: w, tone: PILL_TONES[n++ % PILL_TONES.length] })),
-  ).slice(-12); // keep the pile low so it never climbs into the text
+  const pills: Pill[] = words.slice(0, beat + 1).flatMap((ws, b) => [
+    ...ws.map((w, k) => ({ key: `${lang}-${b}-${k}`, label: w, tone: PILL_TONES[n++ % PILL_TONES.length] })),
+    ...BEAT_ICONS[b].map((ic, k) => ({ key: `i-${b}-${k}`, label: "", tone: "white" as const, icon: `/os/icons/pixel/${ic}.svg` })),
+  ]).slice(-20); // keep the pile low so it never climbs into the text
   return (
     <div className={"bio2 tone-" + TONES[beat] + " at-" + beat} id="about-me">
       <div className="bio2-meta mono" aria-hidden="true">
@@ -529,6 +508,21 @@ function AboutLayer({
         <span className="bio2-meter">
           <motion.i style={{ width: bar }} />
         </span>
+      </div>
+      <div className="bio2-bg" aria-hidden="true">
+        {[0, 1, 2].map((r) => (
+          <div key={r} className={"bio2-row r" + r}>
+            <span>
+              {Array.from({ length: 6 }, (_, k) => BEAT_BG[beat][(k + r) % BEAT_BG[beat].length]).join(" · ")}
+            </span>
+            <span>
+              {Array.from({ length: 6 }, (_, k) => BEAT_BG[beat][(k + r) % BEAT_BG[beat].length]).join(" · ")}
+            </span>
+          </div>
+        ))}
+        {BEAT_ICONS[beat].concat(BEAT_ICONS[(beat + 1) % 4]).map((ic, k) => (
+          <img key={beat + "-" + k} className="bio2-float" src={`/os/icons/pixel/${ic}.svg`} alt="" style={{ ["--k" as string]: k, top: `${12 + ((k * 37) % 62)}%` }} />
+        ))}
       </div>
       <div className="bio2-scene">
         <SceneSlot fallback={<img className="about-poster" src="/os/poses/pixel/yeah.png" alt="" />}>
@@ -560,9 +554,12 @@ export function ProfileSection() {
   });
   const clip = useTransform(open, (o) => {
     const e = 1 - Math.pow(1 - o, 3);
-    const top = 56 * (1 - e);
-    const side = 30 * (1 - e);
-    return `inset(${top}% ${side}% ${Math.max(0, 6 * (1 - e))}% ${side}% round ${10 * (1 - e)}px)`;
+    // a small square in the very middle of the screen that grows to full bleed
+    const W = innerWidth, H = innerHeight;
+    const s0 = Math.min(W, H) * 0.12;
+    const v = ((H - s0) / 2) * (1 - e);
+    const h = ((W - s0) / 2) * (1 - e);
+    return `inset(${v.toFixed(1)}px ${h.toFixed(1)}px ${v.toFixed(1)}px ${h.toFixed(1)}px round ${18 * (1 - e)}px)`;
   });
   const aboutOpacity = useTransform(open, [0, 0.04], [0, 1]);
   const heroScale = useTransform(open, [0, 1], [1, 0.9]);

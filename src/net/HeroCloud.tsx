@@ -142,3 +142,83 @@ export function Dock({ items }: { items: (DockItem | 'sep')[] }) {
     </nav>
   )
 }
+
+/* ───────── the computer behind the character: a desktop window full of apps ───────── */
+type App = { id: string; icon: string; label: string; href: string }
+const APPS_L: App[] = [
+  { id: 'ps', icon: 'app-retro-photoshop', label: 'Photoshop', href: '#inventory' },
+  { id: 'ai', icon: 'app-retro-illustrator', label: 'Illustrator', href: '#inventory' },
+  { id: 'ae', icon: 'app-retro-after-effects', label: 'After Effects', href: '#inventory' },
+  { id: 'pr', icon: 'app-retro-premiere', label: 'Premiere', href: '#inventory' },
+  { id: 'fg', icon: 'app-retro-figma', label: 'Figma', href: '#inventory' },
+  { id: 'bl', icon: 'app-retro-blender', label: 'Blender', href: '#inventory' },
+  { id: 'ma', icon: 'app-retro-maya', label: 'Maya', href: '#inventory' },
+  { id: 'un', icon: 'app-retro-unity', label: 'Unity', href: '#inventory' },
+  { id: 'td', icon: 'app-retro-touchdesigner', label: 'TouchDesigner', href: '#inventory' },
+  { id: 'co', icon: 'app-retro-code', label: 'VS Code', href: '#inventory' },
+]
+const APPS_R: (App & { name?: L })[] = [
+  { id: 'world', icon: 'foto', label: 'World.exe', href: '#world' },
+  { id: 'stick', icon: 'botella', label: 'Stickers', href: '#stickers' },
+  { id: 'files', icon: 'carpeta', label: 'Creative Files', href: '#files' },
+  { id: 'ward', icon: 'camiseta', label: 'Wardrobe', href: '#wardrobe' },
+  { id: 'msg', icon: 'chat', label: 'Messenger', href: '#message' },
+  { id: 'mail', icon: 'mail', label: 'Mail', href: '#message' },
+  { id: 'music', icon: 'musica', label: 'Winamp', href: '#about-me' },
+  { id: 'game', icon: 'control', label: 'Games', href: '/play/comuni' },
+  { id: 'mem', icon: 'memory-card', label: 'Memory card', href: '#about-me' },
+  { id: 'bin', icon: 'papelera', label: 'Papelera', href: '#files' },
+]
+
+export function DesktopApps({ host, reduced, dim }: { host: RefObject<HTMLElement | null>; reduced: boolean; dim?: boolean }) {
+  const t = useT()
+  const { sfx } = usePrefs()
+  const ref = useRef<HTMLDivElement>(null)
+  const [sel, setSel] = useState<string | null>(null)
+  useEffect(() => {
+    const el = host.current
+    if (!el || reduced) return
+    const move = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect()
+      ref.current?.style.setProperty('--px', String((e.clientX - r.left) / r.width - 0.5))
+      ref.current?.style.setProperty('--py', String((e.clientY - r.top) / r.height - 0.5))
+    }
+    el.addEventListener('pointermove', move)
+    return () => el.removeEventListener('pointermove', move)
+  }, [host, reduced])
+  const tile = (a: App, i: number) => (
+    <a
+      key={a.id}
+      href={a.href}
+      className={'deskapp' + (sel === a.id ? ' sel' : '')}
+      style={{ ['--i' as string]: i }}
+      onMouseEnter={() => sfx('hover')}
+      onFocus={() => setSel(a.id)}
+      onClick={() => {
+        setSel(a.id)
+        sfx('open')
+      }}
+    >
+      <img src={icon(a.icon)} alt="" draggable={false} />
+      <span>{a.label}</span>
+    </a>
+  )
+  return (
+    <div ref={ref} className={'desk' + (dim ? ' dim' : '')}>
+      <div className="desk-win">
+        <p className="desk-title" aria-hidden="true">
+          <img src={icon('pez')} alt="" /> <b>EMIACHE OS</b> <span className="mono">C:\EMIACHE\Desktop</span>
+          <i className="desk-btns"><u /><u /><u /></i>
+        </p>
+        <nav className="desk-body" aria-label={t({ en: 'Desktop', es: 'Escritorio' })}>
+          <div className="desk-col">{APPS_L.map(tile)}</div>
+          <div className="desk-col right">{APPS_R.map((a, i) => tile(a, i + APPS_L.length))}</div>
+        </nav>
+        <p className="desk-task mono" aria-hidden="true">
+          <span className="desk-start">&gt;&lt;(((°&gt; start</span>
+          <span>{APPS_L.length + APPS_R.length} {t({ en: 'apps', es: 'apps' })}</span>
+        </p>
+      </div>
+    </div>
+  )
+}
