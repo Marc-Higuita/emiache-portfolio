@@ -371,3 +371,24 @@
 .ffile-stage .folder-float__item:has(img) .folder-float__drift { display: grid; gap: 4px; justify-items: center; }
 .ffile-stage .folder-float__item img { display: block; max-width: none; width: 92px; height: 92px; object-fit: cover; border-radius: 6px; pointer-events: none; }
 .ffile-stage .folder-float__cap { font: 600 10px/1.1 var(--font-ui); white-space: nowrap; max-width: 92px; overflow: hidden; text-overflow: ellipsis; }
+/* round 4: wardrobe told on scroll, then you land at the rack */
+.ward2 { padding-top: 0; padding-bottom: clamp(48px, 7vw, 96px); }
+.ward2-track { height: 420vh; margin: 0 calc(-1 * clamp(16px, 5vw, 72px)); }
+.ward2-sticky { position: sticky; top: 0; height: 100svh; overflow: hidden; padding: 64px clamp(16px, 5vw, 72px) 0; }
+.ward2.still .ward2-track { height: auto; }
+.ward2.still .ward2-sticky { position: relative; height: auto; }
+.ward2.still .ward2-stage { position: relative; height: clamp(520px, 84vh, 860px); }
+.ward2-sticky .ward2-stage { position: absolute; inset: 0; height: auto; margin: 0; }
+.ward2-sticky .ward2-stage:not(.arrived) .ward2-ctl, .ward2-sticky .ward2-stage:not(.arrived) .ward2-canvas { pointer-events: none; }
+.ward2-sticky .ward2-canvas { inset: 56px 0 160px; }
+.ward2-head { position: relative; z-index: 2; }
+.ward2-lines { position: absolute; inset: 0; z-index: 3; pointer-events: none; display: grid; place-items: center; }
+.ward2-line { grid-area: 1 / 1; margin: 0; max-width: 21ch; padding: 0 clamp(16px, 5vw, 72px); font: 400 clamp(30px, 4.4vw, 72px)/0.92 var(--font-display); text-transform: uppercase; letter-spacing: -0.01em; text-align: left; color: #111; text-wrap: balance; justify-self: start; }
+.ward2-line.r { justify-self: end; text-align: right; color: #e0156b; }
+.ward2-big { font-size: min(21vw, calc(150vw / var(--len, 6))); }
+.ward2-sticky .ward2-type { top: 56px; }
+@media (max-width: 640px) {
+  .ward2-track { height: 380vh; }
+  .ward2-line { font-size: clamp(30px, 9vw, 48px); }
+  .ward2-sticky .ward2-canvas { inset: 56px 0 170px; }
+}

@@ -1,14 +1,27 @@
 import { lazy, useRef, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
-import { useT } from '../../lib/i18n'
+import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from 'framer-motion'
+import { useLang, useT } from '../../lib/i18n'
 import { usePrefs, useReducedMotion } from '../../lib/prefs'
 import { SceneSlot } from '../../components/SceneSlot'
-import { BACK, FRONT, GARMENTS, LOOKS, type WardCtl } from '../../three/WardrobeScene'
+import { BACK, FRONT, GARMENTS, GARMENT_TITLE, LOOKS, type WardCtl } from '../../three/WardrobeScene'
 import { WARDROBE } from '../copy'
 import { Glyph } from '../Glyph'
 import { SectionHead, useNear } from './shared'
 
 const WardrobeScene = lazy(() => import('../../three/WardrobeScene'))
+
+/** One line of the intro: fades and slides in for its slice of the scroll, then leaves. */
+function Line({ text, p, a, b, k }: { text: string; p: MotionValue<number>; a: number; b: number; k: number }) {
+  const f = 0.035
+  const opacity = useTransform(p, [a - f, a, b, b + f], [0, 1, 1, 0])
+  const y = useTransform(p, [a - f, b + f], [60, -60])
+  const blur = useTransform(p, [a - f, a, b, b + f], ['blur(10px)', 'blur(0px)', 'blur(0px)', 'blur(10px)'])
+  return (
+    <motion.p className={'ward2-line' + (k % 2 ? ' r' : '')} style={{ opacity, y, filter: blur }}>
+      {text}
+    </motion.p>
+  )
+}
 
 export function Wardrobe() {
   const t = useT()
@@ -21,7 +34,20 @@ export function Wardrobe() {
   const [zoom, setZoom] = useState(false)
   const [look, setLook] = useState(0)
   const [jump, setJump] = useState<{ i: number; n: number } | null>(null)
-  const ctl = useRef<WardCtl>({ i: 0, phase: FRONT, zoom: 0, busy: false })
+  const ctl = useRef<WardCtl>({ i: 0, phase: FRONT, zoom: 0, busy: false, intro: reduced ? 1 : 0 })
+  const lang = useLang()
+  const track = useRef<HTMLDivElement>(null)
+  const { scrollYProgress: p } = useScroll({ target: track, offset: ['start start', 'end end'] })
+  const lines = WARDROBE.body[lang].match(/[^.]+[.]+(\s|$)/g)?.map((x) => x.trim()) ?? [WARDROBE.body[lang]]
+  const END = 0.78
+  const [arrived, setArrived] = useState(reduced)
+  useMotionValueEvent(p, 'change', (v) => {
+    if (reduced) return
+    ctl.current.intro = Math.min(1, Math.max(0, (v - 0.04) / (END - 0.04)))
+    setArrived(v > END)
+  })
+  const headO = useTransform(p, [0, 0.06], [1, 0])
+  const stageO = useTransform(p, [END - 0.06, END + 0.04], [0, 1])
   const drag = useRef<{ x: number; phase: number; t: number } | null>(null)
 
   const go = (n: number) => {
@@ -45,24 +71,38 @@ export function Wardrobe() {
   const phrase = WARDROBE.phrases[(i * 2 + (side === 'back' ? 1 : 0)) % WARDROBE.phrases.length]
 
   return (
-    <section id="wardrobe" ref={wrap} className="net-sec ward2">
-      <SectionHead n="06" kicker={WARDROBE.kicker} title="My Wardrobe" className="ward2-head">
-        <p className="sec-body">{t(WARDROBE.body)}</p>
-      </SectionHead>
+    <section id="wardrobe" ref={wrap} className={'net-sec ward2' + (reduced ? ' still' : '')}>
+      <div ref={track} className="ward2-track">
+      <div className="ward2-sticky">
+      <motion.div style={{ opacity: reduced ? 1 : headO }}>
+        <SectionHead n="06" kicker={WARDROBE.kicker} title="My Wardrobe" className="ward2-head" />
+      </motion.div>
+      {reduced ? (
+        <p className="sec-body ward2-body">{t(WARDROBE.body)}</p>
+      ) : (
+        <div className="ward2-lines" aria-label={t(WARDROBE.body)}>
+          {lines.map((l, k) => {
+            const span = (END - 0.1) / lines.length
+            const a = 0.08 + k * span
+            return <Line key={k} k={k} text={l} p={p} a={a} b={a + span * 0.7} />
+          })}
+        </div>
+      )}
 
-      <div className={'ward2-stage' + (zoom ? ' zoomed' : '')}>
+      <div className={'ward2-stage' + (zoom ? ' zoomed' : '') + (arrived ? ' arrived' : '')}>
         {/* editorial type that changes as the rack is explored */}
-        <div className="ward2-type" aria-hidden="true">
+        <motion.div className="ward2-type" aria-hidden="true" style={{ opacity: reduced ? 1 : stageO }}>
           <AnimatePresence mode="popLayout">
             <motion.p
               key={GARMENTS[i]}
               className="ward2-big"
+              style={{ ['--len' as string]: GARMENT_TITLE[i].length }}
               initial={reduced ? false : { y: '40%', opacity: 0, skewX: -8 }}
               animate={{ y: 0, opacity: 1, skewX: 0 }}
               exit={{ y: '-30%', opacity: 0 }}
               transition={{ duration: 0.55, ease: [0.2, 0.9, 0.1, 1] }}
             >
-              {GARMENTS[i]}
+              {GARMENT_TITLE[i]}
             </motion.p>
           </AnimatePresence>
           <AnimatePresence mode="wait">
@@ -76,9 +116,9 @@ export function Wardrobe() {
           </p>
           <p className="ward2-side px">{side === 'front' ? 'FRONT VIEW' : 'BACK VIEW'} · {zoom ? 'ZOOM 2X' : 'Designed to be worn.'}</p>
           <p className="ward2-run px">
-            RUNWAY · LOOK {look + 1}/4 · {LOOKS[look]}
+            RUNWAY · LOOK {look + 1}/{LOOKS.length} · {LOOKS[look]}
           </p>
-        </div>
+        </motion.div>
 
         <div
           className="ward2-canvas"
@@ -108,14 +148,14 @@ export function Wardrobe() {
           </SceneSlot>
         </div>
 
-        <div className="ward2-ctl">
+        <motion.div className="ward2-ctl" style={{ opacity: reduced ? 1 : stageO }}>
           <div className="ward2-rail" role="group" aria-label={t({ en: 'Garments', es: 'Prendas' })}>
             <button type="button" className="key" onClick={() => go(i - 1)} aria-label={t({ en: 'Previous garment', es: 'Prenda anterior' })}>
               <Glyph name="left" size={12} />
             </button>
             {GARMENTS.map((g, k) => (
               <button key={g} type="button" className={'ward2-chip px' + (k === i ? ' on' : '')} aria-pressed={k === i} onClick={() => go(k)}>
-                {String(k + 1).padStart(2, '0')} {g}
+                {String(k + 1).padStart(2, '0')} {k > 1 ? `${GARMENT_TITLE[k]} ${g}` : g}
               </button>
             ))}
             <button type="button" className="key" onClick={() => go(i + 1)} aria-label={t({ en: 'Next garment', es: 'Prenda siguiente' })}>
@@ -142,7 +182,9 @@ export function Wardrobe() {
           <p className="px dim ward2-tip">
             {t({ en: 'Drag to turn the garment. Flick to change it. Double-click to zoom.', es: 'Arrastra para girar la prenda. Desliza rápido para cambiarla. Doble clic para acercar.' })}
           </p>
-        </div>
+        </motion.div>
+      </div>
+      </div>
       </div>
       <p className="ward2-story">{t(WARDROBE.story)}</p>
       <p className="px ward2-soon">{WARDROBE.soon}</p>

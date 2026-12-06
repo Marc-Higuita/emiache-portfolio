@@ -7,8 +7,12 @@ const RACK = '/models/Perchero.glb'
 const RUN = '/models/Pasarela.glb'
 /** Garments inside Perchero.glb, in clip order: each one owns 5 s of the 25 s timeline. */
 export const GARMENTS = ['Ciclismo', 'DT', 'Rosa', 'Lila', 'Tigre'] as const
-export const LOOKS = ['Alto', 'Atelier', 'Roma', 'Volt'] as const
-const LOOK_T = [2.5, 7.5, 12.5, 17.5]
+/** Display title per garment: 3 to 5 are the Nexos FC kits. */
+export const GARMENT_TITLE = ['Ciclismo', 'DT', 'Nexos FC', 'Nexos FC', 'Nexos FC'] as const
+/** Pasarela V5: 35 s cycle, one pose every 5 s, in this order. */
+export const LOOKS = ['Alto', 'Volt', 'Roma', 'Atelier', 'Stereo', 'Cal', 'Emiache'] as const
+const LOOK_T = [2.5, 7.5, 12.5, 17.5, 22.5, 27.5, 32.5]
+const CYCLE = 35
 /** phase inside a garment's 5 s segment: ~1 = front, ~2.75 = back */
 export const FRONT = 1
 export const BACK = 2.75
@@ -22,6 +26,8 @@ export type WardCtl = {
   zoom: number
   /** visitor is interacting (stops the idle sway) */
   busy: boolean
+  /** scroll-in: 0 = far away, 1 = standing at the rack */
+  intro: number
 }
 
 function Rack({ ctl, reduced }: { ctl: React.MutableRefObject<WardCtl>; reduced: boolean }) {
@@ -70,11 +76,10 @@ function Runner({ look, reduced, onLook }: { look: { i: number; n: number } | nu
   }, [look, mixer])
   useFrame((_, dt) => {
     if (!reduced) mixer.update(Math.min(dt, 0.05))
-    let cur = 0
-    looks.forEach((o, i) => {
+    looks.forEach((o) => {
       o.visible = o.scale.x > 0.5
-      if (o.visible) cur = i
     })
+    const cur = Math.floor((((mixer.time % CYCLE) + CYCLE) % CYCLE + 0.7) / 5) % LOOKS.length
     if (cur !== last.current) {
       last.current = cur
       onLook(cur)
@@ -93,17 +98,27 @@ function Runner({ look, reduced, onLook }: { look: { i: number; n: number } | nu
 
 function Cam({ ctl }: { ctl: React.MutableRefObject<WardCtl> }) {
   const { camera, size } = useThree()
-  const narrow = size.width / size.height < 1
   const z = useRef(0)
+  const intro = useRef(0)
   const look = useMemo(() => new THREE.Vector3(), [])
+  const wide = useMemo(() => new THREE.Vector3(), [])
+  const far = useMemo(() => new THREE.Vector3(), [])
+  const close = useMemo(() => new THREE.Vector3(), [])
   useFrame((_, dt) => {
     z.current = THREE.MathUtils.damp(z.current, ctl.current.zoom, 4, dt)
+    intro.current = THREE.MathUtils.damp(intro.current, ctl.current.intro, 5, dt)
     const k = z.current
-    // wide: rack + runway; close: the garment only
-    const wide = narrow ? new THREE.Vector3(0.3, 1.1, 5.2) : new THREE.Vector3(0.36, 1.0, 3.6)
-    const close = new THREE.Vector3(0, 1.3, narrow ? 2.2 : 1.75)
-    camera.position.lerpVectors(wide, close, k)
-    look.set(THREE.MathUtils.lerp(0.32, 0, k), THREE.MathUtils.lerp(0.95, 1.28, k), 0)
+    const aspect = size.width / size.height
+    const tan = Math.tan(THREE.MathUtils.degToRad(15))
+    // wide: rack (x 0) and runway (x 1.18) whole, with headroom, never cropped
+    const dist = Math.max(2.5 / 2, 2.9 / 2 / aspect) / tan
+    const narrow = aspect < 1
+    wide.set(0.59, 1.0, dist)
+    far.set(0.59, 1.9, dist * 2.4)
+    const e = 1 - Math.pow(1 - intro.current, 3)
+    close.set(0, 1.3, narrow ? 2.4 : 1.8)
+    camera.position.lerpVectors(far, wide, e).lerp(close, k)
+    look.set(THREE.MathUtils.lerp(0.59, 0, k), THREE.MathUtils.lerp(0.95, 1.28, k), 0)
     camera.lookAt(look)
   })
   return null
@@ -119,7 +134,7 @@ type Props = {
 
 export default function WardrobeScene({ active, reduced, ctl, look, onLook }: Props) {
   return (
-    <Canvas frameloop={active ? 'always' : 'never'} dpr={[1, 2]} camera={{ fov: 30, position: [0.32, 1.05, 4.6] }} gl={{ alpha: true, antialias: true }} style={{ touchAction: 'pan-y' }} aria-label="Wardrobe: rack and runway">
+    <Canvas frameloop={active ? 'always' : 'never'} dpr={[1, 2]} camera={{ fov: 30, position: [0.59, 1.9, 12] }} gl={{ alpha: true, antialias: true }} style={{ touchAction: 'pan-y' }} aria-label="Wardrobe: rack and runway">
       <Cam ctl={ctl} />
       <hemisphereLight args={['#ffffff', '#c9ccd6', 1.4]} />
       <directionalLight position={[2, 4, 3]} intensity={1.8} />
