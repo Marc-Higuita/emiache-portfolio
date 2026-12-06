@@ -1,10 +1,12 @@
+import OrbitImages from './OrbitImages'
+import { Link,useNavigate,useParams } from 'react-router-dom'
+import { Toolshelf } from './Toolshelf'
+import NotFound from '../pages/NotFound'
 import { lazy, useEffect, useRef, useState } from 'react'
 import { useScroll } from 'framer-motion'
-import { WORK, cover, type WorkProject } from '../data/work'
-import { useLang, useT } from '../lib/i18n'
-import { Lightbox } from './Lightbox'
+import { DomeGallery } from './DomeGallery'
+import { useLang, useHref } from '../lib/i18n'
 import { SceneSlot } from './SceneSlot'
-import { Sticker } from './Sticker'
 import type { Cat } from '../three/CardTable'
 import type { Face } from '../three/Dice'
 
@@ -16,122 +18,6 @@ const Rack = lazy(() =>
 const Terminal = lazy(() =>
   import('../three/StudioObjects').then((m) => ({ default: m.Terminal })),
 )
-const stickers: Record<string, string[]> = {
-  'lau-duque': [
-    'lau-pegaso.svg',
-    'lau-big-apple.svg',
-    'lau-firma.svg',
-    'lau-trebol.svg',
-    'lau-ala.svg',
-    'lau-llave.svg',
-    'lau-sello.svg',
-    'lau-by-lau.svg',
-    'lau-torre.svg',
-  ],
-  cycling: [
-    'monster.webp',
-    'dogs.webp',
-    'trio.webp',
-    'face.webp',
-    'rider.webp',
-    'snoopy.webp',
-    'badge.webp',
-    'lion.webp',
-  ],
-  uwh: ['jaguar.webp'],
-  'leo-rutas': ['bici.webp', 'runner.webp', 'leo.webp'],
-}
-
-function WorkPiece({ work }: { work: WorkProject }) {
-  const [index, open] = useState<number | null>(null)
-  const [expanded, expand] = useState(false)
-  const t = useT(),
-    es = useLang() === 'es'
-  const img = cover(work)
-  return (
-    <article className="work-piece" id={work.slug}>
-      <div className="work-art">
-        {work.video ? (
-          <video
-            controls
-            playsInline
-            preload="none"
-            poster={work.video.poster}
-            src={work.video.preview}
-          />
-        ) : (
-          img && (
-            <button
-              className="cover"
-              onClick={() => open(0)}
-              aria-label={(es ? 'Ampliar ' : 'Enlarge ') + work.title}
-            >
-              <img
-                src={img.src}
-                width={img.w}
-                height={img.h}
-                loading="lazy"
-                alt={work.title}
-              />
-            </button>
-          )
-        )}
-        {stickers[work.slug] && (
-          <div className="sticker-edge">
-            {stickers[work.slug].map((file, i) => (
-              <Sticker
-                loose={i === 0}
-                key={file}
-                file={file}
-                name={file.split('.')[0]}
-              />
-            ))}
-          </div>
-        )}
-      </div>
-      <div className="caption">
-        <div>
-          <p className="micro">
-            {t(work.role)} · {work.year}
-          </p>
-          <h3>{work.title}</h3>
-        </div>
-        {work.images.length > 1 && (
-          <button
-            className="count"
-            onClick={() => expand(!expanded)}
-            aria-expanded={expanded}
-            aria-label={(es ? 'Piezas de ' : 'Pieces from ') + work.title}
-          >
-            {expanded ? '−' : '+'} {work.images.length}
-          </button>
-        )}
-      </div>
-      {expanded && (
-        <div className="contact-sheet">
-          {work.images.map((img, i) => (
-            <button key={img.src} onClick={() => open(i)}>
-              <img
-                loading="lazy"
-                src={img.thumb}
-                alt={work.title + ' ' + (i + 1)}
-              />
-            </button>
-          ))}
-        </div>
-      )}
-      {index !== null && (
-        <Lightbox
-          images={work.images}
-          index={index}
-          onChange={open}
-          title={work.title}
-        />
-      )}
-    </article>
-  )
-}
-
 function Barro() {
   const es = useLang() === 'es'
   const [play, setPlay] = useState(false),
@@ -248,8 +134,8 @@ function Comuni() {
         </div>
         <p>
           {es
-            ? 'Una mesa para aprender comunicación en equipo. Lanza el dado y descubre qué toca actuar, escribir o dibujar.'
-            : 'A table for learning communication together. Roll the die to discover what to act, write or draw.'}
+            ? 'Diseñamos Comuni con estudiantes de décimo y once en mente. Una misma idea se puede actuar, escribir o dibujar. El dado elige por dónde empezar.'
+            : 'Designed for tenth and eleventh graders at Jesús Amigo school in Medellín, Comuni lets students with different learning needs explore communication together. A die assigns the task and illustrated cards turn concepts into scenes, drawings and stories.'}
         </p>
       </div>
       <div className="object-stage">
@@ -309,7 +195,7 @@ function Wardrobe() {
           <p className="micro">
             {es ? 'Diseño de indumentaria' : 'Apparel design'} · 2025
           </p>
-          <h2>Nexos FC</h2>
+          <h2>{es?'Perchero':'Clothing rack'}</h2>
         </div>
         <p>
           {es
@@ -331,7 +217,7 @@ function Wardrobe() {
                 (turn % 2 ? 'back' : 'front') +
                 '.webp'
               }
-              alt="Nexos FC"
+              alt="Camiseta"
             />
           }
         >
@@ -362,19 +248,8 @@ const sites = [
   ['Museo Abraxas', 'https://abraxas-cop.vercel.app/salas/sala-4'],
   ['PelotonSync', 'https://pelotonsync.vercel.app/'],
 ]
-function WebProjects() {
-  const es = useLang() === 'es',
-    [site, select] = useState(() =>
-      window.location.hash === '#pelotonsync' ? 1 : 0,
-    )
-  useEffect(() => {
-    const sync = () => {
-      if (location.hash === '#pelotonsync') select(1)
-      if (location.hash === '#terminal') select(0)
-    }
-    window.addEventListener('hashchange', sync)
-    return () => window.removeEventListener('hashchange', sync)
-  }, [])
+function WebProjects({site}:{site:number}) {
+ const es=useLang()==='es'
   return (
     <article id="terminal" className="feature terminal">
       <span id="pelotonsync" className="terminal-anchor" />
@@ -399,15 +274,6 @@ function WebProjects() {
         </SceneSlot>
       </div>
       <div className="object-controls">
-        {sites.map(([title], i) => (
-          <button
-            key={title}
-            aria-pressed={site === i}
-            onClick={() => select(i)}
-          >
-            {title}
-          </button>
-        ))}
         <a href={sites[site][1]} target="_blank" rel="noreferrer">
           {es ? 'Abrir web' : 'Open site'} ↗
         </a>
@@ -415,57 +281,44 @@ function WebProjects() {
     </article>
   )
 }
-function Prints({
-  items,
-  bottle = false,
-}: {
-  items: WorkProject[]
-  bottle?: boolean
-}) {
-  const ref = useRef<HTMLDivElement>(null)
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ['start end', 'end start'],
-  })
-  return (
-    <div className="print-run" ref={ref}>
-      {bottle && (
-        <div id="tres-cordilleras" className="bottle-float">
-          <div>
-            <SceneSlot>
-              <Bottle progress={scrollYProgress} />
-            </SceneSlot>
-            <span className="micro">3 Cordilleras</span>
-          </div>
-        </div>
-      )}
-      <div className="print-grid">
-        {items.map((w) => (
-          <WorkPiece work={w} key={w.slug} />
-        ))}
-      </div>
-    </div>
-  )
+const orbitProjects = [
+  {slug:'comuni', alt:'Comuni', src:'/comuni/guides/leo.webp'},
+  {slug:'abraxas', alt:'Museo Abraxas', src:'/kit/pixel-terminal.png'},
+  {slug:'barro-ancestral', alt:'Barro Ancestral', src:'/barro/unity-media.webp'},
+  {slug:'pelotonsync', alt:'PelotonSync', src:'/stickers/bici.webp'},
+]
+function BottleSpread(){
+ const track=useRef<HTMLDivElement>(null)
+ const es=useLang()==='es'
+ const {scrollYProgress}=useScroll({target:track,offset:['start end','end start']})
+ return <div className="bottle-spread" ref={track}>
+   <div className="bottle-print" aria-hidden="true"/>
+   <div className="bottle-caption"><span className="micro">{es?'Diseño de etiqueta':'Label design'}</span><h3>3<br/>Cordilleras</h3></div>
+   <div className="bottle-glass"><SceneSlot><Bottle progress={scrollYProgress}/></SceneSlot></div>
+ </div>
 }
-export function Gallery() {
-  const es = useLang() === 'es'
-  return (
-    <section className="gallery" id="gallery">
-      <div className="gallery-title">
-        <h2>
-          {es ? 'Obra' : 'Work'}
-          <em>.</em>
-        </h2>
-        <span className="micro">2023 — 2026</span>
-      </div>
-      <Barro />
-      <Prints items={WORK.slice(0, 4)} bottle />
-      <Comuni />
-      <Prints items={WORK.slice(4, 9)} />
-      <Wardrobe />
-      <Prints items={WORK.slice(9, 13)} />
-      <WebProjects />
-      <Prints items={WORK.slice(13)} />
-    </section>
-  )
+function BottlePage(){
+ const ref=useRef<HTMLDivElement>(null)
+ const {scrollYProgress}=useScroll({target:ref})
+ const es=useLang()==='es'
+ return <div ref={ref} className="bottle-case"><div><h1>3 Cordilleras</h1><p>{es?'Una etiqueta cambia de composición a cada giro. Arrastra la botella para recorrer su ilustración.':'Drag the bottle to follow the illustration around the label.'}</p><SceneSlot><Bottle progress={scrollYProgress}/></SceneSlot></div></div>
+}
+export function Project(){
+ const {slug}=useParams(),href=useHref(),es=useLang()==='es'
+ const views:Record<string,React.ReactNode>={comuni:<Comuni/>,abraxas:<WebProjects site={0}/>,pelotonsync:<WebProjects site={1}/>,'barro-ancestral':<Barro/>,'tres-cordilleras':<BottlePage/>,'nexos-fc':<Wardrobe/>}
+ if(!slug||!views[slug])return <NotFound/>
+ return <div className="case-view"><Link className="back-profile" to={href('/')+'#projects'}>← @emiache / {es?'proyectos':'projects'}</Link>{views[slug]}</div>
+}
+export function Gallery(){
+ const navigate=useNavigate()
+ const es=useLang()==='es',href=useHref()
+ return <div className="os-feed"><Toolshelf/>
+ <div id="marcas"/><DomeGallery/><BottleSpread/>
+ <section id="projects" className="project-orbit" aria-labelledby="project-orbit-title">
+   <OrbitImages images={orbitProjects} radiusX={340} radiusY={140} rotation={-8}
+     itemSize={172} duration={38} depth={0.35} hoverSpeed={0} intro={false}
+     showPath pathColor="currentColor" clickToFront={false}
+     centerContent={<h2 id="project-orbit-title">{es?'Proyectos':'Projects'}</h2>}
+     onItemClick={index=>navigate(href('/play/'+orbitProjects[index].slug))}/>
+ </section><Wardrobe/></div>
 }

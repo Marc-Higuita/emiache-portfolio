@@ -39,8 +39,8 @@ export const CHAPTERS: { n: string; kicker: L; text: L }[] = [
     n: '01',
     kicker: { en: 'Player profile', es: 'Perfil del jugador' },
     text: {
-      en: "Hi, I'm Marco [[me]] — Emiache for short. I'm an interactive designer and digital artist from Medellín, and I like turning ideas into things you can see, explore and feel.",
-      es: 'Hola, soy Marco [[me]], Emiache para los amigos. Soy diseñador interactivo y artista digital de Medellín, y me gusta convertir ideas en cosas que se pueden ver, explorar y sentir.',
+      en: "Hi, I'm Marco [[me]] — Emiache for short. I'm an interactive designer and digital artist, and I like turning ideas into things you can see, explore and feel.",
+      es: 'Hola, soy Marco [[me]], Emiache para los amigos. Soy diseñador interactivo y artista digital, y me gusta convertir ideas en cosas que se pueden ver, explorar y sentir.',
     },
   },
   {

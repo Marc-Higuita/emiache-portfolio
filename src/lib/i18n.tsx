@@ -48,12 +48,12 @@ export const UI = {
   about: { en: 'About', es: 'Sobre mí' },
   contact: { en: 'Contact', es: 'Contacto' },
   pressStart: { en: 'Press start', es: 'Presiona start' },
-  based: { en: 'Based in Medellín, CO', es: 'Desde Medellín, CO' },
+  based: { en: '@emiache', es: '@emiache' },
   lead: { en: 'Design Lead at Nexos (EAFIT)', es: 'Líder de diseño en Nexos (EAFIT)' },
   role: { en: 'Interactive Designer', es: 'Diseñador Interactivo' },
   heroLine: {
-    en: 'Interactive designer and digital artist from Medellín, turning ideas into things you can see, explore and feel.',
-    es: 'Diseñador interactivo y artista digital de Medellín. Convierto ideas en cosas que se pueden ver, explorar y sentir.',
+    en: 'Interactive designer and digital artist, turning ideas into things you can see, explore and feel.',
+    es: 'Diseñador interactivo y artista digital. Convierto ideas en cosas que se pueden ver, explorar y sentir.',
   },
   newCharacter: { en: 'New character unlocked', es: 'Nuevo personaje desbloqueado' },
   aboutShort: {

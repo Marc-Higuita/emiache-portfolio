@@ -14,7 +14,7 @@ export function Header() {
     dialog.current?.close()
   }, [pathname, hash])
   const links = [
-    ['gallery', es ? 'Obra' : 'Work'],
+    ['gallery', es ? 'Fotos' : 'Photos'], ['projects',es?'Proyectos':'Projects'],
     ['about', es ? 'Sobre mí' : 'About'],
     ['contact', es ? 'Contacto' : 'Contact'],
   ]
@@ -23,14 +23,9 @@ export function Header() {
       <Link to={href('/')} aria-label="EMIACHE">
         <img src="/brand/wordmark.svg" alt="Emiache" />
       </Link>
-      <nav aria-label={es ? 'Navegación principal' : 'Main navigation'}>
-        {links.map(([id, label]) => (
-          <a key={id} href={href('/') + '#' + id}>
-            {label}
-          </a>
-        ))}
-      </nav>
-      <div className="head-actions">
+
+      <a className="orbit-logo" href={href('/')} aria-label="Emiache OS"><img src="/brand/symbol.svg" alt=""/></a>
+      <div className="head-actions"><div className="swatches">{THEMES.map(th=><button key={th.id} aria-label={th.id} aria-pressed={theme===th.id} style={{background:th.swatch}} onClick={()=>setTheme(th.id)}/>)}</div><button className="sound-switch" onClick={toggleSound} aria-pressed={sound}>SND {sound?'ON':'OFF'}</button>
         <Link to={other} hrefLang={es ? 'en' : 'es'}>
           {es ? 'EN' : 'ES'}
         </Link>

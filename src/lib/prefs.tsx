@@ -54,6 +54,16 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
     [sound],
   )
 
+  useEffect(()=>{
+    if(!sound)return
+    const feedback=(event:MouseEvent)=>{
+      const control=event.target instanceof Element && event.target.closest('button,a,summary')
+      if(control)blip(control.tagName==='A'?1.3:.83)
+    }
+    document.addEventListener('click',feedback)
+    return ()=>document.removeEventListener('click',feedback)
+  },[sound,blip])
+
   return (
     <PrefsContext.Provider
       value={{ theme, setTheme: setThemeState, sound, toggleSound: () => setSound((s) => !s), blip }}

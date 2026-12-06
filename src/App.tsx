@@ -11,6 +11,7 @@ import { Footer } from './components/Footer'
 import { LangProvider, useHref } from './lib/i18n'
 import { PrefsProvider } from './lib/prefs'
 import Home from './pages/Home'
+import {Project} from './components/Gallery'
 import NotFound from './pages/NotFound'
 
 const WorkProject = lazy(() => import('./pages/WorkProject'))
@@ -70,7 +71,7 @@ export default function App() {
                 <Route
                   key={prefix + '/stop'}
                   path={prefix + '/play/:slug'}
-                  element={<GalleryLink />}
+                  element={<Project />}
                 />,
               ])}
               <Route path="*" element={<NotFound />} />

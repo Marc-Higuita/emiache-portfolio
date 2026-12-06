@@ -1,0 +1,36 @@
+.intro-track:has(.network-pin){height:730svh}
+.intro-track .about-anchor{top:3.7%}
+.chair-bio,.bio-film,.bio-spread{position:absolute;inset:0}
+.chair-bio{overflow:hidden;pointer-events:none}
+.bio-film{display:flex;will-change:transform}
+.bio-spread{position:relative;inset:auto;flex:0 0 100%;width:100%;height:100%;overflow:hidden;isolation:isolate}
+.bio-lines{position:absolute;z-index:1;left:5.5%;top:52%;width:57%;transform:translateY(-50%);font:530 clamp(21px,2.25vw,42px)/1.12 'Archivo Variable',Arial,sans-serif;letter-spacing:-.045em}
+.bio-lines .phrase{display:block}
+.bio-lines .phrase-1{font:bold clamp(45px,6vw,116px)/.95 Georgia,serif;font-style:italic;letter-spacing:-.07em;color:var(--bio-accent);margin:.1em 0}
+.bio-hello .phrase-0,.bio-measure .phrase,.bio-final .phrase,.bio-fashion .phrase-1{font:850 clamp(56px,8.3vw,160px)/.85 'Archivo Variable',sans-serif;letter-spacing:-.085em}
+.bio-hello .phrase-1{font:inherit;max-width:24ch;margin:.7em 0 .25em;color:inherit}
+.bio-hello .phrase-2{font:italic 500 clamp(58px,8vw,135px)/1 Georgia,serif;letter-spacing:-.08em;color:var(--bio-accent)}
+.bio-measure .phrase{max-width:9ch}.bio-measure .phrase-1{color:var(--bio-accent)}
+.bio-practice .phrase-1{font-size:clamp(38px,5.5vw,88px)}
+.bio-fashion .phrase-1{font-family:Georgia,serif;font-style:italic;font-weight:400;font-size:clamp(80px,13vw,230px)}
+.bio-final .phrase{font-size:clamp(42px,6.6vw,120px);line-height:.95;margin:0}
+.bio-print{position:absolute;right:-6%;top:15%;height:75%;width:51%;color:currentColor;opacity:.21;display:grid;place-items:center}
+.bio-print img{width:75%;height:90%;object-fit:contain;mix-blend-mode:multiply}
+.bio-print pre{position:absolute;bottom:0;right:9%;font:clamp(12px,1.6vw,26px)/.87 monospace;letter-spacing:.17em}
+.bio-spread:nth-child(even) .bio-print img{transform:scaleX(-1) rotate(-9deg)}
+.bio-ruler{position:absolute;left:5.5%;top:17%;width:47%;height:17px;border-top:2px solid;background:repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 2%)}
+.bio-running{position:absolute;bottom:3.5%;left:5.5%;display:flex;align-items:center;gap:12px;color:white;mix-blend-mode:difference;font:11px var(--font-mono)}
+.bio-running div{width:85px;height:2px;background:#777}.bio-running i{display:block;height:100%;background:white;transform-origin:left}
+.network-pin.in-story:before{display:none}
+.network-pin.in-story .hero-object.working{inset:14% -3% 5% 52%;pointer-events:none}
+.network-pin.in-story .intro-base{border:0;left:auto;bottom:1%;color:white;mix-blend-mode:difference}
+.network-pin.in-story .intro-base>.micro{display:none}
+@media(max-width:700px){
+.bio-lines{width:88%;top:13%;transform:none;font-size:clamp(18px,4.7vw,25px)}
+.bio-lines .phrase-1{font-size:clamp(36px,9vw,63px)}
+.bio-hello .phrase-1{font-size:inherit}.bio-hello .phrase-0,.bio-hello .phrase-2,.bio-measure .phrase{font-size:clamp(56px,15vw,85px)}
+.bio-final .phrase{font-size:clamp(38px,10vw,68px)}.bio-fashion .phrase-1{font-size:clamp(72px,18vw,100px)}
+.bio-ruler{top:11%;height:6px}.bio-print{width:72%;height:52%;top:44%}
+.network-pin.in-story .hero-object.working{inset:47% -5% 5% 13%}
+}
+@media(max-height:570px) and (min-width:701px){.bio-lines{top:54%;font-size:18px}.bio-lines .phrase-1{font-size:44px}.bio-hello .phrase-1{font-size:18px}.bio-measure .phrase,.bio-final .phrase{font-size:51px}}

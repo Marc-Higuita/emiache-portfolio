@@ -69,19 +69,18 @@ function Workstation() {
 
 type Props = {
   progress: RefObject<number>
-  wire: boolean
-  toggle: () => void
+  angle: number
+  pose: () => void
   reduced: boolean
   gesture: number
-  onImpact: () => void
+
 }
 export function Character({
   progress,
-  wire,
-  toggle,
+  angle, pose,
   reduced,
   gesture,
-  onImpact,
+
 }: Props) {
   const root = useRef<THREE.Group>(null!)
   const desk = useRef<THREE.Group>(null!)
@@ -90,23 +89,12 @@ export function Character({
   const current = useRef<THREE.AnimationAction | null>(null)
   const clock = useRef({ elapsed: 0, index: 0, landed: false })
   useEffect(() => {
-    const materials = new Set<THREE.MeshStandardMaterial>()
-    scene.traverse((o) => {
-      if (o instanceof THREE.Mesh) {
-        o.frustumCulled = false
-        for (const m of Array.isArray(o.material) ? o.material : [o.material])
-          if ('wireframe' in m) materials.add(m)
-      }
-    })
-    for (const m of materials) m.wireframe = wire
-    return () => {
-      for (const m of materials) m.wireframe = false
-    }
-  }, [scene, wire])
+    scene.traverse(object => { if(object instanceof THREE.Mesh) object.frustumCulled=false })
+  }, [scene])
   useFrame((_, dt) => {
     const p = progress.current
-    const f = Math.min(1, p / IMPACT_AT)
-    const working = p >= 0.36
+
+    const working = p >= 0.035
     const sequence = clock.current
     if (p < 0.005 && !reduced) {
       sequence.elapsed += dt
@@ -117,9 +105,7 @@ export function Character({
     }
     const name = working
       ? 'Mac Session'
-      : p > 0.005
-        ? 'Caída frontal'
-        : reduced && gesture === 0
+      : reduced && gesture === 0
           ? 'Idle'
           : gestures[(sequence.index + gesture) % gestures.length]
     const key = Object.keys(actions).find((n) => n.endsWith(name))
@@ -130,22 +116,13 @@ export function Character({
       old?.fadeOut(0.18)
       current.current = action
     }
-    if (action && name === 'Caída frontal') {
-      action.paused = true
-      action.time = Math.min(action.getClip().duration, (2.1 * p) / IMPACT_AT)
-    }
+
     if (action && reduced) {
       action.paused = true
       action.time = 0.9
     }
-    if (f === 1 && !sequence.landed && !reduced) onImpact()
-    sequence.landed = f === 1
-    root.current.position.set(
-      0,
-      -0.84 + (FLOOR_Y + 0.84) * f * f,
-      working ? 0 : -0.7 * f,
-    )
-    root.current.rotation.y = working ? -0.55 + (p - 0.36) * 2.3 : 0
+    root.current.position.set(0,working?FLOOR_Y:-.84,0)
+    root.current.rotation.y = working ? -.65 + p*2.8 : reduced ? angle : THREE.MathUtils.damp(root.current.rotation.y,angle,12,dt)
     desk.current.visible = working
   })
   return (
@@ -153,7 +130,7 @@ export function Character({
       ref={root}
       onClick={(e) => {
         e.stopPropagation()
-        toggle()
+        if(progress.current < .035 && e.delta < 6) pose()
       }}
     >
       <primitive object={scene} />
