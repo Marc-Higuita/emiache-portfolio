@@ -1,12 +1,14 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion'
 import type { Garment } from '../../three/RackScene'
+import type { Placed, StickerDef } from '../../three/StickerScene'
 import { Lightbox } from '../../components/Lightbox'
 import { PLAY } from '../../data/play'
 import { LLink, UI, useT, type L } from '../../lib/i18n'
 import { usePrefs, useReducedMotion } from '../../lib/prefs'
 
 const RackScene = lazy(() => import('../../three/RackScene'))
+const StickerScene = lazy(() => import('../../three/StickerScene'))
 
 const BG = '#f9e4ec'
 const INK = '#3a1d4f'
@@ -125,6 +127,25 @@ const SHEETS = ['nexos-01', 'nexos-02', 'nexos-03', 'nexos-04', 'nexos-05', 'nex
   h: 1400,
 }))
 
+
+const ST = '/stickers/'
+const STICKERS: (StickerDef & { name: string })[] = [
+  { id: 'monster', src: ST + 'monster.webp', aspect: 469 / 640, name: 'Monster' },
+  { id: 'badge', src: ST + 'badge.webp', aspect: 1, name: 'Badge' },
+  { id: 'lion', src: ST + 'lion.webp', aspect: 477 / 519, name: 'León' },
+  { id: 'face', src: ST + 'face.webp', aspect: 481 / 515, name: 'Cara' },
+  { id: 'dogs', src: ST + 'dogs.webp', aspect: 640 / 507, name: 'Perritos' },
+  { id: 'snoopy', src: ST + 'snoopy.webp', aspect: 507 / 553, name: 'Snoopy' },
+  { id: 'trio', src: ST + 'trio.webp', aspect: 640 / 314, name: 'Pelotón' },
+  { id: 'rider', src: ST + 'rider.webp', aspect: 365 / 347, name: 'Rider' },
+]
+const START: Placed[] = [
+  { key: 1, id: 'badge', on: 'lid', a: -0.9, b: 0.45, rot: -0.2, size: 1.0 },
+  { key: 2, id: 'monster', on: 'lid', a: 0.75, b: 0.05, rot: 0.12, size: 1.35 },
+  { key: 3, id: 'trio', on: 'lid', a: -0.6, b: -0.65, rot: 0.05, size: 1.2 },
+  { key: 4, id: 'lion', on: 'bottle', a: 0, b: 0.25, rot: 0, size: 0.8 },
+]
+
 const S = {
   kicker: { en: 'Kit design · 3D rack', es: 'Diseño de uniformes · percha 3D' },
   intro: {
@@ -142,6 +163,14 @@ const S = {
   take: { en: 'Take it down', es: 'Descolgar' },
   details: { en: 'Up close', es: 'De cerca' },
   monster: { en: 'Higuita Monster', es: 'Higuita Monster' },
+  bomb: { en: 'Sticker bomb', es: 'Bomba de stickers' },
+  bombTitle: { en: 'Stick them anywhere', es: 'Pégalos donde quieras' },
+  bombBody: {
+    en: 'The Higuita Monster sticker sheet, die-cut and ready. Pick a sticker, then tap the laptop or the bottle to slap it on. Tap a sticker to peel it off; drag to turn the desk.',
+    es: 'La hoja de stickers Higuita Monster, troquelada y lista. Elige un sticker y toca el portátil o el termo para pegarlo. Toca un sticker para despegarlo; arrastra para girar el escritorio.',
+  },
+  randomize: { en: 'Bomb it', es: 'Bombardear' },
+  peelAll: { en: 'Peel all', es: 'Despegar todo' },
   monsterBody: {
     en: 'Alongside the club kits there is a cycling line: a lion crest in Colombia’s yellow, blue and red, and a blue duotone illustration of a rider. On the rail they become a jersey mock-up; the original pieces are here as they were drawn.',
     es: 'Junto a los uniformes del club hay una línea de ciclismo: un escudo con león en el amarillo, azul y rojo de Colombia, y una ilustración en duotono azul de un ciclista. En la percha se vuelven una maqueta de jersey; aquí están las piezas originales tal como se dibujaron.',
@@ -151,6 +180,61 @@ const S = {
     en: 'The presentation boards for each piece, front and back.',
     es: 'Las láminas de presentación de cada pieza, de frente y espalda.',
   },
+}
+
+
+function StickerBomb({ reduced }: { reduced: boolean }) {
+  const t = useT()
+  const [sel, setSel] = useState('monster')
+  const [placed, setPlaced] = useState<Placed[]>(START)
+  const nextKey = useRef(100)
+  const place = (p: Omit<Placed, 'key' | 'id'>) => setPlaced((cur) => [...cur.slice(-23), { ...p, key: nextKey.current++, id: sel }])
+  const bomb = () => {
+    const extra: Placed[] = STICKERS.map((s, i) => {
+      const onBottle = i % 3 === 2
+      return onBottle
+        ? { key: nextKey.current++, id: s.id, on: 'bottle', a: (Math.random() - 0.5) * 2.2, b: (Math.random() - 0.5) * 1.1, rot: 0, size: 0.75 }
+        : { key: nextKey.current++, id: s.id, on: 'lid', a: (Math.random() - 0.5) * 2.5, b: (Math.random() - 0.5) * 1.4, rot: (Math.random() - 0.5) * 0.7, size: 0.8 + Math.random() * 0.4 }
+    })
+    setPlaced((cur) => [...cur, ...extra].slice(-24))
+  }
+  return (
+    <section id="stickers" className="relative overflow-hidden bg-[#f7d417] px-4 py-20 text-[#14123a] md:px-6">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,22rem)_1fr]">
+        <div className="lg:pt-10">
+          <p className="label">★ {t(S.bomb)}</p>
+          <h2 className="mt-3 text-[clamp(2.5rem,6vw,5rem)] leading-[0.9] font-black tracking-tighter">{t(S.bombTitle)}</h2>
+          <p className="mt-5 text-lg leading-relaxed opacity-80">{t(S.bombBody)}</p>
+          <div className="mt-6 grid grid-cols-4 gap-2">
+            {STICKERS.map((s) => (
+              <button
+                key={s.id}
+                onClick={() => setSel(s.id)}
+                aria-label={s.name}
+                aria-pressed={sel === s.id}
+                className={`grid aspect-square place-items-center rounded-2xl p-1.5 transition-all ${sel === s.id ? 'bg-[#14123a] shadow-lg -translate-y-1 scale-105' : 'bg-white/50 hover:bg-white/80'}`}
+              >
+                <img src={s.src} alt="" className="max-h-full max-w-full object-contain" />
+              </button>
+            ))}
+          </div>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <button onClick={bomb} className="rounded-full bg-[#14123a] px-5 py-2.5 font-semibold text-white transition-transform hover:-translate-y-0.5">
+              ✦ {t(S.randomize)}
+            </button>
+            <button onClick={() => setPlaced([])} className="rounded-full border-2 border-[#14123a] px-5 py-2.5 font-semibold transition-transform hover:-translate-y-0.5">
+              {t(S.peelAll)}
+            </button>
+          </div>
+        </div>
+        <div className="h-[52vh] min-h-[360px] cursor-crosshair lg:h-[78vh]">
+          <Suspense fallback={<div className="grid h-full place-items-center label opacity-60">Loading stickers…</div>}>
+            <StickerScene stickers={STICKERS} placed={placed} onPlace={place} onPeel={(k) => setPlaced((c) => c.filter((p) => p.key !== k))} reduced={reduced} />
+          </Suspense>
+        </div>
+      </div>
+    </section>
+  )
 }
 
 export default function NexosFC() {
@@ -382,6 +466,8 @@ export default function NexosFC() {
           </div>
         </div>
       </section>
+
+      <StickerBomb reduced={reduced} />
 
       {/* SHEETS */}
       <section className="py-24">

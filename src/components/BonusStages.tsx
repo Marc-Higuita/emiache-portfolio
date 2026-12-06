@@ -7,14 +7,15 @@ export function PlayCard({ slug, index }: { slug: string; index: number }) {
   const p = PLAY.find((x) => x.slug === slug)!
   return (
     <motion.div
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, y: 40, rotate: 0 }}
+      whileInView={{ opacity: 1, y: 0, rotate: [-1.6, 1.2, -0.8, 1.5, -1.1, 0.9][index % 6] }}
+      whileHover={{ rotate: 0, scale: 1.025, y: -6 }}
       viewport={{ once: true, margin: '-10%' }}
-      transition={{ delay: index * 0.06 }}
+      transition={{ delay: index * 0.06, type: 'spring', stiffness: 220, damping: 20 }}
     >
       <LLink
         to={`/play/${p.slug}`}
-        className="group relative flex aspect-[4/5] flex-col justify-between overflow-hidden rounded-2xl p-5 text-white"
+        className="group relative flex aspect-[4/5] flex-col justify-between overflow-hidden rounded-3xl p-5 text-white shadow-xl ring-[6px] ring-white"
         style={{ background: p.tint }}
       >
         {p.cover ? (
