@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useLoader, type ThreeEvent } from '@react-three/fiber'
-import { ContactShadows, RoundedBox } from '@react-three/drei'
+import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { FACES, NORMALS, faceTextures, roundedCube, type Face } from './Dice'
 
@@ -64,7 +64,8 @@ function Deck({ cat, glow, layers, onPick }: { cat: Cat; glow: boolean; layers: 
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 3)
 type Roll = { start: number; target: THREE.Quaternion; axis: THREE.Vector3; from: THREE.Vector3; to: THREE.Vector3; face: Face }
 
-function TableDie({ rollId, layers, onResult }: { rollId: number; layers: number; onResult: (f: Face) => void }) {
+type Throw = {index:number; at:number}
+function TableDie({ rollId, layers, onResult, outcome }: { outcome?:Throw; rollId: number; layers: number; onResult: (f: Face) => void }) {
   const mesh = useRef<THREE.Mesh>(null!)
   const SIZE = 0.62
   const geometry = useMemo(() => roundedCube(SIZE, 0.09), [])
@@ -81,14 +82,14 @@ function TableDie({ rollId, layers, onResult }: { rollId: number; layers: number
 
   useEffect(() => {
     if (rollId === 0) return
-    const idx = Math.floor(Math.random() * 6)
+    const idx = outcome?.index ?? Math.floor(Math.random() * 6)
     const face = FACES[idx]
     const target = new THREE.Quaternion().setFromUnitVectors(NORMALS[idx], new THREE.Vector3(0, 1, 0))
     target.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), (Math.random() - 0.5) * 1.2))
     const top = layers * LAYER + SIZE / 2 + 0.004
     const to = face === 'comodin' ? new THREE.Vector3((Math.random() - 0.5) * 1.2, SIZE / 2, 1.75) : new THREE.Vector3(DECK_X[face], top, DECK_Z + 0.1)
     roll.current = {
-      start: performance.now(),
+      start: outcome?.at ?? performance.now(),
       target,
       axis: new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize(),
       from: new THREE.Vector3((Math.random() - 0.5) * 4, 2.6, 3.4),
@@ -96,7 +97,7 @@ function TableDie({ rollId, layers, onResult }: { rollId: number; layers: number
       face,
     }
     done.current = false
-  }, [rollId, layers])
+  }, [rollId, layers, outcome])
 
   useFrame(() => {
     const m = mesh.current
@@ -122,8 +123,12 @@ function TableDie({ rollId, layers, onResult }: { rollId: number; layers: number
   return <mesh ref={mesh} geometry={geometry} material={materials} castShadow />
 }
 
+function OriginalTable(){
+  const {scene}=useGLTF('/models/Mesa.glb')
+  return <primitive object={scene} scale={7.4} position={[0,-5.54,0]}/>
+}
 function LookAt() {
-  useFrame(({ camera }) => camera.lookAt(0, 0, 0.5))
+  useFrame(({camera,size}) => { const fit=Math.max(1,1.55*size.height/size.width); camera.position.set(.45,6.8*fit,6*fit); camera.lookAt(0,-.95,.1) })
   return null
 }
 
@@ -132,13 +137,14 @@ export default function CardTable({
   onResult,
   onPick,
   glow,
-  felt,
+  outcome,
 }: {
   rollId: number
   onResult: (f: Face) => void
   onPick: (c: Cat) => void
   glow: Cat | null
-  felt: string
+  felt?: string
+  outcome?: Throw
 }) {
   const layers = 6
   return (
@@ -147,14 +153,12 @@ export default function CardTable({
       <directionalLight position={[3, 7, 3]} intensity={2.3} castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-5} shadow-camera-right={5} shadow-camera-top={5} shadow-camera-bottom={-5} />
       <directionalLight position={[-4, 3, -2]} intensity={0.5} />
       <LookAt />
-      <RoundedBox args={[7.4, 0.2, 4.6]} radius={0.1} position={[0, -0.1, 0.4]} receiveShadow>
-        <meshStandardMaterial color={felt} roughness={0.95} />
-      </RoundedBox>
+      <OriginalTable/>
       {CATS.map((c) => (
         <Deck key={c} cat={c} glow={glow === c} layers={layers} onPick={onPick} />
       ))}
-      <TableDie rollId={rollId} layers={layers} onResult={onResult} />
-      <ContactShadows position={[0, 0.001, 0.4]} opacity={0.35} scale={9} blur={2.4} far={2} />
+      <TableDie rollId={rollId} layers={layers} onResult={onResult} outcome={outcome} />
+
     </Canvas>
   )
 }

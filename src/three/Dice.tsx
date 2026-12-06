@@ -90,7 +90,7 @@ export function faceTextures(face: Face) {
     return t
   }
   return {
-    map: make('#c9c5bf', '#8f8a84', 0.4),
+    map: make(({ actuar: '#ffbc44', dibujar: '#9eda6c', escribir: '#aaa5f1', reto: '#fa7382', comodin: '#69d8db' })[face], '#27243b', 0.4),
     bump: make('#fff', '#000', 1.2),
   }
 }

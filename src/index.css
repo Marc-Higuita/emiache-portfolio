@@ -1,5 +1,5 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/geist';
+@import '@fontsource-variable/archivo';
 @import '@fontsource-variable/geist-mono';
 
 /*
@@ -116,7 +116,7 @@
   --color-ink: var(--ink);
 }
 @theme {
-  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
 }
 

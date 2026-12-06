@@ -91,4 +91,4 @@ export const SOCIALS = [
 ]
 
 /** Fill in before launch. Phone is intentionally not published. */
-export const CONTACT_EMAIL = ''
+export const CONTACT_EMAIL = 'mhiguitag1@eafit.edu.co'

@@ -17,7 +17,7 @@ export function Footer() {
         ) : (
           <span className="rounded-full border border-dashed border-line px-6 py-3 text-muted">email@pending</span>
         )}
-        {SOCIALS.map((s) =>
+        {SOCIALS.filter(s=>s.url).map((s) =>
           s.url ? (
             <a key={s.name} href={s.url} target="_blank" rel="noreferrer" className="chip hover:bg-fg hover:text-bg">
               {s.name} ↗

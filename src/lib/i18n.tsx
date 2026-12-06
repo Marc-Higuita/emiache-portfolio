@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, type ReactNode } from 'react'
 import { Link, useLocation, type LinkProps } from 'react-router-dom'
 
 export type Lang = 'en' | 'es'
@@ -9,7 +9,7 @@ const LangContext = createContext<Lang>('en')
 export function LangProvider({ children }: { children: ReactNode }) {
   const { pathname } = useLocation()
   const lang: Lang = pathname === '/es' || pathname.startsWith('/es/') ? 'es' : 'en'
-  useMemo(() => {
+  useEffect(() => {
     document.documentElement.lang = lang
   }, [lang])
   return <LangContext.Provider value={lang}>{children}</LangContext.Provider>
@@ -31,10 +31,10 @@ export function useHref() {
 
 /** Same page in the other language. */
 export function useSwitchLangPath() {
-  const { pathname, search } = useLocation()
+  const { pathname, search, hash } = useLocation()
   const lang = useLang()
-  if (lang === 'es') return (pathname.replace(/^\/es/, '') || '/') + search
-  return `/es${pathname === '/' ? '' : pathname}${search}`
+  if (lang === 'es') return (pathname.replace(/^\/es/, '') || '/') + search + hash
+  return `/es${pathname === '/' ? '' : pathname}${search}${hash}`
 }
 
 export function LLink({ to, ...rest }: LinkProps & { to: string }) {
