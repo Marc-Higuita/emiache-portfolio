@@ -15,6 +15,7 @@ import { BIO, PROFILE } from "./copy";
 import { ENTRY, FIELDS, MSN, SAYS } from "./heroCopy";
 import { Glyph } from "./Glyph";
 import { Dock, FileCloud } from "./HeroCloud";
+import { PillRain, type Pill } from "./PillRain";
 import { icon, Window } from "./Window";
 
 const PlayerScene = lazy(() => import("../three/PlayerScene"));
@@ -437,185 +438,60 @@ const MOMENTS: {
     },
   },
 ];
-/** where each discipline chip floats, and whether it passes in front of the character */
-const CHIP_AT = [
-  [52, 14, 0],
-  [78, 22, 1],
-  [60, 74, 1],
-  [88, 58, 0],
-  [70, 40, 1],
-  [94, 30, 0],
-  [56, 88, 0],
-  [82, 84, 1],
-] as const;
+/** Each beat paints the whole stage: full-bleed colour, huge condensed type, words that pile up. */
+const TONES = ["blue", "lime", "pink", "night"] as const;
+const PILL_TONES: Pill["tone"][] = ["lime", "white", "pink", "blue", "ink"];
+const CLOSE_WORDS = {
+  es: ["Experimentar", "Descubrir", "Crear", "Provocar algo"],
+  en: ["Experiment", "Discover", "Make", "Make you feel"],
+};
 
-function Moment({
+function Beat({
   m,
   i,
   p,
   reduced,
-  layer,
 }: {
   m: (typeof MOMENTS)[number];
   i: number;
   p: MotionValue<number>;
   reduced: boolean;
-  layer: "back" | "front";
 }) {
   const t = useT();
   const lang = useLang();
   const span = 1 / MOMENTS.length;
   const a = i * span;
   const last = i === MOMENTS.length - 1;
-  const inA = a + 0.012,
-    inB = a + 0.07;
-  const outA = a + span - 0.07,
-    outB = a + span - 0.012;
-  const opacity = useTransform(
-    p,
-    [inA, inB, outA, outB],
-    [i === 0 ? 1 : 0, 1, 1, last ? 1 : 0],
-  );
-  const y = useTransform(
-    p,
-    [inA, inB, outA, outB],
-    [i === 0 ? "0vh" : "5vh", "0vh", "0vh", last ? "0vh" : "-5vh"],
-  );
+  const inA = a + 0.01,
+    inB = a + 0.06;
+  const outA = a + span - 0.06,
+    outB = a + span - 0.01;
+  const opacity = useTransform(p, [inA, inB, outA, outB], [i === 0 ? 1 : 0, 1, 1, last ? 1 : 0]);
+  const y = useTransform(p, [inA, inB, outA, outB], [i === 0 ? "0vh" : "12vh", "0vh", "0vh", last ? "0vh" : "-12vh"]);
   const local = useTransform(p, [a, a + span], [0, 1], { clamp: true });
-  // masks: big words are revealed by a sweeping inset as the moment plays
-  const mask = useTransform(
-    local,
-    [0.02, 0.4],
-    ["inset(0 100% 0 0)", "inset(0 0% 0 0)"],
-  );
-  const big = useTransform(local, [0, 1], [0.9, 1.12]);
-  const drift = useTransform(local, [0, 1], ["6%", "-10%"]);
+  const big = useTransform(local, [0, 1], [0.94, 1.06]);
   const vis = useTransform(opacity, (o) => (o < 0.01 ? "hidden" : "visible"));
-  const [on, setOn] = useState(false);
-  useMotionValueEvent(p, "change", (v) =>
-    setOn(v >= a - 0.02 && v < a + span + 0.01),
-  );
   const body = m.body?.[lang];
   const head = m.head?.[lang];
-  const hot = body?.filter(([, h]) => h).map(([w]) => w) ?? [];
-  const st = (s: object) => (reduced ? undefined : s);
+  const st = (x: object) => (reduced ? undefined : x);
   return (
-    <motion.div
-      className={`beat b-${m.id} ${layer}` + (on ? " on" : "")}
-      style={st({ opacity, visibility: vis })}
-      aria-hidden={layer === "back" || undefined}
-    >
-      {/* behind the character */}
-      {layer === "back" && (
-        <div className="beat-back">
-          {m.id === "height" && (
-            <motion.span
-              className="bb-5ft"
-              style={st({ clipPath: mask, scale: big })}
-            >
-              5 FT
-            </motion.span>
-          )}
-          {m.id === "intro" && (
-            <motion.span className="bb-roles" style={st({ x: drift })}>
-              {hot.map((w) => (
-                <span key={w}>{w}</span>
-              ))}
-            </motion.span>
-          )}
-          {m.id === "disciplines" &&
-            hot.map((w, k) =>
-              CHIP_AT[k] && !CHIP_AT[k][2] ? (
-                <span
-                  key={w}
-                  className="chip-f"
-                  style={{
-                    left: CHIP_AT[k][0] + "%",
-                    top: CHIP_AT[k][1] + "%",
-                    ["--k" as string]: k,
-                  }}
-                >
-                  {w}
-                </span>
-              ) : null,
-            )}
-          {m.id === "close" && (
-            <motion.span className="bb-none" style={st({ clipPath: mask })}>
-              {lang === "es" ? "NINGUNO ES DEFINITIVO" : "NONE IS FINAL"}
-            </motion.span>
-          )}
-        </div>
+    <motion.div className={`beat2 b2-${m.id}`} style={st({ opacity, y, visibility: vis })}>
+      {m.pre && <p className="b2-pre">{t(m.pre)}</p>}
+      {m.id === "height" && head && (
+        <motion.h2 className="b2-huge" style={st({ scale: big })}>
+          <span>{head[0]}</span>
+          <span className="alt">{head[1]}</span>
+        </motion.h2>
       )}
-      {/* in front of the character */}
-      {layer === "front" && (
-        <>
-          <motion.div className="beat-front" style={st({ y })}>
-            {m.pre && <p className="m-pre">{t(m.pre)}</p>}
-            {m.id === "height" && head && (
-              <h2 className="m-height">
-                <span className="ft5">{head[0]}</span>
-                <motion.span className="ft10" style={st({ scale: big })}>
-                  {head[1]}
-                </motion.span>
-              </h2>
-            )}
-            {body && (
-              <p className="m-body">
-                {body.map(([w, h], k) =>
-                  h ? (
-                    <mark key={k} style={{ transitionDelay: `${k * 45}ms` }}>
-                      {w}
-                    </mark>
-                  ) : (
-                    <span key={k}>{w}</span>
-                  ),
-                )}
-              </p>
-            )}
-            {m.id === "close" && head && <h2 className="m-close">{head[0]}</h2>}
-          </motion.div>
-          <div className="beat-over" aria-hidden="true">
-            {m.id === "height" && (
-              <span className="ruler">
-                {Array.from({ length: 11 }, (_, k) => (
-                  <i key={k} data-ft={k} />
-                ))}
-              </span>
-            )}
-            {m.id === "height" && (
-              <motion.span className="bb-10ft" style={st({ clipPath: mask })}>
-                10 FT
-              </motion.span>
-            )}
-            {m.id === "disciplines" &&
-              hot.map((w, k) =>
-                CHIP_AT[k] && CHIP_AT[k][2] ? (
-                  <span
-                    key={w}
-                    className="chip-f front"
-                    style={{
-                      left: CHIP_AT[k][0] + "%",
-                      top: CHIP_AT[k][1] + "%",
-                      ["--k" as string]: k,
-                    }}
-                  >
-                    {w}
-                  </span>
-                ) : null,
-              )}
-            {m.id === "intro" && <pre className="bb-ascii">{ASCII_WAVE}</pre>}
-          </div>
-        </>
+      {body && (
+        <p className={"b2-body" + (m.id === "disciplines" || m.id === "close" ? " long" : "")}>
+          {body.map(([w, h], k) => (h ? <mark key={k}>{w}</mark> : <span key={k}>{w}</span>))}
+        </p>
       )}
+      {m.id === "close" && head && <h2 className="b2-close">{head[0]}</h2>}
     </motion.div>
   );
 }
-
-const ASCII_WAVE = String.raw`   _O/
-     \
-     /\_
-     \  \
-     /   `;
 
 function AboutLayer({
   p,
@@ -626,72 +502,46 @@ function AboutLayer({
 }) {
   const reduced = useReducedMotion();
   const t = useT();
+  const lang = useLang();
   const bar = useTransform(p, [0, 1], ["0%", "100%"]);
   const [beat, setBeat] = useState(0);
   useMotionValueEvent(p, "change", (v) =>
-    setBeat(
-      Math.min(MOMENTS.length - 1, Math.floor(v * MOMENTS.length + 0.02)),
-    ),
+    setBeat(Math.min(MOMENTS.length - 1, Math.floor(v * MOMENTS.length + 0.02))),
   );
+  const words = MOMENTS.map((m, i) =>
+    i === 0
+      ? ["5 FT", "10 FT", "EMIACHE"]
+      : i === MOMENTS.length - 1
+        ? CLOSE_WORDS[lang]
+        : (m.body?.[lang] ?? []).filter(([, h]) => h).map(([w]) => w),
+  );
+  let n = 0;
+  const pills: Pill[] = words.slice(0, beat + 1).flatMap((ws, b) =>
+    ws.map((w, k) => ({ key: `${lang}-${b}-${k}`, label: w, tone: PILL_TONES[n++ % PILL_TONES.length] })),
+  ).slice(-12); // keep the pile low so it never climbs into the text
   return (
-    <div className="about-win" id="about-me">
-      <div className="win-title about-title">
-        <img className="ico" src={icon("lapiz")} alt="" />
-        <span className="t">My Profile — about_me.txt</span>
-        <span className="px about-beat">
-          {String(beat + 1).padStart(2, "0")}/
-          {String(MOMENTS.length).padStart(2, "0")}
+    <div className={"bio2 tone-" + TONES[beat] + " at-" + beat} id="about-me">
+      <div className="bio2-meta mono" aria-hidden="true">
+        <span>about_me.txt</span>
+        <span>
+          {String(beat + 1).padStart(2, "0")} / {String(MOMENTS.length).padStart(2, "0")}
         </span>
-        <span className="mono about-meter" aria-hidden="true">
+        <span className="bio2-meter">
           <motion.i style={{ width: bar }} />
         </span>
       </div>
-      <div className={"bio-stage beat-" + beat}>
-        <AsciiField
-          className="about-ascii"
-          color="#7f8cff"
-          opacity={0.22}
-          reduced={reduced}
-        />
-        <div className="bio-layer bio-back">
-          {MOMENTS.map((m, i) => (
-            <Moment
-              key={m.id}
-              m={m}
-              i={i}
-              p={p}
-              reduced={reduced}
-              layer="back"
-            />
-          ))}
-        </div>
-        <div className="bio-scene">
-          <SceneSlot
-            fallback={
-              <img
-                className="about-poster"
-                src="/os/poses/pixel/yeah.png"
-                alt=""
-              />
-            }
-          >
-            <BioScene beat={beat} active={active} reduced={reduced} />
-          </SceneSlot>
-        </div>
-        <div className="bio-layer bio-front">
-          {MOMENTS.map((m, i) => (
-            <Moment
-              key={m.id}
-              m={m}
-              i={i}
-              p={p}
-              reduced={reduced}
-              layer="front"
-            />
-          ))}
-        </div>
-        <p className="sr-only">{t(BIO)}</p>
+      <div className="bio2-scene">
+        <SceneSlot fallback={<img className="about-poster" src="/os/poses/pixel/yeah.png" alt="" />}>
+          <BioScene beat={beat} active={active} reduced={reduced} />
+        </SceneSlot>
       </div>
+      <div className="bio2-text">
+        {MOMENTS.map((m, i) => (
+          <Beat key={m.id} m={m} i={i} p={p} reduced={reduced} />
+        ))}
+      </div>
+      <PillRain pills={pills} active={active} reduced={reduced} />
+      <p className="sr-only">{t(BIO)}</p>
     </div>
   );
 }
