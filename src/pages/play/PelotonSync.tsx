@@ -210,7 +210,7 @@ function Poster() {
       </p>
       <p className="text-[2.8cqw] opacity-70">Tu equipo, a rueda contigo.</p>
       <p className="mt-[1cqw] rounded-full px-[2.5cqw] py-[1.2cqw] text-[2.4cqw] font-bold" style={{ background: VOLT, color: ASPHALT }}>
-        ▶ tap to ride · toca para rodar
+        tap to ride · toca para rodar
       </p>
     </div>
   )
@@ -239,7 +239,7 @@ export default function PelotonSync() {
         />
         <div className="relative flex items-start justify-between">
           <LLink to="/play" className="label opacity-60 hover:opacity-100">
-            ← ★ {t(UI.bonusStages)}
+            {t(UI.bonusStages)}
           </LLink>
           <p className="label text-right opacity-70">
             {t(S.kicker)}
@@ -361,7 +361,7 @@ export default function PelotonSync() {
         <div className="mt-3 flex flex-wrap gap-2">
           {SUBPAGES.map((s) => (
             <a key={s.href} href={s.href} target="_blank" rel="noreferrer" className="rounded-full px-5 py-2.5 ring-1 ring-white/20 transition hover:bg-[#CCFF00] hover:text-[#121411]">
-              {t(s.name)} ↗
+              {t(s.name)}
             </a>
           ))}
         </div>
@@ -380,7 +380,7 @@ export default function PelotonSync() {
 
       <LLink to={`/play/${next.slug}`} className="flex items-end justify-between px-4 py-16 md:px-6" style={{ background: VOLT, color: ASPHALT }}>
         <span className="label opacity-60">{t(UI.next)}</span>
-        <span className="text-3xl font-semibold tracking-tight md:text-7xl">{next.title} →</span>
+        <span className="text-3xl font-semibold tracking-tight md:text-7xl">{next.title}</span>
       </LLink>
     </article>
   )

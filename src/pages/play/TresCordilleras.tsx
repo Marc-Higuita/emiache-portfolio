@@ -70,7 +70,7 @@ export default function TresCordilleras() {
       {/* hero */}
       <section className="relative flex h-dvh flex-col justify-between overflow-hidden px-4 pt-28 pb-8 md:px-6">
         <p className="label relative z-20 opacity-80">
-          ★ {t(p.kind)} · {p.year} · {t(p.role)}
+          {t(p.kind)} · {p.year} · {t(p.role)}
         </p>
         <h1 aria-label="3 Cordilleras" className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 text-center text-[13vw] leading-[0.8] font-black tracking-tighter whitespace-nowrap text-white/90 mix-blend-overlay">
           3 CORDILLERAS
@@ -113,7 +113,7 @@ export default function TresCordilleras() {
 
       <LLink to={`/play/${next.slug}`} className="relative z-20 flex items-end justify-between bg-black px-4 py-16 text-white md:px-6">
         <span className="label text-white/60">{t(UI.next)}</span>
-        <span className="text-3xl font-semibold tracking-tight md:text-7xl">{next.title} →</span>
+        <span className="text-3xl font-semibold tracking-tight md:text-7xl">{next.title}</span>
       </LLink>
     </motion.article>
   )

@@ -1,9 +1,7 @@
 import { useState } from 'react'
-import { Gallery } from '../components/Gallery'
-import '../portfolio.css'
-import '../network.css'
 import { Boot } from '../net/Boot'
 import { ProfileSection } from '../net/Profile'
+import { NetworkSections } from '../net/Sections'
 
 export default function Home() {
   const [boot, setBoot] = useState(() => !sessionStorage.getItem('emiache-os-start') && !location.hash)
@@ -18,7 +16,7 @@ export default function Home() {
         />
       )}
       <ProfileSection />
-      <Gallery />
+      <NetworkSections />
     </>
   )
 }

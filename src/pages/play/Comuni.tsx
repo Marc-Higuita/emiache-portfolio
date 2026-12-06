@@ -168,7 +168,7 @@ function FlipCard({ cat, src, onClose }: { cat: Cat; src: string; onClose: () =>
             <img src={src} alt={`${t(d.name)} card`} className="h-full w-full object-cover" />
           </div>
         </motion.div>
-        <span className="label absolute -bottom-9 left-1/2 -translate-x-1/2 rounded-full bg-white px-3 py-1 whitespace-nowrap text-black">↻ {t(S.flip)}</span>
+        <span className="label absolute -bottom-9 left-1/2 -translate-x-1/2 rounded-full bg-white px-3 py-1 whitespace-nowrap text-black">{t(S.flip)}</span>
       </motion.button>
     </motion.div>
   )
@@ -264,7 +264,7 @@ export default function Comuni() {
         </div>
         <motion.div style={{ y: titleY }} className="relative">
           <p className="label text-white/70">
-            ★ {t(p.kind)} · {p.year} · {t(p.role)}
+            {t(p.kind)} · {p.year} · {t(p.role)}
           </p>
           <h1 className="text-[clamp(5rem,22vw,22rem)] leading-[0.78] font-black tracking-tighter">COMUNI</h1>
           <p className="mt-4 max-w-xl text-xl md:text-2xl">{t(p.tagline)}</p>
@@ -404,7 +404,7 @@ export default function Comuni() {
 
       <LLink to={`/play/${next.slug}`} className="group flex items-end justify-between bg-black px-4 py-16 md:px-6">
         <span className="label text-white/60">{t(UI.next)}</span>
-        <span className="text-3xl font-semibold tracking-tight transition-transform group-hover:-translate-x-2 md:text-7xl">{next.title} →</span>
+        <span className="text-3xl font-semibold tracking-tight transition-transform group-hover:-translate-x-2 md:text-7xl">{next.title}</span>
       </LLink>
     </article>
   )

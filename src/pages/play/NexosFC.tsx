@@ -5,6 +5,7 @@ import type { Placed, StickerDef } from '../../three/StickerScene'
 import { Lightbox } from '../../components/Lightbox'
 import { PLAY } from '../../data/play'
 import { LLink, UI, useT, type L } from '../../lib/i18n'
+import { Glyph } from '../../net/Glyph'
 import { usePrefs, useReducedMotion } from '../../lib/prefs'
 
 const RackScene = lazy(() => import('../../three/RackScene'))
@@ -17,7 +18,7 @@ const K = '/ropa/kits/'
 
 type Kit = Garment & { name: L; note: L; swatch: string[] }
 
-const KITS: Kit[] = [
+export const KITS: Kit[] = [
   {
     id: 'gk-pink',
     front: K + 'gk-pink-front.webp',
@@ -202,7 +203,7 @@ function StickerBomb({ reduced }: { reduced: boolean }) {
     <section id="stickers" className="relative overflow-hidden bg-[#f7d417] px-4 py-20 text-[#14123a] md:px-6">
       <div className="grid gap-8 lg:grid-cols-[minmax(0,22rem)_1fr]">
         <div className="lg:pt-10">
-          <p className="label">★ {t(S.bomb)}</p>
+          <p className="label">{t(S.bomb)}</p>
           <h2 className="mt-3 text-[clamp(2.5rem,6vw,5rem)] leading-[0.9] font-black tracking-tighter">{t(S.bombTitle)}</h2>
           <p className="mt-5 text-lg leading-relaxed opacity-80">{t(S.bombBody)}</p>
           <div className="mt-6 grid grid-cols-4 gap-2">
@@ -294,7 +295,7 @@ export default function NexosFC() {
           className="pointer-events-none absolute top-20 right-[-8vw] w-[70vw] max-w-[760px] opacity-90 md:right-[2vw] md:w-[46vw]"
         />
         <LLink to="/play" className="label relative mb-auto opacity-60 hover:opacity-100">
-          ← ★ {t(UI.bonusStages)}
+          {t(UI.bonusStages)}
         </LLink>
         <p className="label relative mb-4" style={{ color: LILAC }}>
           {t(S.kicker)} · {p.year}
@@ -326,8 +327,8 @@ export default function NexosFC() {
         style={{ background: `radial-gradient(120% 80% at 50% 30%, #fff6fa 0%, ${BG} 55%, #efd0df 100%)` }}
       >
         <div className="marquee pointer-events-none absolute top-[38%] left-0 flex w-max -translate-y-1/2 text-[18vw] leading-none font-black whitespace-nowrap opacity-[0.07]">
-          <span>KIT ROOM ★ VESTUARIO ★ KIT ROOM ★ VESTUARIO ★&nbsp;</span>
-          <span aria-hidden>KIT ROOM ★ VESTUARIO ★ KIT ROOM ★ VESTUARIO ★&nbsp;</span>
+          <span>KIT ROOM · VESTUARIO · KIT ROOM · VESTUARIO ·&nbsp;</span>
+          <span aria-hidden>KIT ROOM · VESTUARIO · KIT ROOM · VESTUARIO ·&nbsp;</span>
         </div>
         <div className="absolute inset-0">
           <Suspense fallback={<div className="grid h-full place-items-center label opacity-60">Loading rack…</div>}>
@@ -368,7 +369,7 @@ export default function NexosFC() {
         <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-3 px-4 pb-6">
           <div className="flex items-center gap-2 rounded-full bg-white/80 p-1.5 shadow-xl ring-1 ring-black/5 backdrop-blur">
             <button onClick={() => go(index - 1)} aria-label="Previous kit" className="grid h-10 w-10 place-items-center rounded-full hover:bg-black/5">
-              ←
+              <Glyph name="left" size={14} />
             </button>
             {selected === null ? (
               <button onClick={() => pick(index)} className="rounded-full px-5 py-2.5 text-sm font-semibold text-white" style={{ background: INK }}>
@@ -377,7 +378,7 @@ export default function NexosFC() {
             ) : (
               <>
                 <button onClick={() => setFlipped((f) => !f)} className="rounded-full px-5 py-2.5 text-sm font-semibold text-white" style={{ background: INK }}>
-                  {t(flipped ? S.front : S.back)} ↻
+                  {t(flipped ? S.front : S.back)} <Glyph name="rotate" size={12} />
                 </button>
                 <button onClick={() => pick(null)} className="rounded-full px-4 py-2.5 text-sm font-semibold hover:bg-black/5">
                   {t(S.hang)}
@@ -385,7 +386,7 @@ export default function NexosFC() {
               </>
             )}
             <button onClick={() => go(index + 1)} aria-label="Next kit" className="grid h-10 w-10 place-items-center rounded-full hover:bg-black/5">
-              →
+              <Glyph name="right" size={14} />
             </button>
           </div>
           <div className="flex gap-1.5">
@@ -432,7 +433,7 @@ export default function NexosFC() {
       <section className="relative overflow-hidden bg-[#2c47e8] px-4 py-24 text-white md:px-6">
         <div className="grid items-center gap-10 md:grid-cols-2">
           <div>
-            <p className="label text-[#f7d417]">★ {t(S.monster)}</p>
+            <p className="label text-[#f7d417]">{t(S.monster)}</p>
             <h2 className="mt-3 text-[clamp(3rem,10vw,9rem)] leading-[0.85] font-black tracking-tighter">
               HIGUITA
               <br />
@@ -491,7 +492,7 @@ export default function NexosFC() {
 
       <LLink to={`/play/${next.slug}`} className="flex items-end justify-between px-4 py-16 text-white md:px-6" style={{ background: INK }}>
         <span className="label text-white/60">{t(UI.next)}</span>
-        <span className="text-3xl font-semibold tracking-tight md:text-7xl">{next.title} →</span>
+        <span className="text-3xl font-semibold tracking-tight md:text-7xl">{next.title}</span>
       </LLink>
     </article>
   )

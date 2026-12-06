@@ -18,7 +18,7 @@ export default function WorkProject() {
       </div>
       <LLink to={`/work/${next.slug}`} className="tone-deep group flex items-end justify-between px-4 py-16 md:px-6">
         <span className="label text-muted">{t(UI.next)}</span>
-        <span className="text-3xl font-semibold tracking-tight transition-transform group-hover:-translate-x-2 md:text-7xl">{next.title} →</span>
+        <span className="text-3xl font-semibold tracking-tight transition-transform group-hover:-translate-x-2 md:text-7xl">{next.title}</span>
       </LLink>
     </article>
   )

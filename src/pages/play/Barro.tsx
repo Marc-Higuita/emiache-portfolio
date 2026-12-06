@@ -338,7 +338,7 @@ export default function Barro() {
         />
         <div className="relative flex items-start justify-between">
           <LLink to="/play" className="label opacity-60 hover:opacity-100">
-            ← ★ {t(UI.bonusStages)}
+            {t(UI.bonusStages)}
           </LLink>
           <p className="label text-right opacity-70">
             {t(S.kicker)}
@@ -406,7 +406,7 @@ export default function Barro() {
                 <h3 className="mt-2 text-[clamp(3.2rem,9vw,8rem)] leading-[0.85] font-black tracking-tighter uppercase">{t(z.name)}</h3>
                 <p className="mt-6 max-w-lg text-lg leading-relaxed opacity-90">{t(z.body)}</p>
                 <div className="mt-10 rounded-3xl p-6 ring-1 ring-current/15" style={{ background: 'color-mix(in srgb, currentColor 6%, transparent)' }}>
-                  <p className="label mb-4 opacity-70">▶ {t(z.try)}</p>
+                  <p className="label mb-4 opacity-70">{t(z.try)}</p>
                   <z.Widget />
                 </div>
               </div>
@@ -465,7 +465,7 @@ export default function Barro() {
         </figure>
         <div className="mt-10 flex flex-wrap gap-2">
           <a href={CANVA} target="_blank" rel="noreferrer" className="rounded-full bg-[#efe6da] px-5 py-2.5 font-medium text-[#0d0907] hover:bg-white">
-            {t(S.docs)} ↗
+            {t(S.docs)}
           </a>
           {APK_URL ? (
             <a href={APK_URL} className="rounded-full px-5 py-2.5 font-medium text-white" style={{ background: CLAY }}>
@@ -507,7 +507,7 @@ export default function Barro() {
 
       <LLink to={`/play/${next.slug}`} className="flex items-end justify-between px-4 py-16 md:px-6" style={{ background: EARTH, color: '#efe6da' }}>
         <span className="label opacity-60">{t(UI.next)}</span>
-        <span className="text-3xl font-semibold tracking-tight md:text-7xl">{next.title} →</span>
+        <span className="text-3xl font-semibold tracking-tight md:text-7xl">{next.title}</span>
       </LLink>
     </article>
   )

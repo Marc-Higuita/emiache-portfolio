@@ -1,16 +1,18 @@
-import { FishGlyph } from '../components/Fish'
-import { LLink, UI, useT } from '../lib/i18n'
+import { LLink } from '../lib/i18n'
+import { Glyph } from '../net/Glyph'
 
+/** BSOD-flavoured 404 from the EMIACHE OS kit. */
 export default function NotFound() {
-  const t = useT()
   return (
-    <div className="grid min-h-dvh place-items-center px-4 text-center">
-      <div>
-        <FishGlyph className="mx-auto w-16 text-accent" />
-        <p className="label mt-6 text-muted">404</p>
-        <h1 className="mt-2 text-5xl font-semibold tracking-tight">{t(UI.notFound)}</h1>
-        <LLink to="/" className="label mt-8 inline-block rounded-full bg-accent px-5 py-2.5 text-on-accent">
-          ▶ {t(UI.continue)}
+    <div className="nf">
+      <div className="nf-box">
+        <p className="nf-tag">EMIACHE.EXE</p>
+        <img className="nf-fish" src="/os/anim/ascii-fish.gif" alt="" />
+        <h1 className="nf-title">Oops. Wrong dimension.</h1>
+        <p className="nf-sub">404: CREATIVE LIMITS NOT FOUND.</p>
+        <p className="nf-body">Este pez se fue nadando.</p>
+        <LLink to="/" className="gel nf-back">
+          <Glyph name="left" size={10} /> Back to network
         </LLink>
       </div>
     </div>

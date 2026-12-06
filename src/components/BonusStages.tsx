@@ -45,7 +45,7 @@ export function BonusStages() {
   return (
     <section className="tone-paper2 px-4 py-24 md:px-6" id="play">
       <div className="mb-10 max-w-2xl">
-        <p className="label text-accent">★ {t(UI.bonusStages)}</p>
+        <p className="label text-accent">{t(UI.bonusStages)}</p>
         <h2 className="mt-3 text-4xl font-semibold tracking-tight md:text-6xl">{t(UI.bonusIntro)}</h2>
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">

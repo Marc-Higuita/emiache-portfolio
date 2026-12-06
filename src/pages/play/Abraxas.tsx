@@ -94,7 +94,7 @@ const CUTS = [
   { txt: 'RECORTAR', bg: RED, fg: PAPER, x: '8%', y: '12%', r: -8, shape: 'polygon(0 8%,100% 0,96% 100%,4% 92%)' },
   { txt: 'reflejar', bg: GOLD, fg: INK, x: '52%', y: '6%', r: 6, shape: 'ellipse(50% 46% at 50% 50%)' },
   { txt: 'ORDENAR', bg: INK, fg: PAPER, x: '30%', y: '58%', r: 3, shape: 'polygon(6% 0,100% 10%,92% 100%,0 86%)' },
-  { txt: '★', bg: '#3c5aa8', fg: PAPER, x: '72%', y: '52%', r: -14, shape: 'polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)' },
+  { txt: '', bg: '#3c5aa8', fg: PAPER, x: '72%', y: '52%', r: -14, shape: 'polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)' },
   { txt: 'todos somos un collage', bg: PAPER, fg: INK, x: '12%', y: '78%', r: -3, shape: 'polygon(0 0,100% 6%,98% 100%,2% 94%)' },
 ]
 
@@ -135,7 +135,7 @@ function Poster() {
       <p className="text-[11cqw] leading-none font-black tracking-tighter">ABRAXAS</p>
       <p className="font-serif text-[3.8cqw] italic">Recortar, reflejar, ordenar.</p>
       <p className="mt-[1.5cqw] rounded-full px-[2.5cqw] py-[1.2cqw] text-[2.4cqw] font-semibold text-white" style={{ background: INK }}>
-        ▶ tap to enter · toca para entrar
+        tap to enter · toca para entrar
       </p>
     </div>
   )
@@ -154,7 +154,7 @@ export default function Abraxas() {
       <section className="relative flex min-h-dvh flex-col overflow-hidden px-4 pt-28 pb-10 md:px-6">
         <div className="flex items-start justify-between">
           <LLink to="/play" className="label opacity-60 hover:opacity-100">
-            ← ★ {t(UI.bonusStages)}
+            {t(UI.bonusStages)}
           </LLink>
           <p className="label text-right opacity-70">
             {t(S.kicker)}
@@ -202,7 +202,7 @@ export default function Abraxas() {
                 {t(QUOTES[q])}
               </motion.span>
             </AnimatePresence>
-            <span className="label mt-2 block opacity-50">— Abraxas Aguilar · ↻</span>
+            <span className="label mt-2 block opacity-50">— Abraxas Aguilar</span>
           </button>
         </div>
         <div>
@@ -247,7 +247,7 @@ export default function Abraxas() {
             <p className="mt-2 max-w-md opacity-70">{t(S.tryBody)}</p>
           </div>
           <a href={ROOM} target="_blank" rel="noreferrer" className="rounded-full border-2 px-5 py-2.5 font-semibold" style={{ borderColor: INK }}>
-            {t(S.roomLink)} ↗
+            {t(S.roomLink)}
           </a>
         </div>
         <div className="h-[78vh] min-h-[520px]">
@@ -259,7 +259,7 @@ export default function Abraxas() {
 
       <LLink to={`/play/${next.slug}`} className="flex items-end justify-between px-4 py-16 md:px-6" style={{ background: INK, color: PAPER }}>
         <span className="label opacity-60">{t(UI.next)}</span>
-        <span className="text-3xl font-semibold tracking-tight md:text-7xl">{next.title} →</span>
+        <span className="text-3xl font-semibold tracking-tight md:text-7xl">{next.title}</span>
       </LLink>
     </article>
   )
