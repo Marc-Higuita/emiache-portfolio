@@ -1,9 +1,10 @@
 import { useRef, useState, type PointerEvent as RPointerEvent } from 'react'
 import { motion, useScroll, useSpring, useTransform } from 'framer-motion'
 import { ScrollParagraph } from '../../components/About'
-import { PLAY } from '../../data/play'
-import { LLink, UI, useT, type L } from '../../lib/i18n'
+import { useLang, useT, type L } from '../../lib/i18n'
 import { useReducedMotion } from '../../lib/prefs'
+import { Glyph } from '../../net/Glyph'
+import { fileOf, NextFile, storyBeats } from './shared'
 
 const YT = '26S9rTLD-eY'
 const CANVA = 'https://canva.link/c0zc6uns98uemwv'
@@ -325,8 +326,9 @@ export default function Barro() {
   const { scrollYProgress: heroP } = useScroll({ target: hero, offset: ['start start', 'end start'] })
   const vrY = useTransform(heroP, [0, 1], ['0%', '-40%'])
   const titleScale = useTransform(heroP, [0, 1], [1, 1.25])
-  const p = PLAY.find((x) => x.slug === 'barro-ancestral')!
-  const next = PLAY[(PLAY.indexOf(p) + 1) % PLAY.length]
+  const lang = useLang()
+  const f = fileOf('barro-ancestral')
+  const beats = storyBeats(f.story[lang], [[0], [1], [2], [3, 4]])
 
   return (
     <article style={{ background: PAPER, color: EARTH }}>
@@ -336,14 +338,16 @@ export default function Barro() {
           className="pointer-events-none absolute inset-0 opacity-30 mix-blend-overlay"
           style={{ backgroundImage: 'radial-gradient(circle at 20% 30%, #c98a5c 0, transparent 45%), radial-gradient(circle at 80% 80%, #6e8b4a 0, transparent 40%)' }}
         />
-        <div className="relative flex items-start justify-between">
-          <LLink to="/play" className="label opacity-60 hover:opacity-100">
-            {t(UI.bonusStages)}
-          </LLink>
+        <div className="relative flex items-start justify-between gap-6">
+          <p className="label opacity-70">
+            <span className="font-mono normal-case">{f.file}</span>
+            <br />
+            {t(f.type)}
+          </p>
           <p className="label text-right opacity-70">
             {t(S.kicker)}
             <br />
-            {p.year} · Unity · Meta Quest
+            {t(f.tags)}
           </p>
         </div>
         <motion.img
@@ -366,20 +370,27 @@ export default function Barro() {
               <img key={i.src} src={i.src} alt="" className="h-10 w-10 invert md:h-12 md:w-12" />
             ))}
           </div>
-          <p className="label self-end opacity-60">↓ scroll</p>
+          <p className="label flex items-center gap-2 self-end opacity-70">
+            {t(f.hook)} <Glyph name="down" size={10} />
+          </p>
         </div>
       </section>
 
-      {/* STATEMENTS */}
-      <section className="space-y-[18vh] px-4 py-[18vh] md:px-6">
-        {[S.q1, S.q2, S.q3].map((q, i) => (
-          <div key={i} className={`max-w-5xl ${i === 1 ? 'md:ml-auto' : ''}`}>
+      {/* STORY: the guide text, word by word, like a voice in the dark */}
+      <section className="px-4 pt-[14vh] md:px-6">
+        <p className="label" style={{ color: CLAY }}>{t(f.micro[0])}</p>
+        <h2 className="mt-4 max-w-6xl text-[clamp(2.6rem,7vw,6.5rem)] leading-[0.88] font-black tracking-tighter uppercase">{t(f.title)}</h2>
+      </section>
+      <section className="space-y-[16vh] px-4 py-[16vh] md:px-6">
+        {beats.map((q, i) => (
+          <div key={i} className={`max-w-5xl ${i % 2 === 1 ? 'md:ml-auto' : ''}`}>
             <p className="label mb-4" style={{ color: CLAY }}>
-              0{i + 1} / 03
+              0{i + 1} / 0{beats.length}
             </p>
-            <ScrollParagraph text={t(q)} className="text-[clamp(1.8rem,4.2vw,4rem)] leading-[1.06] font-semibold tracking-tight uppercase" />
+            <ScrollParagraph text={q} className="text-[clamp(1.6rem,3.6vw,3.4rem)] leading-[1.1] font-semibold tracking-tight" />
           </div>
         ))}
+        <p className="text-center font-mono text-sm tracking-widest uppercase opacity-60">{t(f.micro[1])}</p>
       </section>
 
       {/* CONCEPT */}
@@ -461,15 +472,15 @@ export default function Barro() {
         </div>
         <figure className="mt-10 grid gap-4 md:grid-cols-[2fr_1fr] md:items-end">
           <img src="/barro/quest-test.webp" alt={t(S.questCap)} loading="lazy" className="w-full rounded-2xl" />
-          <figcaption className="label opacity-60">◉ {t(S.questCap)}</figcaption>
+          <figcaption className="label flex items-center gap-2 opacity-60"><Glyph name="dot" size={10} /> {t(S.questCap)}</figcaption>
         </figure>
         <div className="mt-10 flex flex-wrap gap-2">
-          <a href={CANVA} target="_blank" rel="noreferrer" className="rounded-full bg-[#efe6da] px-5 py-2.5 font-medium text-[#0d0907] hover:bg-white">
-            {t(S.docs)}
+          <a href={CANVA} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-[#efe6da] px-5 py-2.5 font-medium text-[#0d0907] hover:bg-white">
+            {t(f.link!.label)} <Glyph name="ext" size={10} />
           </a>
           {APK_URL ? (
             <a href={APK_URL} className="rounded-full px-5 py-2.5 font-medium text-white" style={{ background: CLAY }}>
-              ⬇ {t(S.apk)}
+              <Glyph name="down" size={10} /> {t(S.apk)}
             </a>
           ) : (
             <span className="rounded-full border border-dashed border-white/30 px-5 py-2.5 opacity-60">{t(S.apkSoon)}</span>
@@ -505,10 +516,7 @@ export default function Barro() {
         </div>
       </section>
 
-      <LLink to={`/play/${next.slug}`} className="flex items-end justify-between px-4 py-16 md:px-6" style={{ background: EARTH, color: '#efe6da' }}>
-        <span className="label opacity-60">{t(UI.next)}</span>
-        <span className="text-3xl font-semibold tracking-tight md:text-7xl">{next.title}</span>
-      </LLink>
+      <NextFile slug="barro-ancestral" style={{ background: EARTH, color: '#efe6da' }} />
     </article>
   )
 }

@@ -1,10 +1,11 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion'
-import { PLAY } from '../../data/play'
-import { LLink, UI, useT, type L } from '../../lib/i18n'
+import { useLang, useT, type L } from '../../lib/i18n'
 import { useReducedMotion } from '../../lib/prefs'
+import { Glyph } from '../../net/Glyph'
+import { fileOf, NextFile, storyBeats } from './shared'
 
-const ComputerScene = lazy(() => import('../../three/ComputerScene'))
+const DeviceScene = lazy(() => import('../../three/DeviceScene'))
 
 const URL = 'https://pelotonsync.vercel.app/'
 const ASPHALT = '#121411'
@@ -199,6 +200,43 @@ const SUBPAGES: { href: string; name: L }[] = [
   { href: URL + 'prototipo', name: { en: 'Hi-fi prototype', es: 'Prototipo de alta fidelidad' } },
 ]
 
+/** The guide story as a sync log: each line connects as it scrolls in. */
+function SyncLog({ beats, reduced }: { beats: string[]; reduced: boolean }) {
+  return (
+    <ol className="relative mx-auto max-w-5xl overflow-hidden rounded-[1.4rem] font-mono" style={{ background: '#0b0d0a', boxShadow: `0 0 0 1px rgba(204,255,0,.18), 0 40px 80px -40px ${VOLT}` }}>
+      <li className="flex items-center justify-between gap-4 border-b border-white/10 px-5 py-3 text-xs tracking-widest uppercase opacity-70">
+        <span className="flex items-center gap-2">
+          <span className="inline-block h-2 w-2 animate-pulse rounded-full" style={{ background: VOLT }} /> peloton.sync / log
+        </span>
+        <span>{beats.length} / {beats.length}</span>
+      </li>
+      {beats.map((b, i) => (
+        <motion.li
+          key={i}
+          initial={reduced ? false : { opacity: 0.15 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true, margin: '-25% 0px' }}
+          transition={{ duration: 0.5 }}
+          className="relative grid gap-2 border-b border-white/5 px-5 py-6 md:grid-cols-[150px_1fr] md:px-8"
+        >
+          <span className="text-xs tracking-widest" style={{ color: VOLT }}>
+            [SYNC {String(i + 1).padStart(2, '0')}]
+          </span>
+          <p className="font-sans text-lg leading-relaxed font-light md:text-2xl">{b}</p>
+          <motion.span
+            className="absolute bottom-0 left-0 h-px"
+            style={{ background: VOLT }}
+            initial={reduced ? false : { width: '0%' }}
+            whileInView={{ width: '100%' }}
+            viewport={{ once: true, margin: '-25% 0px' }}
+            transition={{ duration: 1.2, ease: 'easeOut' }}
+          />
+        </motion.li>
+      ))}
+    </ol>
+  )
+}
+
 function Poster() {
   return (
     <div className="flex h-full w-full flex-col items-center justify-center gap-[2cqw]" style={{ background: ASPHALT, color: CREAM }}>
@@ -223,8 +261,9 @@ export default function PelotonSync() {
   const dayRef = useRef<HTMLDivElement>(null)
   const { scrollYProgress } = useScroll({ target: dayRef, offset: ['start 0.7', 'end 0.6'] })
   const line = useTransform(scrollYProgress, [0, 1], ['0%', '100%'])
-  const p = PLAY.find((x) => x.slug === 'pelotonsync')!
-  const next = PLAY[(PLAY.indexOf(p) + 1) % PLAY.length]
+  const lang = useLang()
+  const f = fileOf('pelotonsync')
+  const beats = storyBeats(f.story[lang], [[0, 1], [2], [3, 4], [5], [6], [7]])
   const pl = PILLARS[pillar]
 
   return (
@@ -237,14 +276,16 @@ export default function PelotonSync() {
           animate={reduced ? {} : { scale: [1, 1.1, 1] }}
           transition={{ duration: 6, repeat: Infinity }}
         />
-        <div className="relative flex items-start justify-between">
-          <LLink to="/play" className="label opacity-60 hover:opacity-100">
-            {t(UI.bonusStages)}
-          </LLink>
+        <div className="relative flex items-start justify-between gap-6">
+          <p className="label opacity-70">
+            <span className="font-mono normal-case">{f.file}</span>
+            <br />
+            {t(f.type)}
+          </p>
           <p className="label text-right opacity-70">
             {t(S.kicker)}
             <br />
-            {p.year}
+            {t(f.tags)}
           </p>
         </div>
         <div className="relative mt-auto">
@@ -258,7 +299,18 @@ export default function PelotonSync() {
           <p className="mt-4 text-2xl font-light md:text-4xl">
             {t(S.promise).split(',')[0]},<b className="font-bold">{t(S.promise).split(',').slice(1).join(',')}</b>
           </p>
+          <div className="mt-8 flex flex-wrap items-center gap-3 font-mono text-xs tracking-widest uppercase">
+            <span className="rounded-full px-3 py-1.5" style={{ background: VOLT, color: ASPHALT }}>{t(f.micro[0])}</span>
+            <span className="opacity-70">{t(f.hook)}</span>
+          </div>
         </div>
+      </section>
+
+      {/* STORY: the guide text as a sync log */}
+      <section className="px-4 py-24 md:px-6" style={{ background: `radial-gradient(70% 50% at 50% 0%, #1d2600 0%, ${ASPHALT} 70%)` }}>
+        <p className="label text-center" style={{ color: VOLT }}>{t(f.micro[1])}</p>
+        <h2 className="mx-auto mt-4 mb-14 max-w-5xl text-center text-[clamp(2rem,5vw,4.6rem)] leading-[0.95] font-black tracking-tight">{t(f.title)}</h2>
+        <SyncLog beats={beats} reduced={reduced} />
       </section>
 
       {/* MANIFESTO */}
@@ -274,7 +326,7 @@ export default function PelotonSync() {
 
       {/* QUESTION */}
       <section className="px-4 py-16 md:px-6" style={{ background: VOLT, color: ASPHALT }}>
-        <p className="label">? {t(S.question)}</p>
+        <p className="label">{t(S.question)}</p>
         <p className="mt-4 max-w-5xl text-[clamp(1.6rem,3.6vw,3.4rem)] leading-[1.1] font-semibold tracking-tight">{t(S.questionBody)}</p>
       </section>
 
@@ -360,8 +412,8 @@ export default function PelotonSync() {
         <p className="label mt-10 opacity-60">{t(S.more)}</p>
         <div className="mt-3 flex flex-wrap gap-2">
           {SUBPAGES.map((s) => (
-            <a key={s.href} href={s.href} target="_blank" rel="noreferrer" className="rounded-full px-5 py-2.5 ring-1 ring-white/20 transition hover:bg-[#CCFF00] hover:text-[#121411]">
-              {t(s.name)}
+            <a key={s.href} href={s.href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 ring-1 ring-white/20 transition hover:bg-[#CCFF00] hover:text-[#121411]">
+              {t(s.name)} <Glyph name="ext" size={10} />
             </a>
           ))}
         </div>
@@ -369,19 +421,16 @@ export default function PelotonSync() {
 
       {/* COMPUTER */}
       <section id="pc" className="relative px-4 pt-16 md:px-6" style={{ background: `radial-gradient(80% 60% at 50% 60%, #263000 0%, ${ASPHALT} 70%)` }}>
-        <h2 className="text-[clamp(2.4rem,6vw,5.5rem)] leading-[0.9] font-black tracking-tighter">{t(S.tryIt)}</h2>
+        <h2 className="text-[clamp(2.4rem,6vw,5.5rem)] leading-[0.9] font-black tracking-tighter">{t(f.micro[4])}</h2>
         <p className="mt-2 max-w-md opacity-70">{t(S.tryBody)}</p>
         <div className="h-[78vh] min-h-[520px]">
           <Suspense fallback={null}>
-            <ComputerScene url={URL} poster={<Poster />} accent={VOLT} body="#2b2e2a" visitLabel={t(S.visit)} powerLabel={t(S.power)} />
+            <DeviceScene url={URL} poster={<Poster />} accent={VOLT} visitLabel={t(f.link!.label)} powerLabel={t(S.power)} reduced={reduced} />
           </Suspense>
         </div>
       </section>
 
-      <LLink to={`/play/${next.slug}`} className="flex items-end justify-between px-4 py-16 md:px-6" style={{ background: VOLT, color: ASPHALT }}>
-        <span className="label opacity-60">{t(UI.next)}</span>
-        <span className="text-3xl font-semibold tracking-tight md:text-7xl">{next.title}</span>
-      </LLink>
+      <NextFile slug="pelotonsync" style={{ background: VOLT, color: ASPHALT }} />
     </article>
   )
 }

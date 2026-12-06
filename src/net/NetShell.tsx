@@ -91,7 +91,7 @@ export function NetShell({ hidden }: { hidden?: boolean }) {
             <span className="sr-only">{sound ? t(UIX.soundOff) : t(UIX.soundOn)}</span>
             <span aria-hidden="true">{sound ? 'ON' : 'OFF'}</span>
           </button>
-          <span className="lang" role="group" aria-label="Language">
+          <span className="lang" role="group" aria-label={t({ en: 'Language', es: 'Idioma' })}>
             <Link to={es ? other : pathname} aria-current={!es} hrefLang="en">EN</Link>
             <Link to={es ? pathname : other} aria-current={es} hrefLang="es">ES</Link>
           </span>
@@ -129,11 +129,11 @@ export function NetShell({ hidden }: { hidden?: boolean }) {
         )}
       </AnimatePresence>
 
-      <div className={'taskbar' + (hidden ? ' hidden' : '')} role="navigation" aria-label="Taskbar">
+      <div className={'taskbar' + (hidden ? ' hidden' : '')} role="navigation" aria-label={t({ en: 'Taskbar', es: 'Barra de tareas' })}>
         <button className="gel start" aria-expanded={menu} onClick={() => { setMenu((m) => !m); sfx(menu ? 'close' : 'open') }}>
           <span className="fishmark" aria-hidden="true">&gt;&lt;(((°&gt;</span> EMIACHE
         </button>
-        <nav aria-label="Sections">
+        <nav aria-label={t({ en: 'Sections', es: 'Secciones' })}>
           {SECTIONS.map((s) => (
             <a key={s.id} className="task" href={go(s.id)} aria-current={here === s.id && !file ? 'location' : undefined}>
               <img src={icon(s.icon)} alt="" />

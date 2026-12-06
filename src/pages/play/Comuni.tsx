@@ -3,8 +3,9 @@ import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion'
 import type { Face } from '../../three/Dice'
 import { BACK, CATS, type Cat } from '../../three/CardTable'
 import { ScrollParagraph } from '../../components/About'
-import { PLAY } from '../../data/play'
-import { LLink, UI, useT, type L } from '../../lib/i18n'
+import { icon } from '../../net/Window'
+import { fileOf, NextFile, storyBeats } from './shared'
+import { UI, useLang, useT, type L } from '../../lib/i18n'
 import { usePrefs } from '../../lib/prefs'
 
 const CardTable = lazy(() => import('../../three/CardTable'))
@@ -83,17 +84,6 @@ const S = {
   what: { en: 'What to do', es: 'Qué hacer' },
   done: { en: 'Done it? Keep the card and pass the turn.', es: '¿Lo lograste? Guarda la carta y pasa el turno.' },
 }
-
-const STORY: L[] = [
-  {
-    en: 'At the Jesús Amigo school in Medellín, students with special educational needs [[leo]] had no tool to learn alongside their classmates, so they fell behind.',
-    es: 'En la Institución Educativa Jesús Amigo de Medellín, los estudiantes con necesidades educativas especiales [[leo]] no tenían una herramienta para aprender junto a sus compañeros, y se quedaban atrás.',
-  },
-  {
-    en: 'Comuni [[card]] is an analog card game for 10th and 11th graders in Social Communication: one die, four decks and a help card, so the whole class learns at the same table.',
-    es: 'Comuni [[card]] es un juego de cartas análogo para los grados 10 y 11 de la Media Técnica en Comunicación Social: un dado, cuatro mazos y una carta de ayuda, para que todo el salón aprenda en la misma mesa.',
-  },
-]
 
 const RULES: L[] = [
   { en: 'Roll the die.', es: 'Tira el dado.' },
@@ -220,8 +210,18 @@ export default function Comuni() {
   const hero = useRef<HTMLElement>(null)
   const { scrollYProgress } = useScroll({ target: hero, offset: ['start start', 'end start'] })
   const titleY = useTransform(scrollYProgress, [0, 1], ['0%', '40%'])
-  const p = PLAY.find((x) => x.slug === 'comuni')!
-  const next = PLAY[(PLAY.indexOf(p) + 1) % PLAY.length]
+  const f = fileOf('comuni')
+  const lang = useLang()
+  const story = storyBeats(f.story[lang], [[0], [1], [2], [3, 4], [5]])
+  const table = useRef<HTMLElement>(null)
+  const { scrollYProgress: approach } = useScroll({ target: table, offset: ['start end', 'start start'] })
+  const fly = [
+    useTransform(approach, [0.2, 0.9], ['-60vw', '0vw']),
+    useTransform(approach, [0.3, 0.95], ['-60vw', '0vw']),
+    useTransform(approach, [0.3, 0.95], ['60vw', '0vw']),
+    useTransform(approach, [0.2, 0.9], ['60vw', '0vw']),
+  ]
+  const tableScale = useTransform(approach, [0, 1], [0.82, 1])
 
   const roll = () => {
     if (rolling) return
@@ -264,71 +264,19 @@ export default function Comuni() {
         </div>
         <motion.div style={{ y: titleY }} className="relative">
           <p className="label text-white/70">
-            {t(p.kind)} · {p.year} · {t(p.role)}
+            <span className="font-mono normal-case">{f.file}</span> · {t(f.type)} · {t(f.tags)}
           </p>
           <h1 className="text-[clamp(5rem,22vw,22rem)] leading-[0.78] font-black tracking-tighter">COMUNI</h1>
-          <p className="mt-4 max-w-xl text-xl md:text-2xl">{t(p.tagline)}</p>
+          <p className="mt-4 max-w-3xl text-3xl leading-tight font-black tracking-tight md:text-5xl">{t(f.title)}</p>
+          <p className="label mt-4 text-[#ffd23a]">{t(f.hook)}</p>
         </motion.div>
       </section>
 
       {/* STORY, read as you scroll */}
       <section className="space-y-[18vh] bg-[#f3eefb] px-4 py-[18vh] text-[#2a1442] md:px-6">
-        {STORY.map((s, i) => (
-          <ScrollParagraph key={i} text={t(s)} />
+        {story.map((x, i) => (
+          <ScrollParagraph key={i} text={x} />
         ))}
-      </section>
-
-      {/* THE TABLE */}
-      <section id="table" className="relative px-4 py-20 md:px-6">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="label text-white/70">01 · {t(S.table)}</p>
-            <h2 className="mt-2 max-w-3xl text-4xl font-semibold tracking-tight md:text-6xl">{t(S.tableHint)}</h2>
-          </div>
-          <div className="flex gap-2">
-            <button onClick={roll} disabled={rolling} className="rounded-full bg-[#ffd23a] px-6 py-3 font-semibold text-black disabled:opacity-60">
-              🎲 {t(rolling ? S.rolling : face ? S.again : S.roll)}
-            </button>
-            <button onClick={() => setHelp(true)} className="rounded-full border border-white/40 px-5 py-3 hover:bg-white hover:text-black">
-              🐟 {t(S.help)}
-            </button>
-          </div>
-        </div>
-        <div className="relative h-[62vh] min-h-[26rem] overflow-hidden rounded-[2rem] bg-[#3d1c5c]">
-          <Suspense fallback={null}>
-            <CardTable rollId={rollId} onResult={onResult} onPick={draw} glow={drawn?.cat ?? null} felt="#4a2370" />
-          </Suspense>
-          <div className="pointer-events-none absolute bottom-4 left-5 flex flex-wrap gap-1.5">
-            {CATS.map((c) => (
-              <span key={c} className="label rounded-full px-2.5 py-1" style={{ background: DECK[c].color }}>
-                {t(DECK[c].name)}
-              </span>
-            ))}
-          </div>
-          <AnimatePresence>
-            {face === 'comodin' && !drawn && (
-              <motion.p
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                className="absolute bottom-5 left-1/2 w-[min(90%,32rem)] -translate-x-1/2 rounded-2xl bg-[#0f5f6b] px-4 py-3 text-center"
-              >
-                🐟 {t(S.wild)}
-              </motion.p>
-            )}
-          </AnimatePresence>
-          <AnimatePresence>{drawn && <FlipCard key={drawn.src + rollId} cat={drawn.cat} src={drawn.src} onClose={() => setDrawn(null)} />}</AnimatePresence>
-          <AnimatePresence>
-            {help && (
-              <motion.div className="absolute inset-0 z-30 grid place-items-center bg-black/40" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setHelp(false)}>
-                <motion.div initial={{ y: 120, rotate: 8 }} animate={{ y: 0, rotate: -3 }} exit={{ y: 120 }} className="text-center">
-                  <img src="/comuni/cards/ayuda-03.webp" alt={t(S.help)} className="mx-auto h-[min(420px,52vh)] rounded-2xl shadow-2xl" />
-                  <p className="mt-4">{t(S.helpText)}</p>
-                </motion.div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
       </section>
 
       {/* GUIDES */}
@@ -402,10 +350,72 @@ export default function Comuni() {
         </AnimatePresence>
       </section>
 
-      <LLink to={`/play/${next.slug}`} className="group flex items-end justify-between bg-black px-4 py-16 md:px-6">
-        <span className="label text-white/60">{t(UI.next)}</span>
-        <span className="text-3xl font-semibold tracking-tight transition-transform group-hover:-translate-x-2 md:text-7xl">{next.title}</span>
-      </LLink>
+      {/* THE TABLE: the climax, free and large; the guides gather around it as you approach */}
+      <section ref={table} id="table" className="relative min-h-dvh overflow-hidden px-4 pt-20 pb-10 md:px-6" style={{ background: 'radial-gradient(120% 80% at 50% 70%, #6b34a0 0%, #3d1c5c 55%, #2a1442 100%)' }}>
+        <div className="relative z-10 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="label text-white/70">05 · {t(S.table)}</p>
+            <h2 className="mt-2 max-w-4xl text-5xl font-black tracking-tighter md:text-8xl">{t(f.micro[2])}</h2>
+            <p className="mt-3 max-w-2xl text-xl text-white/80">{t(S.tableHint)}</p>
+          </div>
+          <div className="flex gap-2">
+            <button onClick={roll} disabled={rolling} className="flex items-center gap-2 rounded-full bg-[#ffd23a] px-6 py-3 font-semibold text-black disabled:opacity-60">
+              <img src={icon('dado')} alt="" className="h-5 w-5" style={{ imageRendering: 'pixelated' }} /> {t(rolling ? S.rolling : face ? S.again : S.roll)}
+            </button>
+            <button onClick={() => setHelp(true)} className="flex items-center gap-2 rounded-full border border-white/40 px-5 py-3 hover:bg-white hover:text-black">
+              <img src={icon('pez')} alt="" className="h-5 w-5" style={{ imageRendering: 'pixelated' }} /> {t(S.help)}
+            </button>
+          </div>
+        </div>
+        {GUIDES.map((g, i) => (
+          <motion.img
+            key={g.id}
+            src={`/comuni/guides/${g.id}.webp`}
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute z-20 hidden w-[11vw] max-w-[170px] rounded-2xl shadow-2xl md:block"
+            style={{ x: fly[i], rotate: [-10, 8, -6, 12][i], left: ['2%', '9%', '80%', '88%'][i], top: ['40%', '72%', '70%', '38%'][i] }}
+          />
+        ))}
+        <motion.div className="relative mt-6 h-[78vh] min-h-[30rem]" style={{ scale: tableScale }}>
+          <Suspense fallback={null}>
+            <CardTable rollId={rollId} onResult={onResult} onPick={draw} glow={drawn?.cat ?? null} felt="#4a2370" />
+          </Suspense>
+          <div className="pointer-events-none absolute bottom-4 left-5 flex flex-wrap gap-1.5">
+            {CATS.map((c) => (
+              <span key={c} className="label rounded-full px-2.5 py-1" style={{ background: DECK[c].color }}>
+                {t(DECK[c].name)}
+              </span>
+            ))}
+          </div>
+          <AnimatePresence>
+            {face === 'comodin' && !drawn && (
+              <motion.p
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                className="absolute bottom-5 left-1/2 flex w-[min(90%,32rem)] -translate-x-1/2 items-center gap-3 rounded-2xl bg-[#0f5f6b] px-4 py-3 text-center"
+              >
+                <img src={icon('pez')} alt="" className="h-6 w-6" style={{ imageRendering: 'pixelated' }} /> {t(S.wild)}
+              </motion.p>
+            )}
+          </AnimatePresence>
+          <AnimatePresence>{drawn && <FlipCard key={drawn.src + rollId} cat={drawn.cat} src={drawn.src} onClose={() => setDrawn(null)} />}</AnimatePresence>
+          <AnimatePresence>
+            {help && (
+              <motion.div className="absolute inset-0 z-30 grid place-items-center bg-black/40" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setHelp(false)}>
+                <motion.div initial={{ y: 120, rotate: 8 }} animate={{ y: 0, rotate: -3 }} exit={{ y: 120 }} className="text-center">
+                  <img src="/comuni/cards/ayuda-03.webp" alt={t(S.help)} className="mx-auto h-[min(420px,52vh)] rounded-2xl shadow-2xl" />
+                  <p className="mt-4">{t(S.helpText)}</p>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </motion.div>
+        <p className="label relative z-10 mt-4 text-center text-white/70">{t(f.micro[4])}</p>
+      </section>
+
+      <NextFile slug="comuni" className="bg-black text-white" />
     </article>
   )
 }

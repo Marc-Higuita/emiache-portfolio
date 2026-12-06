@@ -1,10 +1,11 @@
 import { lazy, Suspense, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { PLAY } from '../../data/play'
-import { LLink, UI, useT, type L } from '../../lib/i18n'
+import { useLang, useT, type L } from '../../lib/i18n'
 import { useReducedMotion } from '../../lib/prefs'
+import { Glyph } from '../../net/Glyph'
+import { fileOf, NextFile, storyBeats } from './shared'
 
-const ComputerScene = lazy(() => import('../../three/ComputerScene'))
+const DeviceScene = lazy(() => import('../../three/DeviceScene'))
 
 const URL = 'https://abraxas-cop.vercel.app/'
 const ROOM = 'https://abraxas-cop.vercel.app/salas/sala-4'
@@ -34,9 +35,11 @@ const S = {
     es: 'Toca la pantalla para cargar el museo en vivo, o ábrelo en otra pestaña.',
   },
   roomLink: { en: 'Go straight to Room 04', es: 'Ir directo a la Sala 04' },
+  memory: { en: 'Memory file', es: 'Archivo de memoria' },
+  credits: { en: 'Room 04 · Emilio Higuita & Santiago Marín Vargas', es: 'Sala 04 · Emilio Higuita y Santiago Marín Vargas' },
   myPart: {
-    en: 'My part: design and development of Room 04 with the Sala 04 team. React / Next.js on Vercel.',
-    es: 'Mi parte: diseño y desarrollo de la Sala 04 con el equipo Sala 04. React / Next.js en Vercel.',
+    en: 'My part: design and development of Room 04, together with Santiago Marín Vargas. React / Next.js on Vercel.',
+    es: 'Mi parte: diseño y desarrollo de la Sala 04, junto a Santiago Marín Vargas. React / Next.js en Vercel.',
   },
 }
 
@@ -141,34 +144,71 @@ function Poster() {
   )
 }
 
+/** The guide story as paper scraps pinned to a wall: each scrap is torn, taped, and lands as you scroll. */
+const SCRAPS = [
+  { bg: '#f7f2e8', r: -2.5, x: '0%' },
+  { bg: '#e6d3ae', r: 1.8, x: '18%' },
+  { bg: '#f7f2e8', r: -1.2, x: '6%' },
+  { bg: '#d9c6a3', r: 2.4, x: '24%' },
+  { bg: '#f7f2e8', r: -2, x: '10%' },
+]
+
+function MemoryWall({ beats, reduced }: { beats: string[]; reduced: boolean }) {
+  return (
+    <div className="relative mx-auto flex max-w-4xl flex-col gap-10">
+      {beats.map((b, i) => (
+        <motion.div
+          key={i}
+          initial={reduced ? false : { opacity: 0, y: 60, rotate: SCRAPS[i % 5].r * 3 }}
+          whileInView={{ opacity: 1, y: 0, rotate: SCRAPS[i % 5].r }}
+          viewport={{ once: true, margin: '-12% 0px' }}
+          transition={{ type: 'spring', stiffness: 70, damping: 15 }}
+          className="relative w-full px-7 pt-9 pb-7 md:w-[78%] md:px-10"
+          style={{ marginLeft: `min(${SCRAPS[i % 5].x}, 22%)`, background: SCRAPS[i % 5].bg, color: INK, clipPath: 'polygon(0 2%,6% 0,40% 3%,70% 0,100% 2%,99% 60%,100% 98%,60% 100%,30% 97%,0 100%,1% 40%)', filter: 'drop-shadow(0 10px 14px rgba(0,0,0,.25))' }}
+        >
+          <span className="absolute -top-1 left-1/2 h-6 w-24 -translate-x-1/2 rotate-[-3deg] bg-[#f4e9b8]/80" aria-hidden />
+          <span className="font-mono text-xs tracking-widest opacity-50">{String(i + 1).padStart(2, '0')} / {String(beats.length).padStart(2, '0')}</span>
+          <p className="mt-3 font-serif text-xl leading-relaxed md:text-2xl">{b}</p>
+        </motion.div>
+      ))}
+    </div>
+  )
+}
+
 export default function Abraxas() {
   const t = useT()
+  const lang = useLang()
   const reduced = useReducedMotion()
   const [q, setQ] = useState(0)
-  const p = PLAY.find((x) => x.slug === 'abraxas')!
-  const next = PLAY[(PLAY.indexOf(p) + 1) % PLAY.length]
+  const f = fileOf('abraxas')
+  const words = t(f.title).split(' ')
+  const third = Math.ceil(words.length / 3)
+  const strips = [0, 1, 2].map((k) => words.slice(k * third, (k + 1) * third).join(' ')).filter(Boolean)
+  const beats = storyBeats(f.story[lang], [[0], [1], [2], [3, 4], [5, 6]])
 
   return (
     <article style={{ background: PAPER, color: INK }}>
       {/* HERO */}
-      <section className="relative flex min-h-dvh flex-col overflow-hidden px-4 pt-28 pb-10 md:px-6">
-        <div className="flex items-start justify-between">
-          <LLink to="/play" className="label opacity-60 hover:opacity-100">
-            {t(UI.bonusStages)}
-          </LLink>
+      <section className="relative flex min-h-dvh flex-col overflow-hidden px-4 pt-28 pb-24 md:px-6">
+        <div className="flex items-start justify-between gap-6">
+          <p className="label opacity-70">
+            <span className="font-mono normal-case">{f.file}</span>
+            <br />
+            {t(f.type)}
+          </p>
           <p className="label text-right opacity-70">
             {t(S.kicker)}
             <br />
-            {p.year} · {t(p.kind)}
+            {t(f.tags)}
           </p>
         </div>
         {/* torn-paper title */}
-        <h1 className="mt-auto text-[clamp(3.6rem,13vw,13rem)] leading-[0.82] font-black tracking-[-0.05em] uppercase">
-          {['Todos', 'somos un', 'collage'].map((w, i) => (
+        <h1 className="mt-auto text-[clamp(2.4rem,7vw,8rem)] leading-[0.86] font-black tracking-[-0.04em] uppercase">
+          {strips.map((w, i) => (
             <motion.span
-              key={w}
+              key={w + i}
               initial={reduced ? false : { y: 80, rotate: [-4, 3, -2][i], opacity: 0 }}
-              animate={{ y: 0, rotate: [-2, 1.5, -1][i], opacity: 1 }}
+              animate={{ y: 0, rotate: [-1.6, 1.2, -0.8][i], opacity: 1 }}
               transition={{ type: 'spring', stiffness: 90, damping: 14, delay: 0.1 + i * 0.12 }}
               className="mr-[0.2em] mb-2 inline-block px-[0.12em]"
               style={{
@@ -181,8 +221,26 @@ export default function Abraxas() {
             </motion.span>
           ))}
         </h1>
-        <p className="mt-6 font-serif text-3xl italic md:text-5xl" style={{ color: GOLD }}>
-          {t(S.motto)}
+        <div className="mt-6 flex flex-wrap items-end justify-between gap-6">
+          <p className="font-serif text-3xl italic md:text-5xl" style={{ color: GOLD }}>
+            {t(f.hook)}
+          </p>
+          <p className="max-w-md text-lg leading-snug opacity-80">{t(f.short)}</p>
+        </div>
+      </section>
+
+      {/* MEMORY: the guide story as scraps */}
+      <section className="relative overflow-hidden px-4 py-24 md:px-6" style={{ background: '#2a241e', color: PAPER }}>
+        <div className="pointer-events-none absolute inset-0 opacity-[0.06]" style={{ backgroundImage: 'repeating-linear-gradient(0deg, #fff 0 1px, transparent 1px 6px)' }} aria-hidden />
+        <div className="relative mb-14 flex flex-wrap items-end justify-between gap-4">
+          <p className="label flex items-center gap-2" style={{ color: GOLD }}>
+            <Glyph name="dot" size={10} /> {t(S.memory)} · {t(f.micro[0])}
+          </p>
+          <p className="label opacity-60">{t(S.credits)}</p>
+        </div>
+        <MemoryWall beats={beats} reduced={reduced} />
+        <p className="relative mt-16 text-center font-serif text-3xl italic md:text-5xl" style={{ color: GOLD }}>
+          {t(f.micro[3])}
         </p>
       </section>
 
@@ -202,19 +260,21 @@ export default function Abraxas() {
                 {t(QUOTES[q])}
               </motion.span>
             </AnimatePresence>
-            <span className="label mt-2 block opacity-50">— Abraxas Aguilar</span>
+            <span className="label mt-2 block opacity-50">Abraxas Aguilar</span>
           </button>
         </div>
         <div>
-          <p className="label mb-3 opacity-60">✂ {t(S.play)}</p>
+          <p className="label mb-3 flex items-center gap-2 opacity-60">
+            <Glyph name="move" size={10} /> {t(S.play)}
+          </p>
           <CollageTable />
         </div>
       </section>
 
       {/* ROOM 04 */}
       <section className="px-4 py-24 md:px-6" style={{ background: INK, color: PAPER }}>
-        <p className="label" style={{ color: GOLD }}>
-          ◐ {t(S.room)}
+        <p className="label flex items-center gap-2" style={{ color: GOLD }}>
+          <Glyph name="dot" size={10} /> {t(S.room)}
         </p>
         <h2 className="mt-3 max-w-4xl text-[clamp(2.4rem,6vw,5.5rem)] leading-[0.95] font-black tracking-tighter">{t(S.roomBody)}</h2>
         <ol className="mt-16 grid gap-px overflow-hidden rounded-3xl md:grid-cols-5" style={{ background: 'rgba(239,231,216,.15)' }}>
@@ -239,28 +299,25 @@ export default function Abraxas() {
         <p className="mt-8 max-w-2xl opacity-60">{t(S.myPart)}</p>
       </section>
 
-      {/* COMPUTER */}
+      {/* TERMINAL */}
       <section id="pc" className="relative px-4 pt-20 md:px-6" style={{ background: `linear-gradient(${PAPER}, #d8ccb6)` }}>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h2 className="text-[clamp(2.4rem,6vw,5.5rem)] leading-[0.9] font-black tracking-tighter uppercase">{t(S.tryIt)}</h2>
+            <h2 className="text-[clamp(2.4rem,6vw,5.5rem)] leading-[0.9] font-black tracking-tighter uppercase">{t(f.micro[1])}</h2>
             <p className="mt-2 max-w-md opacity-70">{t(S.tryBody)}</p>
           </div>
-          <a href={ROOM} target="_blank" rel="noreferrer" className="rounded-full border-2 px-5 py-2.5 font-semibold" style={{ borderColor: INK }}>
-            {t(S.roomLink)}
+          <a href={ROOM} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border-2 px-5 py-2.5 font-semibold" style={{ borderColor: INK }}>
+            {t(S.roomLink)} <Glyph name="ext" size={12} />
           </a>
         </div>
         <div className="h-[78vh] min-h-[520px]">
           <Suspense fallback={null}>
-            <ComputerScene url={URL} poster={<Poster />} accent={GOLD} body="#2a241e" visitLabel={t(S.visit)} powerLabel={t(S.power)} />
+            <DeviceScene url={URL} poster={<Poster />} accent={GOLD} visitLabel={t(f.link!.label)} powerLabel={t(S.power)} reduced={reduced} />
           </Suspense>
         </div>
       </section>
 
-      <LLink to={`/play/${next.slug}`} className="flex items-end justify-between px-4 py-16 md:px-6" style={{ background: INK, color: PAPER }}>
-        <span className="label opacity-60">{t(UI.next)}</span>
-        <span className="text-3xl font-semibold tracking-tight md:text-7xl">{next.title}</span>
-      </LLink>
+      <NextFile slug="abraxas" style={{ background: INK, color: PAPER }} />
     </article>
   )
 }

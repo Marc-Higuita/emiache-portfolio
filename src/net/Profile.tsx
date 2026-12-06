@@ -232,7 +232,7 @@ function PlayerOne({ active }: { active: boolean }) {
       <div
         className="p01-stage-3d"
         tabIndex={0}
-        aria-label="Player 01 · flechas para girar, Enter para cambiar a ASCII"
+        aria-label={t({ en: 'EMIACHE 3D: arrows to turn, Enter to switch to ASCII', es: 'EMIACHE 3D: flechas para girar, Enter para cambiar a ASCII' })}
       >
         <div className={"p01-canvas mode-" + mode}>
           <SceneSlot
@@ -259,11 +259,11 @@ function PlayerOne({ active }: { active: boolean }) {
         <div className="p01-bubble" aria-live="polite">
           <Glyph name="fish" size={12} /> {say ?? CLIP_STATUS[clip]}
         </div>
-        <div className="p01-turn" role="group" aria-label="Turntable">
+        <div className="p01-turn" role="group" aria-label={t({ en: 'Turntable', es: 'Plataforma giratoria' })}>
           <button
             className="key"
             onClick={() => turn(-1)}
-            aria-label="Girar a la izquierda"
+            aria-label={t({ en: 'Turn left', es: 'Girar a la izquierda' })}
           >
             <Glyph name="left" size={12} />
           </button>
@@ -271,14 +271,14 @@ function PlayerOne({ active }: { active: boolean }) {
           <button
             className="key"
             onClick={() => setYaw(0)}
-            aria-label="Volver al frente"
+            aria-label={t({ en: 'Back to front', es: 'Volver al frente' })}
           >
             <Glyph name="rotate" size={12} />
           </button>
           <button
             className="key"
             onClick={() => turn(1)}
-            aria-label="Girar a la derecha"
+            aria-label={t({ en: 'Turn right', es: 'Girar a la derecha' })}
           >
             <Glyph name="right" size={12} />
           </button>
@@ -287,7 +287,7 @@ function PlayerOne({ active }: { active: boolean }) {
 
       <div className="p01-side">
         <Window title="render_mode.cfg" icon={icon("cubo-3d")} tone="lime">
-          <div className="modes" role="radiogroup" aria-label="Render mode">
+          <div className="modes" role="radiogroup" aria-label={t({ en: 'Render mode', es: 'Modo de render' })}>
             {MODES.map((m) => (
               <button
                 key={m.id}

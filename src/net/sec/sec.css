@@ -234,3 +234,6 @@
 @media (min-width: 1101px) { .adobe-badge { right: auto; left: calc(50% - 150px); top: clamp(60px, 9vh, 100px); } }
 .ward2-ctl { bottom: 60px; }
 .ward2-canvas { inset: 0 0 150px; }
+
+/* project pages: terminal screen */
+.dev-iframe { width: 1280px; height: var(--ih, 800px); border: 0; background: #fff; transform: scale(var(--s, 1)); transform-origin: 0 0; display: block; }
