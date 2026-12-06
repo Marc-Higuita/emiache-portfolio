@@ -37,11 +37,6 @@ export function FileFrame() {
       <div className="ff-page">
         <PlayProject />
       </div>
-      <div className="ff-foot">
-        <LLink to={back} className="gel ff-back">
-          <Glyph name="left" size={10} /> {t({ en: 'Back to network', es: 'Volver a la red' })}
-        </LLink>
-      </div>
     </div>
   )
 }

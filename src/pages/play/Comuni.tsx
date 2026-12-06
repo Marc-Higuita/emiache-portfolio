@@ -4,7 +4,7 @@ import type { Face } from '../../three/Dice'
 import { BACK, CATS, type Cat } from '../../three/CardTable'
 import { ScrollParagraph } from '../../components/About'
 import { icon } from '../../net/Window'
-import { fileOf, NextFile, storyBeats } from './shared'
+import { fileOf, storyBeats } from './shared'
 import { UI, useLang, useT, type L } from '../../lib/i18n'
 import { usePrefs } from '../../lib/prefs'
 
@@ -415,7 +415,6 @@ export default function Comuni() {
         <p className="label relative z-10 mt-4 text-center text-white/70">{t(f.micro[4])}</p>
       </section>
 
-      <NextFile slug="comuni" className="bg-black text-white" />
     </article>
   )
 }

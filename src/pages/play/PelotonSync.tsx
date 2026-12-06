@@ -6,7 +6,7 @@ import { fileOf, storyBeats } from './shared'
 
 const DeviceScene = lazy(() => import('../../three/DeviceScene'))
 
-const URL = 'https://pelotonsync.vercel.app/'
+const URL = 'https://pelotonsync.vercel.app/?theme=light'
 const ASPHALT = '#121411'
 const VOLT = '#CCFF00'
 
