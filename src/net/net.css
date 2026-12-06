@@ -616,3 +616,60 @@
 .chip-t { max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 1100px) { .popup { right: 6%; } }
 @media (max-width: 720px) { .aw-specs, .aw-obsessed { display: none; } .popup { right: 4%; left: auto; width: 220px; } }
+
+/* ─ bio choreography (round 2) ─ */
+.about-beat { margin-left: auto; margin-right: 10px; color: var(--os-lime); }
+.bio-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.bio-layer { position: absolute; inset: 0; pointer-events: none; }
+.bio-back { z-index: 1; }
+.bio-scene { position: absolute; inset: 0; z-index: 2; }
+.bio-scene .scene-slot { position: absolute; inset: 0; }
+.bio-front { z-index: 3; }
+.beat { position: absolute; inset: 0; }
+.beat-back, .beat-over { position: absolute; inset: 0; }
+.beat-front { position: absolute; top: clamp(24px, 6vh, 70px); left: clamp(20px, 5vw, 80px); width: min(46vw, 640px); pointer-events: auto; }
+.b-intro .beat-front { left: auto; right: clamp(20px, 5vw, 80px); width: min(44vw, 620px); top: 16%; }
+.b-disciplines .beat-front { width: min(40vw, 560px); top: 10%; }
+.b-close .beat-front { width: min(48vw, 680px); top: 12%; }
+.beat-front .m-body { max-width: none; }
+/* back words */
+.bb-5ft { position: absolute; right: 4%; top: 6%; font: 900 clamp(160px, 26vw, 420px)/0.8 var(--font-ed); letter-spacing: -0.07em; color: transparent; -webkit-text-stroke: 2px var(--os-desk); transform-origin: right top; }
+.bb-roles { position: absolute; left: 8%; top: 8%; display: grid; gap: 0; white-space: nowrap; }
+.bb-roles span { font: 400 clamp(64px, 10vw, 170px)/0.86 var(--font-serif); font-style: italic; letter-spacing: -0.04em; color: rgb(31 43 255 / 0.14); }
+.bb-roles span:nth-child(2) { padding-left: 14vw; color: rgb(31 43 255 / 0.24); }
+.bb-none { position: absolute; left: 2%; right: 2%; bottom: 6%; font: 900 clamp(70px, 11vw, 190px)/0.82 var(--font-ed); letter-spacing: -0.06em; color: transparent; -webkit-text-stroke: 1.5px var(--os-desk); text-align: right; }
+/* front-of-character words */
+.bb-10ft { position: absolute; right: 12%; bottom: 8%; font: 400 clamp(130px, 19vw, 320px)/0.8 var(--font-serif); font-style: italic; letter-spacing: -0.05em; color: var(--os-desk); mix-blend-mode: multiply; }
+.beat-over .ruler { position: absolute; right: 9%; top: 10%; bottom: 10%; width: 22px; left: auto; display: flex; flex-direction: column-reverse; justify-content: space-between; border-left: 2px solid var(--os-ink); }
+.beat-over .ruler i { display: block; width: 10px; height: 2px; background: var(--os-ink); position: relative; }
+.beat-over .ruler i:nth-child(5n + 1)::after { content: attr(data-ft) ' ft'; position: absolute; left: 14px; top: -6px; font: 10px var(--font-px); white-space: nowrap; }
+.chip-f { position: absolute; translate: -50% -50%; padding: 8px 14px; background: #fff; color: var(--os-ink); font: 600 clamp(13px, 1.2vw, 18px)/1 var(--font-ui); box-shadow: var(--bevel-out), 4px 4px 0 var(--os-desk); white-space: nowrap; scale: 0.6; opacity: 0; transition: scale 0.5s var(--ease-os), opacity 0.4s; transition-delay: calc(var(--k) * 70ms); }
+.chip-f.front { background: var(--os-lime); }
+.beat.on .chip-f { scale: 1; opacity: 1; animation: floaty 4s ease-in-out infinite; animation-delay: calc(var(--k) * -0.6s); }
+@keyframes floaty { 50% { translate: -50% calc(-50% - 8px); } }
+.bb-ascii { position: absolute; left: 6%; bottom: 10%; margin: 0; font: 14px/1 var(--font-mono); color: var(--os-desk); opacity: 0.7; }
+@media (max-width: 900px) {
+  .bio-stage { min-height: 100vh; }
+  .beat-front, .b-intro .beat-front, .b-disciplines .beat-front, .b-close .beat-front { left: 16px; right: 16px; width: auto; top: 16px; }
+  .beat-front .m-body { font-size: clamp(22px, 6vw, 32px); }
+  .b-disciplines .beat-front .m-body { font-size: 18px; }
+  .chip-f { display: none; }
+  .bb-roles span { font-size: 54px; }
+}
+.about-static .bio-stage { overflow: visible; display: flex; flex-direction: column; }
+.about-static .bio-back, .about-static .beat-over { display: none; }
+.about-static .bio-front, .about-static .beat, .about-static .beat-front { position: relative; inset: auto; width: auto; top: auto; left: auto; right: auto; }
+.about-static .beat-front { padding: 6vh clamp(20px, 5vw, 80px) 0; }
+.about-static .bio-scene { position: relative; height: 60vh; order: 2; }
+.about-static .chip-f { display: none; }
+@media (max-width: 1100px) {
+  .bio-stage { overflow: visible; display: flex; flex-direction: column; min-height: 0; }
+  .bio-back, .beat-over { display: none; }
+  .bio-scene { position: sticky; top: 44px; height: 46vh; order: -1; z-index: 1; background: linear-gradient(var(--os-paper) 85%, transparent); }
+  .bio-front, .beat, .beat-front, .b-intro .beat-front, .b-disciplines .beat-front, .b-close .beat-front { position: relative; inset: auto; width: auto; top: auto; left: auto; right: auto; }
+  .bio-front { z-index: 2; }
+  .beat { opacity: 1 !important; visibility: visible !important; }
+  .beat-front { transform: none !important; padding: 4vh 20px; }
+  .beat .m-body mark { background-size: 100% 40%; }
+}
+.about-title { background: linear-gradient(180deg, #4a56ff 0%, var(--os-desk) 55%, var(--os-desk-2) 100%); color: #fff; }
