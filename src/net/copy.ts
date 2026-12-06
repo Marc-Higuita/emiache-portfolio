@@ -9,21 +9,27 @@ import type { L } from '../lib/i18n'
 export const BIO =
   '¡Hey! Soy Marco Emilio Higuita, también conocido en internet como EMIACHE. 5 ft de altura, 10 ft de creatividad. Soy diseñador interactivo, artista digital y un curioso por naturaleza que disfruta mezclando arte, diseño y tecnología. Mi trabajo va desde la creación de identidades visuales, ilustraciones y piezas gráficas hasta la dirección de arte, la animación, la programación creativa y el desarrollo de experiencias interactivas e inmersivas. Incluso puedo ser estilista de vez en cuando, porque la moda también es una de mis grandes pasiones. Me gusta experimentar, descubrir nuevas formas de crear y hacer cosas que no solo se vean bien, sino que también provoquen algo. Mi creatividad tiene muchos formatos y, por suerte, ninguno es definitivo.'
 
+/** profile.exe — the user's own short internet bio (round 2), not the long BIO. */
 export const PROFILE = {
   name: 'Marco Higuita',
   handle: '@emiache',
   status: 'Online & creating',
   place: 'Colombia, Earth.',
   rows: [
-    ['About me', '5 ft de altura, 10 ft de creatividad. Diseñador interactivo, artista digital, amante de la moda y humano con acceso a internet.'],
-    ['Occupation', 'Making things.'],
+    ['Bio', '5 ft of human. 10 ft of creativity. Too many tabs open.'],
+    ['Occupation', 'Making cool stuff.'],
     ['Relationship status', 'In love with design.'],
-    ['Current mood', 'Creative.'],
-    ['Interests', 'Art, fashion, tech & weird stuff.'],
-    ['Operating system', 'Human 1.0.'],
-    ['Creative storage', 'Almost full.'],
+    ['Current mood', 'Creatively unstable.'],
+    ['Interests', 'Art, fashion, tech & internet culture.'],
+    ['Operating system', 'Human 1.0 — still in beta.'],
+    ['Creative storage', '99% full of ideas.'],
+    ['Special ability', 'Turning random ideas into real things.'],
+    ['Current obsession', 'Making my own internet.'],
     ['Availability', 'Open to cool projects.'],
+    ['System status', 'Functioning creatively.'],
   ] as [string, string][],
+  /** the status chip cycles through these, like the profile is updating itself */
+  live: ['Online & creating', 'Currently creating...', 'Mentally rendering...', 'Installing...'],
 }
 
 export const WELCOME = {

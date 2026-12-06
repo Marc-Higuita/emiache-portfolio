@@ -6,7 +6,9 @@ import { SceneSlot } from '../components/SceneSlot'
 import { EMOTES, type Emote, type RenderMode } from '../three/PlayerScene'
 import { AsciiField } from './AsciiField'
 import { PROFILE } from './copy'
+import { ENTRY, FIELDS, MSN, SAYS } from './heroCopy'
 import { Glyph } from './Glyph'
+import { HeroAmbient } from './Ambient'
 import { icon, Window } from './Window'
 
 const PlayerScene = lazy(() => import('../three/PlayerScene'))
@@ -47,21 +49,92 @@ function PlayerOne({ active }: { active: boolean }) {
   const [req, setReq] = useState<{ clip: Emote; n: number } | null>(null)
   const n = useRef(0)
   const deg = Math.round((((yaw * 180) / Math.PI) % 360 + 360) % 360)
+  const turned = useRef(false)
   const turn = (d: number) => {
     setYaw((y) => y + (d * Math.PI) / 6)
     sfx('select')
+    if (!turned.current) {
+      turned.current = true
+      speak(t(SAYS.rotate))
+    }
   }
+  const emoted = useRef(false)
   const pick = (c: Emote) => {
     setReq({ clip: c, n: ++n.current })
     sfx('select')
+    if (!emoted.current) {
+      emoted.current = true
+      speak(t(SAYS.emote))
+    }
   }
+  const host = useRef<HTMLDivElement>(null)
+  // the profile "updates itself": MSN-style status and a few rotating fields
+  const [live, setLive] = useState(0)
+  const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    if (reduced) return
+    const t = setInterval(() => {
+      setBusy(true)
+      setTimeout(() => {
+        setLive((v) => v + 1)
+        setBusy(false)
+      }, 900)
+    }, 5200)
+    return () => clearInterval(t)
+  }, [reduced])
+  const rot = FIELDS.slice(1)
+  const shown = [FIELDS[0], ...[0, 1, 2, 3, 4].map((k) => rot[(live * 2 + k * 3) % rot.length])]
+  // bubble: the character comments on what the visitor does
+  const [say, setSay] = useState<string | null>(null)
+  const sayT = useRef<number>(0)
+  const pokes = useRef<number[]>([])
+  const speak = useCallback((line: string) => {
+    setSay(line)
+    clearTimeout(sayT.current)
+    sayT.current = window.setTimeout(() => setSay(null), 3200)
+  }, [])
+  useEffect(() => {
+    // idle: nobody touched anything for a while
+    let idle = 0
+    const reset = () => {
+      clearTimeout(idle)
+      idle = window.setTimeout(() => speak(t(SAYS.idle)), 15000)
+    }
+    reset()
+    addEventListener('pointermove', reset)
+    return () => {
+      clearTimeout(idle)
+      removeEventListener('pointermove', reset)
+    }
+  }, [speak, t])
+  const changeMode = useCallback(
+    (next: RenderMode, from: RenderMode) => {
+      if (next === from) return
+      setMode(next)
+      sfx('whoosh')
+      speak(t(next === '3d' ? (from === '3d' ? SAYS['3d'] : SAYS.back3d) : SAYS[next]))
+    },
+    [sfx, speak, t],
+  )
   const toggleAscii = useCallback(() => {
-    setMode((m) => (m === 'ascii' ? '3d' : 'ascii'))
-    sfx('whoosh')
-  }, [sfx])
+    // clicking the character too often gets a reaction
+    const now = performance.now()
+    pokes.current = [...pokes.current.filter((x) => now - x < 2500), now]
+    if (pokes.current.length >= 4) {
+      pokes.current = []
+      speak(t(SAYS.poke))
+      return
+    }
+    setMode((m) => {
+      const next = m === 'ascii' ? '3d' : 'ascii'
+      sfx('whoosh')
+      speak(t(next === 'ascii' ? SAYS.ascii : SAYS.back3d))
+      return next
+    })
+  }, [sfx, speak, t])
 
   return (
-    <div className="p01" onKeyDown={(e) => {
+    <div className={'p01 mode-' + mode} ref={host} onKeyDown={(e) => {
       if (e.target instanceof HTMLElement && e.target.closest('.p01-stage-3d')) {
         if (e.key === 'ArrowLeft') turn(-1)
         if (e.key === 'ArrowRight') turn(1)
@@ -73,41 +146,42 @@ function PlayerOne({ active }: { active: boolean }) {
     }}>
       <div className="p01-bg" aria-hidden="true">
         <div className="p01-grid" />
+        {mode === 'ascii' && <AsciiField className="p01-asciibg" color="#d7ff3a" opacity={0.22} reduced={reduced} />}
         <div className="dither p01-dither" />
       </div>
 
-      <header className="p01-head">
-        <p className="px">Select your player</p>
-        <h1 className="game">
-          Player 01: <span>EMIACHE.</span>
-        </h1>
-        <p className="p01-tag">100% human. Mostly digital.</p>
-      </header>
+      <h1 className="sr-only">EMIACHE — The Creative Network</h1>
+      <HeroAmbient host={host} mode={mode} reduced={reduced} />
 
       <Window className="p01-card" title={`${PROFILE.handle} — profile.exe`} icon={icon('perfil')} as="aside" labelledBy="p01-card-t">
         <div className="card-top">
           <div className="card-avatar">
-            <img src="/os/poses/pixel/head.png" alt="Marco Higuita en píxeles" />
-            <span className="game">P1</span>
+            <img src="/os/poses/pixel/head.png" alt="Marco Higuita" />
+            <span className="game">001</span>
           </div>
           <div>
+            <p className="card-user px">{t(ENTRY.user)}</p>
             <p className="card-name">{PROFILE.name}</p>
-            <p className="card-handle mono">{PROFILE.handle}</p>
-            <span className="net-chip">
+            <p className="card-handle mono">{PROFILE.handle} · {PROFILE.place}</p>
+            <span className={'net-chip' + (busy ? ' busy' : '')}>
               <span className="led" aria-hidden="true" />
-              {PROFILE.status}
+              <span className="chip-t">{t(MSN[live % MSN.length])}</span>
             </span>
-            <p className="card-place mono">{PROFILE.place}</p>
           </div>
         </div>
+        <p className="card-tag game">{t(ENTRY.tagline)}</p>
+        <p className="card-about">{t(ENTRY.about)}</p>
         <dl className="card-rows">
-          {PROFILE.rows.map(([k, v]) => (
-            <div key={k}>
-              <dt>{k}:</dt>
-              <dd>{v}</dd>
+          {shown.map((f, i) => (
+            <div key={i} className={busy && i > 0 ? 'updating' : ''}>
+              <dt>{t(f.k)}:</dt>
+              <dd>{t(f.v)}</dd>
             </div>
           ))}
         </dl>
+        <p className="card-upd mono">
+          <span className="led" aria-hidden="true" /> {busy ? t({ en: 'Updating profile...', es: 'Actualizando perfil...' }) : t({ en: 'Last updated: just now', es: 'Última actualización: ahora' })}
+        </p>
       </Window>
 
       <div className="p01-stage-3d" tabIndex={0} aria-label="Player 01 · flechas para girar, Enter para cambiar a ASCII">
@@ -126,7 +200,7 @@ function PlayerOne({ active }: { active: boolean }) {
           </SceneSlot>
         </div>
         <div className="p01-bubble" aria-live="polite">
-          <Glyph name="fish" size={12} /> {CLIP_STATUS[clip]}
+          <Glyph name="fish" size={12} /> {say ?? CLIP_STATUS[clip]}
         </div>
         <div className="p01-turn" role="group" aria-label="Turntable">
           <button className="key" onClick={() => turn(-1)} aria-label="Girar a la izquierda">
@@ -146,7 +220,7 @@ function PlayerOne({ active }: { active: boolean }) {
         <Window title="render_mode.cfg" icon={icon('cubo-3d')} tone="lime">
           <div className="modes" role="radiogroup" aria-label="Render mode">
             {MODES.map((m) => (
-              <button key={m.id} role="radio" className="key" aria-checked={mode === m.id} aria-pressed={mode === m.id} onClick={() => { setMode(m.id); sfx('whoosh') }}>
+              <button key={m.id} role="radio" className="key" aria-checked={mode === m.id} aria-pressed={mode === m.id} onClick={() => changeMode(m.id, mode)}>
                 {m.label}
               </button>
             ))}
