@@ -10,7 +10,8 @@ const Comuni = lazy(() => import('./play/Comuni'))
 const TresCordilleras = lazy(() => import('./play/TresCordilleras'))
 const NexosFC = lazy(() => import('./play/NexosFC'))
 const Barro = lazy(() => import('./play/Barro'))
-const WebProject = lazy(() => import('./play/WebProject'))
+const Abraxas = lazy(() => import('./play/Abraxas'))
+const PelotonSync = lazy(() => import('./play/PelotonSync'))
 
 export function PlayIndex() {
   const t = useT()
@@ -41,8 +42,9 @@ export function PlayProject() {
       case 'barro-ancestral':
         return <Barro />
       case 'abraxas':
+        return <Abraxas />
       case 'pelotonsync':
-        return <WebProject key={slug} slug={slug} />
+        return <PelotonSync />
       default:
         return <NotFound />
     }
