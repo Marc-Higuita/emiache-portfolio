@@ -1,4 +1,4 @@
-/* FolderFloat from React Bits (MIT, reactbits.dev), vendored unchanged apart from this note. */
+/* FolderFloat from React Bits (MIT, reactbits.dev), vendored. EMIACHE changes: items may carry an `img` (rendered as a picture card) and the row height is a prop. */
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Matter from 'matter-js';
@@ -19,7 +19,7 @@ const jitter = i => {
   return x - Math.floor(x);
 };
 
-const layout = (list, spread, lift, tilt, sizes) => {
+const layout = (list, spread, lift, tilt, sizes, rowH = ROW) => {
   const rows = [];
   let row = [];
   let width = 0;
@@ -40,7 +40,7 @@ const layout = (list, spread, lift, tilt, sizes) => {
     const shift = (ri % 2 ? 1 : -1) * Math.min(16, spread * 0.1);
     r.items.forEach(({ i, pw }) => {
       const j = jitter(i);
-      pos[i] = { x: x + pw / 2 + shift + (j - 0.5) * 6, y: -lift - ri * ROW - j * 6, r: tilt * (j * 2 - 1) };
+      pos[i] = { x: x + pw / 2 + shift + (j - 0.5) * 6, y: -lift - ri * rowH - j * 6, r: tilt * (j * 2 - 1) };
       x += pw + GAP;
     });
   });
@@ -75,6 +75,7 @@ export default function FolderFloat({
   openDuration = 520,
   stagger = 45,
   bounce = 0.3,
+  rowHeight = ROW,
   className = ''
 }) {
   const [open, setOpen] = useState(defaultOpen);
@@ -101,7 +102,7 @@ export default function FolderFloat({
   const list = items.map(item => (typeof item === 'string' ? { label: item, value: item } : item));
   const n = list.length;
   const sub = sublabel || `${n} ${n === 1 ? 'note' : 'notes'}`;
-  const pos = layout(list, spread, lift, tilt, sizes);
+  const pos = layout(list, spread, lift, tilt, sizes, rowHeight);
 
   const labelsKey = list.map(item => item.label).join('|');
   useLayoutEffect(() => {
@@ -390,7 +391,10 @@ export default function FolderFloat({
                 if (!world.current.live || e.detail === 0) pick(item, i);
               }}
             >
-              <span className="folder-float__drift">{item.label}</span>
+              <span className="folder-float__drift">
+                {item.img ? <img src={item.img} alt="" draggable={false} loading="lazy" /> : null}
+                {item.img ? <span className="folder-float__cap">{item.label}</span> : item.label}
+              </span>
             </button>
           );
         })}

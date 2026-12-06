@@ -1,5 +1,5 @@
 import type { FC } from 'react'
-type FFItem = string | { label: string; value: string }
+type FFItem = string | { label: string; value: string; img?: string }
 declare const FolderFloat: FC<{
   items?: FFItem[]
   label?: string
@@ -28,6 +28,7 @@ declare const FolderFloat: FC<{
   openDuration?: number
   stagger?: number
   bounce?: number
+  rowHeight?: number
   className?: string
 }>
 export default FolderFloat

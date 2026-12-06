@@ -1,9 +1,9 @@
 import { lazy, Suspense, useRef, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
-import { useLang, useT, type L } from '../../lib/i18n'
+import { motion } from 'framer-motion'
+import { useLang, useT } from '../../lib/i18n'
 import { useReducedMotion } from '../../lib/prefs'
 import { Glyph } from '../../net/Glyph'
-import { fileOf, NextFile, storyBeats } from './shared'
+import { fileOf, storyBeats } from './shared'
 
 const DeviceScene = lazy(() => import('../../three/DeviceScene'))
 
@@ -42,55 +42,6 @@ const S = {
     es: 'Mi parte: diseño y desarrollo de la Sala 04, junto a Santiago Marín Vargas. React / Next.js en Vercel.',
   },
 }
-
-const STOPS: { n: string; title: L; body: L }[] = [
-  {
-    n: '01',
-    title: { en: 'The fragmented room', es: 'La habitación fragmentada' },
-    body: {
-      en: 'The room arrives in pieces. Gather the fragments to rebuild it, then open the photo archive from its key points.',
-      es: 'La habitación llega en pedazos. Reúne los fragmentos para reconstruirla y abre el archivo de fotos desde sus puntos clave.',
-    },
-  },
-  {
-    n: '02',
-    title: { en: 'The image that speaks', es: 'La imagen que habla' },
-    body: {
-      en: 'The team’s documentary, plus negatives you tap to reveal. “Here photos are not taken, they are made.”',
-      es: 'El documental del equipo y negativos que se revelan al tocarlos. «Aquí las fotos no se toman, se hacen.»',
-    },
-  },
-  {
-    n: '03',
-    title: { en: 'His writings', es: 'Sus escritos' },
-    body: {
-      en: 'Three books turned into readable archives: Prohibido perder (c. 1987), Por una ciudadanía global (2001) and a green-cover poetry book the team digitised page by page.',
-      es: 'Tres libros convertidos en archivo legible: Prohibido perder (c. 1987), Por una ciudadanía global (2001) y un poemario de portada verde que el equipo digitalizó página por página.',
-    },
-  },
-  {
-    n: '04',
-    title: { en: 'The collage table', es: 'La mesa de collage' },
-    body: {
-      en: 'Open an envelope, a cut-out falls on your sheet. Drag its corners to scale it, the top dot to rotate it, the centre to move it.',
-      es: 'Abre un sobre y cae un recorte sobre tu hoja. Arrastra sus esquinas para escalarlo, el punto de arriba para girarlo y el centro para moverlo.',
-    },
-  },
-  {
-    n: '05',
-    title: { en: 'The record player', es: 'El tocadiscos' },
-    body: {
-      en: 'A playlist inspired by Abraxas, controlled from the turntable in the room. Nothing plays until you ask.',
-      es: 'Una playlist inspirada en Abraxas que se controla desde el tocadiscos de la habitación. Nada suena hasta que lo pidas.',
-    },
-  },
-]
-
-const QUOTES: L[] = [
-  { en: '“We are what we think.”', es: '«Somos lo que pensamos.»' },
-  { en: '“Insisting is learning to begin.”', es: '«Insistir es aprender a comenzar.»' },
-  { en: '“Let us vibrate with our imagination on the wings of creativity.”', es: '«Vibremos con nuestra imaginación en las alas de la creatividad.»' },
-]
 
 /** Paper cut-outs you can drag around: a tiny version of the collage table. */
 const CUTS = [
@@ -179,7 +130,6 @@ export default function Abraxas() {
   const t = useT()
   const lang = useLang()
   const reduced = useReducedMotion()
-  const [q, setQ] = useState(0)
   const f = fileOf('abraxas')
   const words = t(f.title).split(' ')
   const third = Math.ceil(words.length / 3)
@@ -222,7 +172,7 @@ export default function Abraxas() {
           ))}
         </h1>
         <div className="mt-6 flex flex-wrap items-end justify-between gap-6">
-          <p className="font-serif text-3xl italic md:text-5xl" style={{ color: GOLD }}>
+          <p className="text-3xl font-black uppercase tracking-tight md:text-5xl" style={{ color: GOLD }}>
             {t(f.hook)}
           </p>
           <p className="max-w-md text-lg leading-snug opacity-80">{t(f.short)}</p>
@@ -239,64 +189,20 @@ export default function Abraxas() {
           <p className="label opacity-60">{t(S.credits)}</p>
         </div>
         <MemoryWall beats={beats} reduced={reduced} />
-        <p className="relative mt-16 text-center font-serif text-3xl italic md:text-5xl" style={{ color: GOLD }}>
+        <p className="relative mt-16 text-center text-3xl font-black uppercase tracking-tight md:text-5xl" style={{ color: GOLD }}>
           {t(f.micro[3])}
         </p>
       </section>
 
-      {/* INTRO + table */}
-      <section className="grid gap-10 px-4 py-20 md:grid-cols-[1fr_1.3fr] md:items-center md:px-6">
-        <div>
-          <p className="text-xl leading-relaxed md:text-2xl">{t(S.intro)}</p>
-          <button onClick={() => setQ((q + 1) % QUOTES.length)} className="mt-10 block text-left">
-            <AnimatePresence mode="wait">
-              <motion.span
-                key={q}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                className="block font-serif text-3xl italic md:text-4xl"
-              >
-                {t(QUOTES[q])}
-              </motion.span>
-            </AnimatePresence>
-            <span className="label mt-2 block opacity-50">Abraxas Aguilar</span>
-          </button>
-        </div>
-        <div>
-          <p className="label mb-3 flex items-center gap-2 opacity-60">
+      {/* LEAVE YOUR MARK: the collage table */}
+      <section className="px-4 py-20 md:px-6">
+        <div className="mx-auto max-w-5xl">
+          <h2 className="text-[clamp(2.4rem,6vw,5.5rem)] leading-[0.9] font-black tracking-tighter uppercase">{t(f.micro[3])}</h2>
+          <p className="label mt-3 mb-6 flex items-center gap-2 opacity-60">
             <Glyph name="move" size={10} /> {t(S.play)}
           </p>
           <CollageTable />
         </div>
-      </section>
-
-      {/* ROOM 04 */}
-      <section className="px-4 py-24 md:px-6" style={{ background: INK, color: PAPER }}>
-        <p className="label flex items-center gap-2" style={{ color: GOLD }}>
-          <Glyph name="dot" size={10} /> {t(S.room)}
-        </p>
-        <h2 className="mt-3 max-w-4xl text-[clamp(2.4rem,6vw,5.5rem)] leading-[0.95] font-black tracking-tighter">{t(S.roomBody)}</h2>
-        <ol className="mt-16 grid gap-px overflow-hidden rounded-3xl md:grid-cols-5" style={{ background: 'rgba(239,231,216,.15)' }}>
-          {STOPS.map((s, i) => (
-            <motion.li
-              key={s.n}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.07 }}
-              className="group p-6 transition-colors hover:bg-[#2a241e]"
-              style={{ background: INK }}
-            >
-              <span className="font-mono text-5xl font-bold opacity-20 transition-opacity group-hover:opacity-80" style={{ color: GOLD }}>
-                {s.n}
-              </span>
-              <h3 className="mt-6 text-xl font-semibold">{t(s.title)}</h3>
-              <p className="mt-2 text-sm leading-relaxed opacity-70">{t(s.body)}</p>
-            </motion.li>
-          ))}
-        </ol>
-        <p className="mt-8 max-w-2xl opacity-60">{t(S.myPart)}</p>
       </section>
 
       {/* TERMINAL */}
@@ -317,7 +223,6 @@ export default function Abraxas() {
         </div>
       </section>
 
-      <NextFile slug="abraxas" style={{ background: INK, color: PAPER }} />
     </article>
   )
 }
