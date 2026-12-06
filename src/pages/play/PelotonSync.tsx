@@ -10,7 +10,11 @@ const DeviceScene = lazy(() => import('../../three/DeviceScene'))
 const URL = 'https://pelotonsync.vercel.app/'
 const ASPHALT = '#121411'
 const VOLT = '#CCFF00'
-const CREAM = '#F2EEE3'
+
+/** Light page (user asked for white, not dark): paper, ink and an olive that reads on white. */
+const PAPER = '#ffffff'
+const MIST = '#f3f5ef'
+const OLIVE = '#5f7d00'
 
 /** The "chained peloton" mark, built from the brand manual's geometry. */
 function Logo({ size = 200, animate = true }: { size?: number; animate?: boolean }) {
@@ -203,8 +207,8 @@ const SUBPAGES: { href: string; name: L }[] = [
 /** The guide story as a sync log: each line connects as it scrolls in. */
 function SyncLog({ beats, reduced }: { beats: string[]; reduced: boolean }) {
   return (
-    <ol className="relative mx-auto max-w-5xl overflow-hidden rounded-[1.4rem] font-mono" style={{ background: '#0b0d0a', boxShadow: `0 0 0 1px rgba(204,255,0,.18), 0 40px 80px -40px ${VOLT}` }}>
-      <li className="flex items-center justify-between gap-4 border-b border-white/10 px-5 py-3 text-xs tracking-widest uppercase opacity-70">
+    <ol className="relative mx-auto max-w-5xl overflow-hidden rounded-[1.4rem] font-mono" style={{ background: PAPER, color: ASPHALT, boxShadow: `0 0 0 1px rgba(18,20,17,.12), 0 40px 80px -40px ${VOLT}` }}>
+      <li className="flex items-center justify-between gap-4 border-b border-black/10 px-5 py-3 text-xs tracking-widest uppercase opacity-70">
         <span className="flex items-center gap-2">
           <span className="inline-block h-2 w-2 animate-pulse rounded-full" style={{ background: VOLT }} /> peloton.sync / log
         </span>
@@ -217,9 +221,9 @@ function SyncLog({ beats, reduced }: { beats: string[]; reduced: boolean }) {
           whileInView={{ opacity: 1 }}
           viewport={{ once: true, margin: '-25% 0px' }}
           transition={{ duration: 0.5 }}
-          className="relative grid gap-2 border-b border-white/5 px-5 py-6 md:grid-cols-[150px_1fr] md:px-8"
+          className="relative grid gap-2 border-b border-black/5 px-5 py-6 md:grid-cols-[150px_1fr] md:px-8"
         >
-          <span className="text-xs tracking-widest" style={{ color: VOLT }}>
+          <span className="text-xs tracking-widest" style={{ color: OLIVE }}>
             [SYNC {String(i + 1).padStart(2, '0')}]
           </span>
           <p className="font-sans text-lg leading-relaxed font-light md:text-2xl">{b}</p>
@@ -239,7 +243,7 @@ function SyncLog({ beats, reduced }: { beats: string[]; reduced: boolean }) {
 
 function Poster() {
   return (
-    <div className="flex h-full w-full flex-col items-center justify-center gap-[2cqw]" style={{ background: ASPHALT, color: CREAM }}>
+    <div className="flex h-full w-full flex-col items-center justify-center gap-[2cqw]" style={{ background: PAPER, color: ASPHALT }}>
       <div className="w-[30cqw] [&>svg]:h-auto [&>svg]:w-full">
         <Logo size={420} animate={false} />
       </div>
@@ -267,9 +271,9 @@ export default function PelotonSync() {
   const pl = PILLARS[pillar]
 
   return (
-    <article style={{ background: ASPHALT, color: CREAM }}>
+    <article style={{ background: PAPER, color: ASPHALT }}>
       {/* HERO */}
-      <section className="relative flex min-h-dvh flex-col overflow-hidden px-4 pt-28 pb-10 md:px-6">
+      <section className="relative flex min-h-dvh flex-col overflow-hidden px-4 pt-28 pb-24 md:px-6">
         <motion.div
           className="pointer-events-none absolute top-1/3 right-[-10%] h-[60vw] w-[60vw] rounded-full blur-3xl"
           style={{ background: pl.color, opacity: 0.18 }}
@@ -292,7 +296,7 @@ export default function PelotonSync() {
           <Logo size={240} animate={!reduced} />
           <h1 className="mt-6 text-[clamp(3.6rem,12vw,12rem)] leading-[0.85] tracking-[-0.05em]">
             <span className="font-light">Peloton</span>
-            <span className="font-black" style={{ color: VOLT }}>
+            <span className="font-black" style={{ color: OLIVE }}>
               Sync
             </span>
           </h1>
@@ -307,8 +311,8 @@ export default function PelotonSync() {
       </section>
 
       {/* STORY: the guide text as a sync log */}
-      <section className="px-4 py-24 md:px-6" style={{ background: `radial-gradient(70% 50% at 50% 0%, #1d2600 0%, ${ASPHALT} 70%)` }}>
-        <p className="label text-center" style={{ color: VOLT }}>{t(f.micro[1])}</p>
+      <section className="px-4 py-24 md:px-6" style={{ background: `radial-gradient(70% 50% at 50% 0%, #f1ffc2 0%, ${PAPER} 70%)` }}>
+        <p className="label text-center" style={{ color: OLIVE }}>{t(f.micro[1])}</p>
         <h2 className="mx-auto mt-4 mb-14 max-w-5xl text-center text-[clamp(2rem,5vw,4.6rem)] leading-[0.95] font-black tracking-tight">{t(f.title)}</h2>
         <SyncLog beats={beats} reduced={reduced} />
       </section>
@@ -317,7 +321,7 @@ export default function PelotonSync() {
       <section className="grid gap-10 px-4 py-24 md:grid-cols-[2fr_1fr] md:px-6">
         <p className="text-[clamp(1.5rem,3vw,2.6rem)] leading-snug font-light">{t(S.manifesto)}</p>
         <div className="flex flex-col justify-end">
-          <p className="font-mono text-[clamp(4rem,10vw,9rem)] leading-none font-bold" style={{ color: VOLT }}>
+          <p className="font-mono text-[clamp(4rem,10vw,9rem)] leading-none font-bold" style={{ color: OLIVE }}>
             25–35
           </p>
           <p className="label opacity-60">h / semana · h / week</p>
@@ -341,14 +345,14 @@ export default function PelotonSync() {
                 onClick={() => setPillar(i)}
                 onMouseEnter={() => setPillar(i)}
                 className="flex items-center gap-4 rounded-2xl px-5 py-4 text-left text-2xl font-semibold transition md:text-4xl"
-                style={{ background: i === pillar ? 'rgba(242,238,227,.08)' : 'transparent', opacity: i === pillar ? 1 : 0.45 }}
+                style={{ background: i === pillar ? 'rgba(18,20,17,.06)' : 'transparent', opacity: i === pillar ? 1 : 0.45 }}
               >
                 <span className="h-4 w-4 rounded-full" style={{ background: x.color, boxShadow: i === pillar ? `0 0 24px ${x.color}` : 'none' }} />
                 {t(x.name)}
               </button>
             ))}
           </div>
-          <div className="relative overflow-hidden rounded-[2rem] p-8 md:p-12" style={{ background: '#1b1e1a' }}>
+          <div className="relative overflow-hidden rounded-[2rem] p-8 md:p-12" style={{ background: MIST }}>
             <motion.div className="pointer-events-none absolute -top-1/2 -right-1/4 h-[150%] w-[90%] rounded-full blur-3xl" animate={{ background: pl.color }} style={{ opacity: 0.35 }} />
             <AnimatePresence mode="wait">
               <motion.div key={pl.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} className="relative">
@@ -363,7 +367,7 @@ export default function PelotonSync() {
       </section>
 
       {/* DAY */}
-      <section className="px-4 py-24 md:px-6" style={{ background: CREAM, color: ASPHALT }}>
+      <section className="px-4 py-24 md:px-6" style={{ background: MIST, color: ASPHALT }}>
         <h2 className="text-3xl font-light tracking-tight md:text-5xl">
           {t(S.day).split(' ').slice(0, -1).join(' ')} <b className="font-black">{t(S.day).split(' ').slice(-1)}</b>
         </h2>
@@ -371,7 +375,7 @@ export default function PelotonSync() {
           <motion.div className="absolute top-0 -left-[2px] w-[2px]" style={{ height: line, background: '#6f8f00' }} />
           {DAY.map((d) => (
             <motion.div key={d.t} initial={{ opacity: 0, x: 30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, margin: '-20%' }} className="relative pb-14">
-              <span className="absolute top-2 -left-[43px] h-5 w-5 rounded-full ring-4" style={{ background: VOLT, boxShadow: `0 0 0 4px ${CREAM}` }} />
+              <span className="absolute top-2 -left-[43px] h-5 w-5 rounded-full ring-4" style={{ background: VOLT, boxShadow: `0 0 0 4px ${MIST}` }} />
               <p className="font-mono text-4xl font-bold md:text-5xl">{d.t}</p>
               <h3 className="mt-1 text-xl font-semibold">{t(d.name)}</h3>
               <p className="mt-2 max-w-xl leading-relaxed opacity-70">{t(d.body)}</p>
@@ -381,8 +385,8 @@ export default function PelotonSync() {
       </section>
 
       {/* BRAND: logo + Grega */}
-      <section className="grid gap-px md:grid-cols-2" style={{ background: 'rgba(242,238,227,.1)' }}>
-        <div className="px-4 py-20 md:px-10" style={{ background: ASPHALT }}>
+      <section className="grid gap-px md:grid-cols-2" style={{ background: 'rgba(18,20,17,.08)' }}>
+        <div className="px-4 py-20 md:px-10" style={{ background: PAPER }}>
           <Logo size={180} animate={false} />
           <h2 className="mt-8 text-3xl font-light md:text-4xl">
             <b className="font-black">{t(S.logo)}</b>
@@ -390,13 +394,13 @@ export default function PelotonSync() {
           <p className="mt-4 max-w-md leading-relaxed opacity-75">{t(S.logoBody)}</p>
           <div className="mt-8 flex gap-1.5">
             {Array.from({ length: 9 }).map((_, i) => (
-              <span key={i} className="grid h-9 w-9 place-items-center rounded-full font-mono text-xs" style={{ background: i === 8 ? VOLT : 'rgba(242,238,227,.08)', color: i === 8 ? ASPHALT : CREAM }}>
+              <span key={i} className="grid h-9 w-9 place-items-center rounded-full font-mono text-xs" style={{ background: i === 8 ? VOLT : 'rgba(18,20,17,.06)', color: ASPHALT }}>
                 R{i + 1}
               </span>
             ))}
           </div>
         </div>
-        <div className="px-4 py-20 md:px-10" style={{ background: ASPHALT }}>
+        <div className="px-4 py-20 md:px-10" style={{ background: PAPER }}>
           <Grega />
           <h2 className="mt-10 text-3xl font-black md:text-4xl">{t(S.grega)}</h2>
           <p className="mt-4 max-w-md leading-relaxed opacity-75">{t(S.gregaBody)}</p>
@@ -405,14 +409,14 @@ export default function PelotonSync() {
 
       {/* CASE STUDY */}
       <section className="px-4 py-24 md:px-6">
-        <p className="label" style={{ color: VOLT }}>
+        <p className="label" style={{ color: OLIVE }}>
           05 · {t(S.caseStudy)}
         </p>
         <p className="mt-4 max-w-4xl text-[clamp(1.5rem,3vw,2.6rem)] leading-snug font-light">{t(S.caseBody)}</p>
         <p className="label mt-10 opacity-60">{t(S.more)}</p>
         <div className="mt-3 flex flex-wrap gap-2">
           {SUBPAGES.map((s) => (
-            <a key={s.href} href={s.href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 ring-1 ring-white/20 transition hover:bg-[#CCFF00] hover:text-[#121411]">
+            <a key={s.href} href={s.href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 ring-1 ring-black/15 transition hover:bg-[#CCFF00] hover:text-[#121411]">
               {t(s.name)} <Glyph name="ext" size={10} />
             </a>
           ))}
@@ -420,7 +424,7 @@ export default function PelotonSync() {
       </section>
 
       {/* COMPUTER */}
-      <section id="pc" className="relative px-4 pt-16 md:px-6" style={{ background: `radial-gradient(80% 60% at 50% 60%, #263000 0%, ${ASPHALT} 70%)` }}>
+      <section id="pc" className="relative px-4 pt-16 md:px-6" style={{ background: `radial-gradient(80% 60% at 50% 60%, #eaffa6 0%, ${PAPER} 70%)` }}>
         <h2 className="text-[clamp(2.4rem,6vw,5.5rem)] leading-[0.9] font-black tracking-tighter">{t(f.micro[4])}</h2>
         <p className="mt-2 max-w-md opacity-70">{t(S.tryBody)}</p>
         <div className="h-[78vh] min-h-[520px]">

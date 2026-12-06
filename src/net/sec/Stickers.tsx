@@ -113,6 +113,7 @@ export function Stickers() {
   const wrap = useRef<HTMLElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const near = useNear(wrap)
+  const inView = useNear(wrap, '-10% 0px')
   const byId = useMemo(() => Object.fromEntries(defs.map((d) => [d.id, d])), [defs])
 
   const commit = (next: Stuck[]) => {
@@ -132,6 +133,10 @@ export function Stickers() {
     phrase.current = (phrase.current + 1) % PHRASES.length
     setMsg(PHRASES[phrase.current])
     burst(lastPointer.current.x, lastPointer.current.y)
+    // one sticker per pick: the sticker leaves the cursor once it is on the bottle
+    setTool((tl) => (tl === 'stick' ? null : tl))
+    setSel(null)
+    setCursor(null)
   }
   const edit = (key: number, patch: Partial<Stuck>, done: boolean) => {
     if (!done) {
@@ -167,6 +172,20 @@ export function Stickers() {
     setTool('stick')
     sfx('select')
   }
+
+  // leaving the section (or scrolling) drops the tool, so nothing follows the pointer across the site
+  useEffect(() => {
+    if (!inView) {
+      setTool(null)
+      setSel(null)
+      setCursor(null)
+    }
+  }, [inView])
+  useEffect(() => {
+    const off = () => setCursor(null)
+    addEventListener('scroll', off, { passive: true })
+    return () => removeEventListener('scroll', off)
+  }, [])
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {

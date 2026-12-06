@@ -128,7 +128,7 @@ function OriginalTable(){
   return <primitive object={scene} scale={7.4} position={[0,-5.54,0]}/>
 }
 function LookAt() {
-  useFrame(({camera,size}) => { const fit=Math.max(1,1.55*size.height/size.width); camera.position.set(.45,6.8*fit,6*fit); camera.lookAt(0,-.95,.1) })
+  useFrame(({camera,size}) => { const fit=Math.max(1,1.55*size.height/size.width); camera.position.set(.4,5.6*fit,4.9*fit); camera.lookAt(0,-.95,.1) })
   return null
 }
 

@@ -15,7 +15,7 @@ function Fit({ narrow }: { narrow: boolean }) {
   const { camera, size } = useThree()
   useEffect(() => {
     const a = size.width / size.height
-    const d = a < 0.8 ? 2.35 : a < 1.2 ? 1.7 : 1.32
+    const d = a < 0.8 ? 1.95 : a < 1.2 ? 1.4 : 1.08
     camera.position.set(0, DESK_Y + 0.36, d)
     camera.lookAt(0, DESK_Y + 0.2, 0)
     camera.updateProjectionMatrix()

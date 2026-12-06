@@ -3,14 +3,18 @@
  *   desktop  #1f2bff  · chrome  #c9ccd6 · text #111114 · lime #d7ff3a
  *   OS/Bevel Out  (2px white / #4d5261 inner shadows)
  *   Gel/Bubble    (white top shine, dark bottom inner shadow, soft drop)
- * Type: Jersey 10 (game headers), Silkscreen (pixel labels), Geist (UI),
- *       Geist Mono (terminal / ASCII), Archivo (editorial display),
- *       Instrument Serif (editorial accent).
+ * Type (round 3): EMI Display = Archivo at width 62 / weight 850, a static cut
+ *       made from the variable font (headlines). Geist (UI), Geist Mono (labels,
+ *       terminal, ASCII). Pixel font (Silkscreen) only for tiny OS details.
+ *       No serif anywhere.
  * No glass. No emoji. Arrows and marks are <Glyph/> bitmaps.
  */
 @import '@fontsource/jersey-10';
 @import '@fontsource/silkscreen';
-@import '@fontsource/instrument-serif/400-italic.css';
+@font-face { font-family: 'EMI Display'; font-style: normal; font-weight: 100 900; font-display: swap; src: url(/fonts/emi-display-latin-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'EMI Display'; font-style: normal; font-weight: 100 900; font-display: swap; src: url(/fonts/emi-display-latin-ext-normal.woff2) format('woff2'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20C0,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'EMI Display'; font-style: italic; font-weight: 100 900; font-display: swap; src: url(/fonts/emi-display-latin-italic.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'EMI Display'; font-style: italic; font-weight: 100 900; font-display: swap; src: url(/fonts/emi-display-latin-ext-italic.woff2) format('woff2'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20C0,U+2C60-2C7F,U+A720-A7FF; }
 @import '@fontsource-variable/geist';
 
 :root {
@@ -26,11 +30,13 @@
   --os-crt: #050805;
   --os-phosphor: #3dff7a;
   --os-pink: #ff5fae;
-  --font-game: 'Jersey 10', 'Silkscreen', monospace;
-  --font-px: 'Silkscreen', monospace;
+  --font-display: 'EMI Display', 'Archivo Variable', 'Arial Narrow', sans-serif;
+  --font-game: var(--font-display);
+  --font-pixel: 'Silkscreen', monospace;
+  --font-px: 'Geist Mono Variable', ui-monospace, monospace;
   --font-ui: 'Geist Variable', 'Archivo Variable', system-ui, sans-serif;
   --font-ed: 'Archivo Variable', 'Geist Variable', sans-serif;
-  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-serif: var(--font-display);
   --bevel-out: inset 2px 2px 0 #fff, inset -2px -2px 0 var(--os-chrome-lo);
   --bevel-in: inset 2px 2px 0 var(--os-chrome-lo), inset -2px -2px 0 #fff;
   --gel: inset 0 2px 2px rgb(255 255 255 / 0.7), inset 0 -4px 8px rgb(0 0 0 / 0.35), 0 6px 12px -2px rgb(0 0 0 / 0.3);
@@ -39,8 +45,9 @@
 }
 
 .glyph { display: inline-block; vertical-align: -0.1em; flex: none; image-rendering: pixelated; }
-.px { font-family: var(--font-px); font-size: 10px; letter-spacing: 0.04em; text-transform: uppercase; }
-.game { font-family: var(--font-game); font-weight: 400; letter-spacing: 0.01em; line-height: 0.9; }
+.px { font-family: var(--font-px); font-size: 10.5px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; }
+.game { font-family: var(--font-game); font-weight: 400; letter-spacing: -0.01em; line-height: 0.9; }
+.pixel { font-family: var(--font-pixel); }
 .mono { font-family: var(--font-mono); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
@@ -674,3 +681,53 @@
   .beat .m-body mark { background-size: 100% 40%; }
 }
 .about-title { background: linear-gradient(180deg, #4a56ff 0%, var(--os-desk) 55%, var(--os-desk-2) 100%); color: #fff; }
+
+/* ─ Round 3 hero: grid-scan room, files around the head, pixel dock ─ */
+.p01 { grid-template-columns: minmax(250px, 330px) 1fr minmax(0, 330px); grid-template-areas: 'card stage .' 'card stage .' 'card stage next'; }
+.p01-bg { background: radial-gradient(120% 90% at 50% 40%, #2531ff 0%, #1420c9 55%, #0b1077 100%); }
+.p01.mode-ascii .p01-bg { background: #0b0f3a; }
+.p01-scan { position: absolute; inset: 0; opacity: 0.95; }
+.p01-card { position: relative; z-index: 4; }
+.cloud { position: absolute; inset: 0; z-index: 3; pointer-events: none; --px: 0; --py: 0; }
+.cloud-item {
+  position: absolute; width: 74px; translate: -50% -50%; display: grid; justify-items: center; gap: 5px;
+  color: #fff; text-decoration: none; pointer-events: auto;
+  transform: translate(calc(var(--px) * -38px * var(--z)), calc(var(--py) * -30px * var(--z)));
+  transition: transform 0.6s var(--ease-os), opacity 0.4s, filter 0.3s;
+  animation: cloud-bob 6s ease-in-out var(--d) infinite;
+}
+.cloud-item img { width: 46px; height: 46px; object-fit: cover; box-shadow: 0 0 0 2px #fff, 4px 4px 0 #0b1077; transition: transform 0.25s var(--ease-os); background: #fff; }
+.cloud-item img.tile { object-fit: contain; padding: 8px; image-rendering: pixelated; }
+.cloud-item span { max-width: 92px; font: 600 10px/1.15 var(--font-ui); text-align: center; text-shadow: 0 1px 0 #0b1077, 0 0 6px #0b1077; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cloud-item:hover { z-index: 2; }
+.cloud-item:hover img { transform: scale(1.35) rotate(-4deg); }
+.cloud-item:hover span { background: var(--os-lime); color: var(--os-ink); text-shadow: none; padding: 1px 4px; overflow: visible; }
+@keyframes cloud-bob { 0%, 100% { margin-top: 0; } 50% { margin-top: -10px; } }
+.cloud.fallen .cloud-item { animation: none; transform: translateY(calc(100dvh - var(--y, 0px))) rotate(18deg); top: 88% !important; opacity: 0.9; transition: transform 0.9s cubic-bezier(.5,0,.9,.6) var(--fall), top 0.9s cubic-bezier(.5,0,.9,.6) var(--fall); }
+.p01-stage-3d { z-index: 2; }
+.p01.mode-ascii .cloud-item img { filter: grayscale(1) contrast(1.4); }
+
+.dock {
+  position: absolute; left: 50%; bottom: 62px; translate: -50% 0; z-index: 5;
+  display: flex; align-items: flex-end; gap: 6px; padding: 7px 10px;
+  background: linear-gradient(#ffffffd9, #dfe3ffcc); border-radius: 16px;
+  box-shadow: inset 0 2px 1px #fff, inset 0 -3px 6px #0b107733, 0 10px 30px -8px #0b1077, 0 0 0 2px #0b1077;
+}
+.dock-item { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; transform-origin: 50% 100%; scale: var(--s, 1); transition: scale 0.18s var(--ease-os); background: none; }
+.dock-item img { width: 34px; height: 34px; image-rendering: pixelated; pointer-events: none; }
+.dock-item.on { background: #1f2bff22; }
+.dock-dot { position: absolute; bottom: -5px; width: 4px; height: 4px; background: var(--os-desk); }
+.dock-tip { position: absolute; bottom: calc(100% + 10px); padding: 4px 8px; background: var(--os-ink); color: #fff; font: 600 11px var(--font-ui); white-space: nowrap; opacity: 0; pointer-events: none; translate: 0 4px; transition: opacity 0.15s, translate 0.15s; }
+.dock-item:hover .dock-tip, .dock-item:focus-visible .dock-tip { opacity: 1; translate: 0 0; }
+.dock-sep { width: 2px; align-self: stretch; margin: 4px 2px; background: #0b107733; }
+@media (max-width: 1100px) {
+  .p01 { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(64vh, 1fr) auto; grid-template-areas: 'stage' 'card'; }
+  .cloud { height: 64vh; }
+  .cloud-item { width: 56px; } .cloud-item img { width: 34px; height: 34px; } .cloud-item span { display: none; }
+  .dock { position: absolute; top: calc(64vh - 10px); bottom: auto; max-width: calc(100% - 16px); overflow-x: auto; }
+  .dock-item { width: 34px; height: 34px; } .dock-item img { width: 28px; height: 28px; }
+}
+@media (prefers-reduced-motion: reduce) { .cloud-item { animation: none; transform: none; } }
+.cloud.behind { z-index: 1; }
+.cloud-item.back { opacity: 0.8; filter: blur(0.6px); }
+.cloud-item.back img { width: 38px; height: 38px; }

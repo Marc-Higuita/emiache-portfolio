@@ -100,7 +100,7 @@ function Cam({ ctl }: { ctl: React.MutableRefObject<WardCtl> }) {
     z.current = THREE.MathUtils.damp(z.current, ctl.current.zoom, 4, dt)
     const k = z.current
     // wide: rack + runway; close: the garment only
-    const wide = narrow ? new THREE.Vector3(0.3, 1.1, 6.4) : new THREE.Vector3(0.32, 1.05, 4.6)
+    const wide = narrow ? new THREE.Vector3(0.3, 1.1, 5.2) : new THREE.Vector3(0.36, 1.0, 3.6)
     const close = new THREE.Vector3(0, 1.3, narrow ? 2.2 : 1.75)
     camera.position.lerpVectors(wide, close, k)
     look.set(THREE.MathUtils.lerp(0.32, 0, k), THREE.MathUtils.lerp(0.95, 1.28, k), 0)

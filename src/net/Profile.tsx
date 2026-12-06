@@ -1,4 +1,4 @@
-import { lazy, useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import {
   motion,
   useMotionValueEvent,
@@ -14,11 +14,12 @@ import { AsciiField } from "./AsciiField";
 import { BIO, PROFILE } from "./copy";
 import { ENTRY, FIELDS, MSN, SAYS } from "./heroCopy";
 import { Glyph } from "./Glyph";
-import { HeroAmbient } from "./Ambient";
+import { Dock, FileCloud } from "./HeroCloud";
 import { icon, Window } from "./Window";
 
 const PlayerScene = lazy(() => import("../three/PlayerScene"));
 const BioScene = lazy(() => import("../three/BioScene"));
+const GridScan = lazy(() => import("../vendor/GridScan"));
 
 /** Status line for each clip — lines from the copy bank, one at a time. */
 const CLIP_STATUS: Record<Emote, string> = {
@@ -30,18 +31,25 @@ const CLIP_STATUS: Record<Emote, string> = {
   "Spin 360": "CTRL + ALT + CREATE.",
   "Take the L": "NOT A BUG. A CREATIVE FEATURE.",
 };
-const POSE_THUMB: Record<string, string> = {
-  Saludo: "hola",
-  "Player Select": "select",
-  Floss: "floss",
-  Dab: "dab",
-  "Spin 360": "spin",
-  "Take the L": "take-the-l",
-};
-const MODES: { id: RenderMode; label: string }[] = [
-  { id: "3d", label: "3D" },
-  { id: "ascii", label: "ASCII" },
-  { id: "wire", label: "WIRE" },
+const MODES: { id: RenderMode; icon: string; name: L }[] = [
+  { id: "3d", icon: "cubo-3d", name: { en: "3D mode", es: "Modo 3D" } },
+  { id: "ascii", icon: "terminal", name: { en: "ASCII mode", es: "Modo ASCII" } },
+  { id: "wire", icon: "web", name: { en: "Wireframe mode", es: "Modo wireframe" } },
+];
+const TOOL_DOCK: { icon: string; label: L }[] = [
+  { icon: "app-retro-photoshop", label: { en: "Photoshop", es: "Photoshop" } },
+  { icon: "app-retro-illustrator", label: { en: "Illustrator", es: "Illustrator" } },
+  { icon: "app-retro-after-effects", label: { en: "After Effects", es: "After Effects" } },
+  { icon: "app-retro-premiere", label: { en: "Premiere Pro", es: "Premiere Pro" } },
+  { icon: "app-retro-figma", label: { en: "Figma", es: "Figma" } },
+  { icon: "app-retro-blender", label: { en: "Blender", es: "Blender" } },
+];
+const SECTION_DOCK: { icon: string; label: L; href: string }[] = [
+  { icon: "foto", label: { en: "Creative World", es: "Mundo creativo" }, href: "#world" },
+  { icon: "botella", label: { en: "Sticker Playground", es: "Sticker Playground" }, href: "#stickers" },
+  { icon: "carpeta", label: { en: "My Creative Files", es: "Mis archivos creativos" }, href: "#files" },
+  { icon: "camiseta", label: { en: "My Wardrobe", es: "Mi clóset" }, href: "#wardrobe" },
+  { icon: "mail", label: { en: "Send a Message", es: "Enviar un mensaje" }, href: "#message" },
 ];
 
 /* ───────────────────────── Player 01 ───────────────────────── */
@@ -54,7 +62,6 @@ function PlayerOne({ active }: { active: boolean }) {
   const [clip, setClip] = useState<Emote>("Saludo");
   const [req, setReq] = useState<{ clip: Emote; n: number } | null>(null);
   const n = useRef(0);
-  const deg = Math.round(((((yaw * 180) / Math.PI) % 360) + 360) % 360);
   const turned = useRef(false);
   const turn = (d: number) => {
     setYaw((y) => y + (d * Math.PI) / 6);
@@ -74,6 +81,7 @@ function PlayerOne({ active }: { active: boolean }) {
     }
   };
   const host = useRef<HTMLDivElement>(null);
+  const [scatter, setScatter] = useState(0);
   // the profile "updates itself": MSN-style status and a few rotating fields
   const [live, setLive] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -169,7 +177,26 @@ function PlayerOne({ active }: { active: boolean }) {
       }}
     >
       <div className="p01-bg" aria-hidden="true">
-        <div className="p01-grid" />
+        {!reduced && (
+          <Suspense fallback={null}>
+            <GridScan
+              className="p01-scan"
+              linesColor={mode === "wire" ? "#d7ff3a" : "#5560ff"}
+              scanColor="#d7ff3a"
+              cells={9}
+              depth={3.2}
+              depthFade={0.55}
+              parallax={0.8}
+              reflection={0.3}
+              glow={0.7}
+              scanDuration={2.8}
+              scanDelay={2.2}
+              clickEffect="none"
+              dpr={1.5}
+            />
+          </Suspense>
+        )}
+        {reduced && <div className="p01-grid" />}
         {mode === "ascii" && (
           <AsciiField
             className="p01-asciibg"
@@ -178,11 +205,11 @@ function PlayerOne({ active }: { active: boolean }) {
             reduced={reduced}
           />
         )}
-        <div className="dither p01-dither" />
       </div>
 
       <h1 className="sr-only">EMIACHE — The Creative Network</h1>
-      <HeroAmbient host={host} mode={mode} reduced={reduced} />
+      <FileCloud host={host} reduced={reduced} scatter={scatter} layer="back" />
+      <FileCloud host={host} reduced={reduced} scatter={scatter} layer="front" />
 
       <Window
         className="p01-card"
@@ -259,69 +286,38 @@ function PlayerOne({ active }: { active: boolean }) {
         <div className="p01-bubble" aria-live="polite">
           <Glyph name="fish" size={12} /> {say ?? CLIP_STATUS[clip]}
         </div>
-        <div className="p01-turn" role="group" aria-label={t({ en: 'Turntable', es: 'Plataforma giratoria' })}>
-          <button
-            className="key"
-            onClick={() => turn(-1)}
-            aria-label={t({ en: 'Turn left', es: 'Girar a la izquierda' })}
-          >
-            <Glyph name="left" size={12} />
-          </button>
-          <output className="mono">{String(deg).padStart(3, "0")}°</output>
-          <button
-            className="key"
-            onClick={() => setYaw(0)}
-            aria-label={t({ en: 'Back to front', es: 'Volver al frente' })}
-          >
-            <Glyph name="rotate" size={12} />
-          </button>
-          <button
-            className="key"
-            onClick={() => turn(1)}
-            aria-label={t({ en: 'Turn right', es: 'Girar a la derecha' })}
-          >
-            <Glyph name="right" size={12} />
-          </button>
-        </div>
       </div>
 
-      <div className="p01-side">
-        <Window title="render_mode.cfg" icon={icon("cubo-3d")} tone="lime">
-          <div className="modes" role="radiogroup" aria-label={t({ en: 'Render mode', es: 'Modo de render' })}>
-            {MODES.map((m) => (
-              <button
-                key={m.id}
-                role="radio"
-                className="key"
-                aria-checked={mode === m.id}
-                aria-pressed={mode === m.id}
-                onClick={() => changeMode(m.id, mode)}
-              >
-                {m.label}
-              </button>
-            ))}
-          </div>
-          <p className="hint mono">
-            <Glyph name="play" size={9} /> Click the player: Human.exe / ASCII
-          </p>
-        </Window>
-        <Window title="emotes" icon={icon("control")} sunken>
-          <ul className="emotes">
-            {EMOTES.map((e) => (
-              <li key={e}>
-                <button aria-pressed={clip === e} onClick={() => pick(e)}>
-                  <img src={`/os/poses/pixel/${POSE_THUMB[e]}.png`} alt="" />
-                  <span className="px">{e}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-          <p className="emote-foot px">
-            <Glyph name="left" size={9} /> Elige una pose{" "}
-            <Glyph name="right" size={9} />
-          </p>
-        </Window>
-      </div>
+      <Dock
+        items={[
+          ...TOOL_DOCK.map((d) => ({ id: d.icon, icon: d.icon, label: d.label, href: "#inventory" })),
+          "sep",
+          ...SECTION_DOCK.map((d) => ({ id: d.href, icon: d.icon, label: d.label, href: d.href })),
+          "sep",
+          ...MODES.map((m) => ({
+            id: m.id,
+            icon: m.icon,
+            label: m.name,
+            on: mode === m.id,
+            act: () => changeMode(m.id, mode),
+          })),
+          {
+            id: "pose",
+            icon: "dado",
+            label: { en: "Random pose", es: "Pose al azar" },
+            act: () => pick(EMOTES[(n.current + 1 + Math.floor(Math.random() * (EMOTES.length - 1))) % EMOTES.length]),
+          },
+          {
+            id: "trash",
+            icon: "papelera",
+            label: scatter % 2 ? { en: "Restore files", es: "Restaurar archivos" } : { en: "Empty my head", es: "Vaciar mi cabeza" },
+            act: () => {
+              setScatter((v) => v + 1);
+              sfx(scatter % 2 ? "confirm" : "close");
+            },
+          },
+        ]}
+      />
       <a className="p01-next px" href="#about-me">
         {t({ en: "Scroll · about me", es: "Baja · sobre mí" })}{" "}
         <Glyph name="down" size={10} />
