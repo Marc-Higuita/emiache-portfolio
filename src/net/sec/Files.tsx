@@ -1,10 +1,9 @@
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { LLink, useHref, useT } from '../../lib/i18n'
+import { useHref, useT } from '../../lib/i18n'
 import FolderFloat from '../../vendor/FolderFloat'
 import { usePrefs, useReducedMotion } from '../../lib/prefs'
 import { FILES } from '../copy'
-import { Glyph } from '../Glyph'
 
 /** Small cover per project, built from its own material. */
 export function FileArt({ slug }: { slug: string }) {
@@ -48,6 +47,34 @@ export function FileArt({ slug }: { slug: string }) {
   }
 }
 
+/** Pictures kept inside each folder: the project's own material. */
+const PICS: Record<string, { src: string; en: string; es: string }[]> = {
+  comuni: [
+    { src: '/comuni/cards/actuar-01.webp', en: 'Act card', es: 'Carta actuar' },
+    { src: '/comuni/cards/dibujar-02.webp', en: 'Draw card', es: 'Carta dibujar' },
+    { src: '/comuni/guides/leo.webp', en: 'Leo, the guide', es: 'Leo, el guía' },
+    { src: '/comuni/cards/escribir-01.webp', en: 'Write card', es: 'Carta escribir' },
+  ],
+  abraxas: [
+    { src: '/files/ab-espejos.webp', en: 'Mirrors', es: 'Espejos' },
+    { src: '/files/ab-libro.webp', en: 'The book', es: 'El libro' },
+    { src: '/files/ab-visita.webp', en: 'The visit', es: 'La visita' },
+    { src: '/files/ab-hojas.webp', en: 'Pages', es: 'Hojas' },
+  ],
+  pelotonsync: [
+    { src: '/files/ps-inicio.webp', en: 'Home', es: 'Inicio' },
+    { src: '/files/ps-rendimiento.webp', en: 'Performance', es: 'Rendimiento' },
+    { src: '/files/ps-ruta.webp', en: 'Route', es: 'Ruta' },
+    { src: '/files/ps-agenda.webp', en: 'Agenda', es: 'Agenda' },
+  ],
+  'barro-ancestral': [
+    { src: '/barro/unity-baja.webp', en: 'Low zone', es: 'Zona baja' },
+    { src: '/barro/hands-media.webp', en: 'Hands on clay', es: 'Manos en barro' },
+    { src: '/barro/unity-alta.webp', en: 'High zone', es: 'Zona alta' },
+    { src: '/barro/quest-test.webp', en: 'Quest test', es: 'Prueba en Quest' },
+  ],
+}
+
 /** Folder colours per project, from each project's own palette. */
 const TINT: Record<string, { back: string; front: string; label: string }> = {
   comuni: { back: '#ff3f9e', front: '#ff7cbd', label: '#111114' },
@@ -75,8 +102,8 @@ export function Files() {
         </h2>
         <p className="files3-sub">
           {fine
-            ? t({ en: 'Four projects, four folders. Hover one to spill what is inside, then pick a note to step in.', es: 'Cuatro proyectos, cuatro carpetas. Pasa el mouse por una para ver lo que guarda y elige una nota para entrar.' })
-            : t({ en: 'Four projects, four folders. Tap one to spill what is inside, then pick a note to step in.', es: 'Cuatro proyectos, cuatro carpetas. Toca una para ver lo que guarda y elige una nota para entrar.' })}
+            ? t({ en: 'Four projects, four folders. Hover one to spill its pictures, click any to step inside.', es: 'Cuatro proyectos, cuatro carpetas. Pasa el mouse por una para ver sus imágenes y haz clic en cualquiera para entrar.' })
+            : t({ en: 'Four projects, four folders. Tap one to spill its pictures, tap any to step inside.', es: 'Cuatro proyectos, cuatro carpetas. Toca una para ver sus imágenes y toca cualquiera para entrar.' })}
         </p>
       </header>
       <ol className="files3-grid">
@@ -86,13 +113,8 @@ export function Files() {
             sfx('open')
             nav(href(`/play/${f.slug}`))
           }
-          const items = [
-            { label: t({ en: 'Open project', es: 'Abrir proyecto' }), value: 'open' },
-            ...f.actions.map((a, k) => ({ label: t(a), value: `a${k}` })),
-            ...t(f.tags)
-              .split('/')
-              .map((s, k) => ({ label: s.trim(), value: `t${k}` })),
-          ]
+          const pics = PICS[f.slug] ?? []
+          const items = pics.map((p, k) => ({ label: t(p), value: `p${k}`, img: p.src }))
           return (
             <motion.li
               key={f.slug}
@@ -104,11 +126,13 @@ export function Files() {
             >
               <div className="ffile-stage">
                 <span className="ffile-peek" aria-hidden="true">
-                  <FileArt slug={f.slug} />
+                  {pics.slice(0, 3).map((p, k) => (
+                    <img key={p.src} src={p.src} alt="" loading="lazy" style={{ ['--k' as string]: k }} />
+                  ))}
                 </span>
                 <FolderFloat
                   items={items}
-                  label={f.file}
+                  label={f.name}
                   sublabel={t(f.type)}
                   trigger={fine ? 'hover' : 'click'}
                   physics={!reduced}
@@ -123,21 +147,12 @@ export function Files() {
                   width={narrow ? 220 : 236}
                   height={narrow ? 150 : 164}
                   radius={16}
-                  spread={narrow ? 150 : 170}
-                  lift={22}
+                  spread={narrow ? 150 : 180}
+                  rowHeight={narrow ? 118 : 128}
+                  lift={44}
                   openDuration={reduced ? 1 : 560}
                   bounce={0.35}
                 />
-              </div>
-              <div className="ffile-info">
-                <p className="ffile-hook">{t(f.hook)}</p>
-                <p className="ffile-short">{t(f.short)}</p>
-                <p className="ffile-meta mono">
-                  <span>{f.name}</span>
-                  <LLink to={`/play/${f.slug}`} className="gel sm" onClick={() => sfx('open')}>
-                    {t({ en: 'Open', es: 'Abrir' })} <Glyph name="right" size={10} />
-                  </LLink>
-                </p>
               </div>
             </motion.li>
           )
