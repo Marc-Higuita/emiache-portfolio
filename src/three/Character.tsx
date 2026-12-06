@@ -10,7 +10,7 @@ import * as THREE from 'three'
  * /public/models/ and set the path below. Root motion should be "in place":
  * the code moves and rotates the whole character, the clips animate the body.
  */
-export const CHARACTER_GLB: string | null = null // e.g. '/models/emiache-character.glb'
+export const CHARACTER_GLB: string | null = '/models/emiache.glb'
 
 /** Scroll progress where the character hits the floor. */
 export const IMPACT_AT = 0.55
@@ -154,47 +154,117 @@ function PlaceholderCharacter({ progress, colors, onImpact }: Props) {
   )
 }
 
-/* ── Real character: same choreography, body animated by the Blender clips. ── */
+/* ── Real character (Blender export, 9 named clips). Clip names look like "05 • Idle". ── */
+const FEET_Y = -0.85
+/** In "04 • Caída frontal" the body hits the floor at ~2.1 s. */
+const HIT_T = 2.1
+const FUN = ['Saludo', 'Floss', 'Dab', 'Spin 360', 'Take the L', 'Player Select']
+
 function GlbCharacter({ url, progress, onImpact }: Props & { url: string }) {
   const root = useRef<THREE.Group>(null!)
   const { scene, animations } = useGLTF(url)
-  const { actions } = useAnimations(animations, root)
+  const { actions, mixer } = useAnimations(animations, root)
   const impactAt = useImpactClock(progress, onImpact)
-  const phase = useRef<'idle' | 'fall' | 'impact'>('idle')
+  const phase = useRef<'idle' | 'fun' | 'fall' | 'down'>('idle')
+  const current = useRef<THREE.AnimationAction | null>(null)
+
+  const clip = (name: string) => {
+    const k = Object.keys(actions).find((n) => n.toLowerCase().includes(name.toLowerCase()))
+    return k ? actions[k] ?? null : null
+  }
+  const switchTo = (a: THREE.AnimationAction | null, once: boolean, fade = 0.25) => {
+    if (!a || a === current.current) return
+    a.reset()
+    a.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity)
+    a.clampWhenFinished = once
+    a.enabled = true
+    a.setEffectiveWeight(1)
+    if (current.current) a.crossFadeFrom(current.current, fade, false)
+    a.play()
+    current.current = a
+  }
 
   useEffect(() => {
     scene.traverse((o) => {
-      if ((o as THREE.Mesh).isMesh) o.castShadow = true
+      const m = o as THREE.Mesh
+      if (m.isMesh) {
+        m.castShadow = true
+        m.frustumCulled = false
+      }
     })
-    actions.idle?.reset().play()
-  }, [scene, actions])
+    // say hi first, then idle
+    const hi = clip('Saludo')
+    if (hi) {
+      phase.current = 'fun'
+      switchTo(hi, true, 0)
+    } else switchTo(clip('Idle'), false, 0)
+    const done = (e: { action: THREE.AnimationAction }) => {
+      if (phase.current === 'fun' && e.action === current.current) {
+        phase.current = 'idle'
+        switchTo(clip('Idle'), false, 0.35)
+      }
+    }
+    mixer.addEventListener('finished', done)
+    return () => mixer.removeEventListener('finished', done)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scene, actions, mixer])
+
+  const onClick = () => {
+    if (phase.current === 'fall' || phase.current === 'down') return
+    const pool = FUN.map(clip).filter((a): a is THREE.AnimationAction => !!a && a !== current.current)
+    if (!pool.length) return
+    phase.current = 'fun'
+    switchTo(pool[Math.floor(Math.random() * pool.length)], true)
+  }
 
   useFrame((state) => {
     const p = progress.current ?? 0
-    const { f, y, rotX, rotZ, squash } = rootPose(p, state.clock.elapsedTime, impactAt.current)
-    root.current.position.y = y
-    root.current.rotation.set(actions.fall ? 0 : rotX, 0, actions.fall ? 0 : rotZ)
-    root.current.scale.set(1, squash, 1)
+    const { f, squash } = rootPose(p, state.clock.elapsedTime, impactAt.current)
+    const fall = clip('Caída') ?? clip('Caida')
 
-    const next = f <= 0.01 ? 'idle' : f < 1 ? 'fall' : 'impact'
-    if (next !== phase.current) {
-      Object.values(actions).forEach((a) => a?.fadeOut(0.15))
-      const a = actions[next] ?? actions.idle
-      if (a) {
-        a.reset().fadeIn(0.15)
-        if (next === 'impact') {
-          a.setLoop(THREE.LoopOnce, 1)
-          a.clampWhenFinished = true
-        }
-        a.play()
-        if (next === 'fall') a.paused = true
+    root.current.position.y = FEET_Y + (FLOOR_Y - FEET_Y) * f * f
+    // the fall clip carries the body forward; pull it back so it lands centred
+    root.current.position.z = -0.9 * f
+    root.current.scale.set(1 + (1 - squash) * 0.3, squash, 1 + (1 - squash) * 0.3)
+    // face the pointer a little while standing
+    const turn = phase.current === 'idle' ? state.pointer.x * 0.35 : 0
+    root.current.rotation.y = THREE.MathUtils.lerp(root.current.rotation.y, turn, 0.08)
+
+    if (f > 0.01 && fall) {
+      if (phase.current !== 'fall' && phase.current !== 'down') {
+        phase.current = 'fall'
+        switchTo(fall, true, 0.15)
       }
-      phase.current = next
+      if (f < 1) {
+        phase.current = 'fall'
+        fall.paused = true
+        fall.time = f * HIT_T
+      } else if (phase.current === 'fall') {
+        // landed: let the rest of the clip play out and stay on the floor
+        phase.current = 'down'
+        fall.paused = false
+        fall.time = HIT_T
+      }
+    } else if (phase.current === 'fall' || phase.current === 'down') {
+      phase.current = 'idle'
+      if (fall) fall.paused = false
+      switchTo(clip('Idle'), false, 0.3)
     }
-    // scrub the fall clip with the scroll
-    const fall = actions.fall
-    if (phase.current === 'fall' && fall) fall.time = f * fall.getClip().duration
   })
 
-  return <primitive ref={root} object={scene} />
+  return (
+    <group
+      ref={root}
+      onClick={(e) => {
+        e.stopPropagation()
+        onClick()
+      }}
+      onPointerOver={() => (document.body.style.cursor = 'pointer')}
+      onPointerOut={() => (document.body.style.cursor = '')}
+    >
+      <primitive object={scene} />
+    </group>
+  )
 }
+
+if (CHARACTER_GLB) useGLTF.preload(CHARACTER_GLB)
