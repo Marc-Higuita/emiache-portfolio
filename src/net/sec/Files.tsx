@@ -1,10 +1,10 @@
+import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { LLink, useT } from '../../lib/i18n'
+import { LLink, useHref, useT } from '../../lib/i18n'
+import FolderFloat from '../../vendor/FolderFloat'
 import { usePrefs, useReducedMotion } from '../../lib/prefs'
 import { FILES } from '../copy'
 import { Glyph } from '../Glyph'
-import { icon, Window } from '../Window'
-import { SectionHead } from './shared'
 
 /** Small cover per project, built from its own material. */
 export function FileArt({ slug }: { slug: string }) {
@@ -48,54 +48,101 @@ export function FileArt({ slug }: { slug: string }) {
   }
 }
 
+/** Folder colours per project, from each project's own palette. */
+const TINT: Record<string, { back: string; front: string; label: string }> = {
+  comuni: { back: '#ff3f9e', front: '#ff7cbd', label: '#111114' },
+  abraxas: { back: '#111114', front: '#2b2b33', label: '#d7ff3a' },
+  pelotonsync: { back: '#4c6400', front: '#6f9000', label: '#ffffff' },
+  'barro-ancestral': { back: '#7a3d22', front: '#b0603a', label: '#fff4e4' },
+}
+
 export function Files() {
   const t = useT()
   const reduced = useReducedMotion()
   const { sfx } = usePrefs()
+  const nav = useNavigate()
+  const href = useHref()
+  const fine = typeof window !== 'undefined' && matchMedia('(hover: hover) and (pointer: fine)').matches
+  const narrow = typeof window !== 'undefined' && innerWidth < 640
   return (
-    <section id="files" className="net-sec files2">
-      <SectionHead n="05" kicker="PROJECT LIBRARY" title="My Creative Files" />
-      <Window title="C:\EMIACHE\Creative Files" icon={icon('carpeta')} bodyClass="lib-body" status={[`${FILES.length} ${t({ en: 'files', es: 'archivos' })}`, t({ en: 'Open a file to step inside.', es: 'Abre un archivo para entrar.' })]}>
-        <div className="lib-head px" aria-hidden="true">
-          <span>{t({ en: 'Name', es: 'Nombre' })}</span>
-          <span>{t({ en: 'Project', es: 'Proyecto' })}</span>
-          <span>{t({ en: 'Type', es: 'Tipo' })}</span>
-          <span />
-        </div>
-        <ol className="lib">
-          {FILES.map((f, i) => (
+    <section id="files" className="net-sec files3">
+      <header className="files3-head">
+        <p className="sec-kicker mono">
+          <span className="sec-n">05</span> PROJECT LIBRARY
+        </p>
+        <h2 className="files3-title">
+          My Creative <em>Files</em>
+        </h2>
+        <p className="files3-sub">
+          {fine
+            ? t({ en: 'Four projects, four folders. Hover one to spill what is inside, then pick a note to step in.', es: 'Cuatro proyectos, cuatro carpetas. Pasa el mouse por una para ver lo que guarda y elige una nota para entrar.' })
+            : t({ en: 'Four projects, four folders. Tap one to spill what is inside, then pick a note to step in.', es: 'Cuatro proyectos, cuatro carpetas. Toca una para ver lo que guarda y elige una nota para entrar.' })}
+        </p>
+      </header>
+      <ol className="files3-grid">
+        {FILES.map((f, i) => {
+          const tint = TINT[f.slug] ?? TINT.abraxas
+          const go = () => {
+            sfx('open')
+            nav(href(`/play/${f.slug}`))
+          }
+          const items = [
+            { label: t({ en: 'Open project', es: 'Abrir proyecto' }), value: 'open' },
+            ...f.actions.map((a, k) => ({ label: t(a), value: `a${k}` })),
+            ...t(f.tags)
+              .split('/')
+              .map((s, k) => ({ label: s.trim(), value: `t${k}` })),
+          ]
+          return (
             <motion.li
               key={f.slug}
-              className={'lib-row lib-' + f.slug}
-              initial={reduced ? false : { opacity: 0, x: -16 }}
-              whileInView={{ opacity: 1, x: 0 }}
+              className={'ffile ffile-' + f.slug}
+              initial={reduced ? false : { opacity: 0, y: 40 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: '0px 0px -8% 0px' }}
-              transition={{ duration: 0.35, delay: i * 0.06 }}
+              transition={{ duration: 0.5, delay: i * 0.08, ease: [0.2, 0.9, 0.2, 1.05] }}
             >
-              <LLink to={`/play/${f.slug}`} className="lib-link" onClick={() => sfx('open')}>
-                <span className="lib-thumb">
+              <div className="ffile-stage">
+                <span className="ffile-peek" aria-hidden="true">
                   <FileArt slug={f.slug} />
                 </span>
-                <span className="lib-name">
-                  <span className="mono lib-file">{f.file}</span>
-                  <b className="lib-hook">{t(f.hook)}</b>
-                </span>
-                <span className="lib-desc">
-                  <b>{f.name}</b>
-                  <span>{t(f.short)}</span>
-                </span>
-                <span className="lib-type px">
-                  {t(f.type)}
-                  <i>{t(f.tags)}</i>
-                </span>
-                <span className="gel sm lib-open">
-                  {t({ en: 'Open', es: 'Abrir' })} <Glyph name="right" size={10} />
-                </span>
-              </LLink>
+                <FolderFloat
+                  items={items}
+                  label={f.file}
+                  sublabel={t(f.type)}
+                  trigger={fine ? 'hover' : 'click'}
+                  physics={!reduced}
+                  drift={reduced ? 0 : 0.6}
+                  onSelect={go}
+                  folderColor={tint.back}
+                  frontColor={tint.front}
+                  labelColor={tint.label}
+                  paperColor="#ffffff"
+                  itemColor="#ffffff"
+                  itemTextColor="#111114"
+                  width={narrow ? 220 : 236}
+                  height={narrow ? 150 : 164}
+                  radius={16}
+                  spread={narrow ? 150 : 170}
+                  lift={22}
+                  openDuration={reduced ? 1 : 560}
+                  bounce={0.35}
+                />
+              </div>
+              <div className="ffile-info">
+                <p className="ffile-hook">{t(f.hook)}</p>
+                <p className="ffile-short">{t(f.short)}</p>
+                <p className="ffile-meta mono">
+                  <span>{f.name}</span>
+                  <LLink to={`/play/${f.slug}`} className="gel sm" onClick={() => sfx('open')}>
+                    {t({ en: 'Open', es: 'Abrir' })} <Glyph name="right" size={10} />
+                  </LLink>
+                </p>
+              </div>
             </motion.li>
-          ))}
-        </ol>
-      </Window>
+          )
+        })}
+      </ol>
     </section>
   )
 }
