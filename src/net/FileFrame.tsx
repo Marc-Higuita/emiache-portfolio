@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { LLink } from '../lib/i18n'
+import { LLink, useT } from '../lib/i18n'
 import { usePrefs, useReducedMotion } from '../lib/prefs'
 import { PlayProject } from '../pages/Play'
 import NotFound from '../pages/NotFound'
@@ -17,6 +17,7 @@ import { icon } from './Window'
 export function FileFrame() {
   const { slug } = useParams()
   const f = FILES.find((x) => x.slug === slug)
+  const t = useT()
   const reduced = useReducedMotion()
   const { sfx } = usePrefs()
   useEffect(() => {
@@ -25,7 +26,7 @@ export function FileFrame() {
     sessionStorage.setItem('emiache-os-start', '1')
   }, [slug, sfx])
   if (!slug) return <NotFound />
-  const back = slug === 'nexos-fc' ? '/#wardrobe' : '/#files'
+  const back = '/#files'
   return (
     <div className="fileframe">
       <div className="ff-bar">
@@ -44,25 +45,25 @@ export function FileFrame() {
           transition={{ duration: 0.45, ease: [0.2, 0.9, 0.2, 1.05] }}
         >
           <div className="win-title">
-            <img className="ico" src={icon(slug === 'nexos-fc' ? 'camiseta' : 'carpeta')} alt="" />
+            <img className="ico" src={icon('carpeta')} alt="" />
             <span className="t">{f.file} — Behind the pixels</span>
           </div>
           <div className="win-body ff-body">
             <div>
-              <p className="px ff-type">{f.type}</p>
-              <h1 className="ff-title">{f.title}</h1>
-              <p className="px ff-tags">{f.tags}</p>
+              <p className="px ff-type">{t(f.type)}</p>
+              <h1 className="ff-title">{t(f.title)}</h1>
+              <p className="px ff-tags">{t(f.tags)}</p>
             </div>
             <div>
-              <p className="ff-story">{f.story}</p>
+              <p className="ff-story">{t(f.story)}</p>
               <div className="ff-actions">
                 {f.link && (
                   <a className="gel" href={f.link.href} target="_blank" rel="noreferrer">
-                    {f.link.label} <Glyph name="ext" size={10} />
+                    {t(f.link.label)} <Glyph name="ext" size={10} />
                     <span className="sr-only">(External connection)</span>
                   </a>
                 )}
-                <span className="px dim">{f.micro[0]}</span>
+                <span className="px dim">{t(f.micro[0])}</span>
               </div>
             </div>
           </div>

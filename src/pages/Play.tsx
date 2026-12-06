@@ -7,8 +7,6 @@ import { UI, useT } from '../lib/i18n'
 import NotFound from './NotFound'
 
 const Comuni = lazy(() => import('./play/Comuni'))
-const TresCordilleras = lazy(() => import('./play/TresCordilleras'))
-const NexosFC = lazy(() => import('./play/NexosFC'))
 const Barro = lazy(() => import('./play/Barro'))
 const Abraxas = lazy(() => import('./play/Abraxas'))
 const PelotonSync = lazy(() => import('./play/PelotonSync'))
@@ -35,10 +33,6 @@ export function PlayProject() {
     switch (slug) {
       case 'comuni':
         return <Comuni />
-      case 'tres-cordilleras':
-        return <TresCordilleras />
-      case 'nexos-fc':
-        return <NexosFC />
       case 'barro-ancestral':
         return <Barro />
       case 'abraxas':

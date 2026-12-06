@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { Suspense, useEffect } from 'react'
 import {
   Navigate,
   Route,
@@ -13,7 +13,6 @@ import Home from './pages/Home'
 import { FileFrame } from './net/FileFrame'
 import NotFound from './pages/NotFound'
 
-const WorkProject = lazy(() => import('./pages/WorkProject'))
 function GalleryLink({ to }: { to: string }) {
   const href = useHref()
   return <Navigate replace to={href('/') + '#' + to} />
@@ -48,13 +47,16 @@ export default function App() {
                 <Route
                   key={prefix + '/detail'}
                   path={prefix + '/work/:slug'}
-                  element={<WorkProject />}
+                  element={<GalleryLink to="world" />}
                 />,
                 <Route
                   key={prefix + '/play'}
                   path={prefix + '/play'}
                   element={<GalleryLink to="files" />}
                 />,
+                // retired experiences: the old bottle page and the old wardrobe page
+                <Route key={prefix + '/tc'} path={prefix + '/play/tres-cordilleras'} element={<GalleryLink to="stickers" />} />,
+                <Route key={prefix + '/nx'} path={prefix + '/play/nexos-fc'} element={<GalleryLink to="wardrobe" />} />,
                 <Route
                   key={prefix + '/stop'}
                   path={prefix + '/play/:slug'}

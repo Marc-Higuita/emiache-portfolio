@@ -1,0 +1,99 @@
+import { motion } from 'framer-motion'
+import { useT } from '../../lib/i18n'
+import { usePrefs, useReducedMotion } from '../../lib/prefs'
+import { CONTACT_EMAIL, SOCIALS } from '../../data/play'
+import { CLOSING } from '../copy'
+import { Glyph } from '../Glyph'
+import { icon } from '../Window'
+import { useCycle } from './shared'
+
+const ICON: Record<string, string> = {
+  Instagram: 'social-instagram',
+  Behance: 'social-behance',
+  LinkedIn: 'social-linkedin',
+  Sketchfab: 'cubo-3d',
+  GitHub: 'terminal',
+  Email: 'social-mail',
+}
+const STATUS = ['Online', 'Connected', 'Online', 'Ping 1ms', 'Connected']
+const short = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/^mailto:/, '').replace(/\/$/, '').slice(0, 34)
+
+/** Only networks with a real link are listed; empty entries in SOCIALS stay hidden until the user sends them. */
+export function Connections() {
+  const t = useT()
+  const reduced = useReducedMotion()
+  const { sfx } = usePrefs()
+  const links = [{ name: 'Email', url: `mailto:${CONTACT_EMAIL}` }, ...SOCIALS.filter((s) => s.url)]
+  return (
+    <section id="message" className="net-sec conn">
+      <div className="conn-head">
+        <p className="px sec-kicker">
+          <span className="sec-n">07</span> External Connections
+        </p>
+        <h2 className="conn-title game">{CLOSING.title}</h2>
+        <p className="conn-body">{t(CLOSING.body)}</p>
+        <a className="gel conn-hi" href={`mailto:${CONTACT_EMAIL}`} onClick={() => sfx('confirm')}>
+          <img src={icon('mail', 'gel')} alt="" /> {CLOSING.hi}
+        </a>
+      </div>
+      <div className="conn-grid">
+        <p className="px conn-sub">Add me to your network.</p>
+        {links.map((l, i) => (
+          <motion.a
+            key={l.name}
+            href={l.url}
+            target={l.url.startsWith('mailto:') ? undefined : '_blank'}
+            rel="noreferrer"
+            className="win conn-win"
+            initial={reduced ? false : { opacity: 0, y: 20, rotate: i % 2 ? 2 : -2 }}
+            whileInView={{ opacity: 1, y: 0, rotate: i % 2 ? 1 : -1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.4, delay: i * 0.07 }}
+            onMouseEnter={() => sfx('hover')}
+          >
+            <span className="win-title">
+              <img className="ico" src={icon(ICON[l.name] ?? 'web')} alt="" />
+              <span className="t">{l.name.toLowerCase()}.lnk</span>
+              <Glyph name="ext" size={9} />
+            </span>
+            <span className="conn-row">
+              <img src={icon(ICON[l.name] ?? 'web', 'gel')} alt="" className="conn-ico" />
+              <span>
+                <b>{l.name}</b>
+                <span className="mono">{short(l.url)}</span>
+              </span>
+              <span className="net-chip conn-chip">
+                <span className="led" aria-hidden="true" /> {STATUS[i % STATUS.length]}
+              </span>
+            </span>
+          </motion.a>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+const FOOT = ['EMIACHE NETWORK — CONNECTION ESTABLISHED.', 'Made in Colombia. Powered by curiosity.', 'End of page. Not of ideas.', 'System status: Still creating.']
+
+/** Compact status bar that closes the page. */
+export function StatusFooter() {
+  const t = useT()
+  const reduced = useReducedMotion()
+  const k = useCycle(FOOT.length, 3200, reduced)
+  return (
+    <footer className="sbar">
+      <span className="sbar-logo game">{'><(((°>'} EMIACHE</span>
+      <span className="sbar-cell">
+        <span className="led" aria-hidden="true" /> {FOOT[0]}
+      </span>
+      <span className="sbar-cell sbar-cycle" aria-live="off">
+        {FOOT[1 + (k % (FOOT.length - 1))]}
+      </span>
+      <span className="sbar-cell px">
+        {t({ en: 'Design, 3D & code', es: 'Diseño, 3D y código' })}: Marco Emilio Higuita
+      </span>
+      <span className="sbar-cell px">© {new Date().getFullYear()}</span>
+      <p className="sbar-thanks">{t(CLOSING.thanks)}</p>
+    </footer>
+  )
+}

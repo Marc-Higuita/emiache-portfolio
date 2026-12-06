@@ -1,0 +1,151 @@
+import { lazy, useRef, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { useT } from '../../lib/i18n'
+import { usePrefs, useReducedMotion } from '../../lib/prefs'
+import { SceneSlot } from '../../components/SceneSlot'
+import { BACK, FRONT, GARMENTS, LOOKS, type WardCtl } from '../../three/WardrobeScene'
+import { WARDROBE } from '../copy'
+import { Glyph } from '../Glyph'
+import { SectionHead, useNear } from './shared'
+
+const WardrobeScene = lazy(() => import('../../three/WardrobeScene'))
+
+export function Wardrobe() {
+  const t = useT()
+  const reduced = useReducedMotion()
+  const { sfx } = usePrefs()
+  const wrap = useRef<HTMLElement>(null)
+  const near = useNear(wrap)
+  const [i, setI] = useState(0)
+  const [side, setSide] = useState<'front' | 'back'>('front')
+  const [zoom, setZoom] = useState(false)
+  const [look, setLook] = useState(0)
+  const [jump, setJump] = useState<{ i: number; n: number } | null>(null)
+  const ctl = useRef<WardCtl>({ i: 0, phase: FRONT, zoom: 0, busy: false })
+  const drag = useRef<{ x: number; phase: number; t: number } | null>(null)
+
+  const go = (n: number) => {
+    const k = (n + GARMENTS.length) % GARMENTS.length
+    setI(k)
+    setSide('front')
+    ctl.current.i = k
+    ctl.current.phase = FRONT
+    sfx('hover')
+  }
+  const turn = (s: 'front' | 'back') => {
+    setSide(s)
+    ctl.current.phase = s === 'front' ? FRONT : BACK
+    sfx('select')
+  }
+  const inspect = (on: boolean) => {
+    setZoom(on)
+    ctl.current.zoom = on ? 1 : 0
+    sfx(on ? 'open' : 'close')
+  }
+  const phrase = WARDROBE.phrases[(i * 2 + (side === 'back' ? 1 : 0)) % WARDROBE.phrases.length]
+
+  return (
+    <section id="wardrobe" ref={wrap} className="net-sec ward2">
+      <SectionHead n="06" kicker={WARDROBE.kicker} title="My Wardrobe" className="ward2-head">
+        <p className="sec-body">{t(WARDROBE.body)}</p>
+      </SectionHead>
+
+      <div className={'ward2-stage' + (zoom ? ' zoomed' : '')}>
+        {/* editorial type that changes as the rack is explored */}
+        <div className="ward2-type" aria-hidden="true">
+          <AnimatePresence mode="popLayout">
+            <motion.p
+              key={GARMENTS[i]}
+              className="ward2-big"
+              initial={reduced ? false : { y: '40%', opacity: 0, skewX: -8 }}
+              animate={{ y: 0, opacity: 1, skewX: 0 }}
+              exit={{ y: '-30%', opacity: 0 }}
+              transition={{ duration: 0.55, ease: [0.2, 0.9, 0.1, 1] }}
+            >
+              {GARMENTS[i]}
+            </motion.p>
+          </AnimatePresence>
+          <AnimatePresence mode="wait">
+            <motion.p key={phrase} className="ward2-phrase" initial={reduced ? false : { opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} transition={{ duration: 0.35 }}>
+              {phrase}
+            </motion.p>
+          </AnimatePresence>
+          <p className="ward2-n game">
+            {String(i + 1).padStart(2, '0')}
+            <span>/{String(GARMENTS.length).padStart(2, '0')}</span>
+          </p>
+          <p className="ward2-side px">{side === 'front' ? 'FRONT VIEW' : 'BACK VIEW'} · {zoom ? 'ZOOM 2X' : 'Designed to be worn.'}</p>
+          <p className="ward2-run px">
+            RUNWAY · LOOK {look + 1}/4 · {LOOKS[look]}
+          </p>
+        </div>
+
+        <div
+          className="ward2-canvas"
+          onPointerDown={(e) => {
+            drag.current = { x: e.clientX, phase: ctl.current.phase, t: performance.now() }
+            ctl.current.busy = true
+          }}
+          onPointerMove={(e) => {
+            const d = drag.current
+            if (!d || e.pointerType !== 'mouse') return
+            ctl.current.phase = Math.max(0.1, Math.min(4.9, d.phase + ((e.clientX - d.x) / 260) * 1.75))
+          }}
+          onPointerUp={(e) => {
+            const d = drag.current
+            drag.current = null
+            ctl.current.busy = false
+            if (!d) return
+            const dx = e.clientX - d.x
+            const fast = Math.abs(dx) / Math.max(1, performance.now() - d.t) > 0.9
+            if (fast && Math.abs(dx) > 60) go(i + (dx < 0 ? 1 : -1)) // flick: next garment
+            else if (e.pointerType === 'mouse' && Math.abs(dx) > 6) setSide(Math.abs(ctl.current.phase - BACK) < Math.abs(ctl.current.phase - FRONT) ? 'back' : 'front')
+          }}
+          onDoubleClick={() => inspect(!zoom)}
+        >
+          <SceneSlot fallback={<img className="ward2-poster" src="/os/poses/pixel/yeah.png" alt="" />}>
+            <WardrobeScene active={near} reduced={reduced} ctl={ctl} look={jump} onLook={setLook} />
+          </SceneSlot>
+        </div>
+
+        <div className="ward2-ctl">
+          <div className="ward2-rail" role="group" aria-label={t({ en: 'Garments', es: 'Prendas' })}>
+            <button type="button" className="key" onClick={() => go(i - 1)} aria-label={t({ en: 'Previous garment', es: 'Prenda anterior' })}>
+              <Glyph name="left" size={12} />
+            </button>
+            {GARMENTS.map((g, k) => (
+              <button key={g} type="button" className={'ward2-chip px' + (k === i ? ' on' : '')} aria-pressed={k === i} onClick={() => go(k)}>
+                {String(k + 1).padStart(2, '0')} {g}
+              </button>
+            ))}
+            <button type="button" className="key" onClick={() => go(i + 1)} aria-label={t({ en: 'Next garment', es: 'Prenda siguiente' })}>
+              <Glyph name="right" size={12} />
+            </button>
+          </div>
+          <div className="ward2-rail">
+            <button type="button" className={'key' + (side === 'front' ? ' on' : '')} aria-pressed={side === 'front'} onClick={() => turn('front')}>
+              {t({ en: 'Front', es: 'Frente' })}
+            </button>
+            <button type="button" className={'key' + (side === 'back' ? ' on' : '')} aria-pressed={side === 'back'} onClick={() => turn('back')}>
+              {t({ en: 'Back', es: 'Espalda' })}
+            </button>
+            <button type="button" className={'key' + (zoom ? ' on' : '')} aria-pressed={zoom} onClick={() => inspect(!zoom)}>
+              <Glyph name={zoom ? 'minus' : 'plus'} size={10} /> {zoom ? t({ en: 'Back to the room', es: 'Volver al cuarto' }) : t({ en: 'Inspect garment', es: 'Inspeccionar prenda' })}
+            </button>
+            <span className="ward2-sep" />
+            {LOOKS.map((l, k) => (
+              <button key={l} type="button" className={'key' + (look === k ? ' on' : '')} aria-pressed={look === k} onClick={() => { setJump({ i: k, n: Date.now() }); sfx('select') }}>
+                {l}
+              </button>
+            ))}
+          </div>
+          <p className="px dim ward2-tip">
+            {t({ en: 'Drag to turn the garment. Flick to change it. Double-click to zoom.', es: 'Arrastra para girar la prenda. Desliza rápido para cambiarla. Doble clic para acercar.' })}
+          </p>
+        </div>
+      </div>
+      <p className="ward2-story">{t(WARDROBE.story)}</p>
+      <p className="px ward2-soon">{WARDROBE.soon}</p>
+    </section>
+  )
+}
