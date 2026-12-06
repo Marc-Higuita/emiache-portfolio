@@ -6,6 +6,7 @@ import { usePrefs, useReducedMotion } from '../../lib/prefs'
 import { TOOLBOX } from '../copy'
 import { icon, Window } from '../Window'
 import { pop, SectionHead, useNear } from './shared'
+import OptionWheel from '../../vendor/OptionWheel'
 
 /** The 20 skills from round 2, in the user's order. */
 const SKILLS: Record<string, L> = {
@@ -159,7 +160,7 @@ export function Inventory() {
   const { sfx } = usePrefs()
   const wrap = useRef<HTMLElement>(null)
   const near = useNear(wrap, '20% 0px')
-  const [sel, setSel] = useState<string | null>(null)
+  const [sel, setSel] = useState<string>('photoshop')
   const [kick, setKick] = useState(0)
   const tool = TOOLS.find((x) => x.id === sel)
   const tags = useMemo<Tag[]>(
@@ -171,10 +172,11 @@ export function Inventory() {
   )
   const hot = useMemo(() => new Set(tool ? [...tool.skills, ...tool.extra.map((e) => `${tool.id}:${e.en}`)] : []), [tool])
   const pick = (id: string) => {
-    setSel((s) => (s === id ? null : id))
+    setSel(id)
     setKick((k) => k + 1)
     sfx('select')
   }
+  const idx = Math.max(0, TOOLS.findIndex((x) => x.id === sel))
   return (
     <section id="inventory" ref={wrap} className="net-sec inv2">
       <SectionHead n="02" kicker={TOOLBOX.kicker} title={TOOLBOX.title} className="inv2-head">
@@ -184,23 +186,47 @@ export function Inventory() {
         <b className="game">8+</b>
         <span className="px">{t({ en: 'YEARS WITH ADOBE', es: 'AÑOS CON ADOBE' })}</span>
       </motion.div>
-      <motion.div {...pop(reduced)} className="inv2-tools">
-        <Window title="C:\EMIACHE\Installed Software" icon={icon('memory-card')} sunken bodyClass="inv2-tools-body" status={[`${TOOLS.length} ${t({ en: 'items', es: 'elementos' })}`, TOOLBOX.expandable]}>
-          <div className="inv2-apps" role="group" aria-label={t({ en: 'Tools', es: 'Herramientas' })}>
-            {TOOLS.map((x) => (
-              <button key={x.id} type="button" className={'inv2-app' + (sel === x.id ? ' on' : '')} aria-pressed={sel === x.id} onClick={() => pick(x.id)}>
+      <motion.div {...pop(reduced)} className="inv3">
+        <div className="inv3-wheel">
+          <OptionWheel
+            items={TOOLS}
+            selected={idx}
+            defaultSelected={0}
+            label={t({ en: 'Tools', es: 'Herramientas' })}
+            onChange={(i) => pick(TOOLS[i].id)}
+            renderItem={(x: Tool, _i: number, on: boolean) => (
+              <span className={'inv3-opt' + (on ? ' on' : '')}>
                 <img src={icon(x.ico)} alt="" />
-                <span>{x.name}</span>
-                {x.adobe && <i className="px">ADOBE · 8+</i>}
-              </button>
-            ))}
+                {x.name}
+              </span>
+            )}
+            textColor="#8b90d8"
+            activeColor="#d7ff3a"
+            fontSize={2.2}
+            spacing={1.5}
+            tilt={9}
+            blur={1.2}
+            fade={0.16}
+            minOpacity={0.12}
+            inset={28}
+            smoothing={170}
+          />
+        </div>
+        {tool && (
+          <div className="inv3-card" aria-live="polite">
+            <img className="inv3-big" src={icon(tool.ico)} alt="" key={tool.id} />
+            <p className="inv3-name">{tool.name}</p>
+            {tool.adobe && <p className="inv3-badge mono">ADOBE · 8+ {t({ en: 'YEARS', es: 'AÑOS' })}</p>}
+            <ul className="inv3-skills">
+              {[...tool.skills.map((k) => t(SKILLS[k])), ...tool.extra.map((e) => t(e))].map((s) => (
+                <li key={s}>{s}</li>
+              ))}
+            </ul>
+            <p className="inv3-count mono">
+              {idx + 1} / {TOOLS.length} · {t({ en: 'scroll or drag the list', es: 'gira la lista con scroll o arrastrando' })}
+            </p>
           </div>
-          <p className="px inv2-hint" aria-live="polite">
-            {tool
-              ? `${tool.name}: ${[...tool.skills.map((k) => t(SKILLS[k])), ...tool.extra.map((e) => t(e))].join(' · ')}`
-              : t({ en: 'Click a tool to see the skills it unlocks.', es: 'Haz clic en una herramienta para ver las habilidades que desbloquea.' })}
-          </p>
-        </Window>
+        )}
       </motion.div>
       <motion.div {...pop(reduced, 0.08)} className="inv2-pile">
         <Window title="skills.bin" icon={icon('cubo-3d')} tone="night" bodyClass="inv2-pile-body" status={[`${tags.length} skills`, TOOLBOX.installing]}>

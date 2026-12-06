@@ -235,9 +235,9 @@ function Explorer({ list, view, onOpen }: { list: Item[]; view: 'feed' | 'icons'
 }
 
 /** Full-screen "inside the computer" layer: dome, feed or file view over the page. */
-function WorldOverlay({ mode, setMode, dir, setDir, list, onOpen, onClose, origin, reduced }: {
+function WorldOverlay({ mode, dir, setDir, list, onOpen, onClose, origin, reduced }: {
   mode: Mode | null
-  setMode: (m: Mode) => void
+  setMode?: (m: Mode) => void
   dir: string
   setDir: (d: string) => void
   list: Item[]
@@ -304,17 +304,6 @@ function WorldOverlay({ mode, setMode, dir, setDir, list, onOpen, onClose, origi
               ))}
             </nav>
             <div className="wx-modes" role="group" aria-label={t({ en: 'View', es: 'Vista' })}>
-              {(
-                [
-                  ['dome', { en: 'Dome', es: 'Domo' }, 'web'],
-                  ['feed', { en: 'Feed', es: 'Feed' }, 'foto'],
-                  ['icons', { en: 'Files', es: 'Archivos' }, 'carpeta'],
-                ] as const
-              ).map(([m, label, ic]) => (
-                <button key={m} type="button" className={'key' + (mode === m ? ' on' : '')} aria-pressed={mode === m} title={t(label)} onClick={() => setMode(m)}>
-                  <img src={icon(ic)} alt="" /> {t(label)}
-                </button>
-              ))}
               <button type="button" className="key wx-close" onClick={onClose} aria-label={t({ en: 'Close the creative world', es: 'Cerrar el mundo creativo' })}>
                 <Glyph name="close" size={12} />
               </button>
@@ -440,16 +429,13 @@ export function World() {
         </h2>
         <p className="world3-body">
           {t({
-            en: 'Graphic design, illustration, brands, 3D and motion. Spin the dome, or step inside the computer and browse every file.',
-            es: 'Diseño gráfico, ilustración, marcas, 3D y motion. Gira el domo, o entra al computador y recorre cada archivo.',
+            en: 'Graphic design, illustration, brands, 3D and motion. Spin the dome, click any file, or step inside the computer.',
+            es: 'Diseño gráfico, ilustración, marcas, 3D y motion. Gira el domo, abre cualquier archivo o entra al computador.',
           })}
         </p>
         <div className="world3-cta">
           <button type="button" className="gel" onClick={() => enter('dome')}>
             <img src={icon('web')} alt="" /> {t({ en: 'Enter the world', es: 'Entrar al mundo' })}
-          </button>
-          <button type="button" className="key" onClick={() => enter('feed')}>
-            <img src={icon('carpeta')} alt="" /> {t({ en: 'Browse as files', es: 'Ver como archivos' })}
           </button>
         </div>
         <p className="world3-hint mono" aria-hidden="true">
