@@ -1,11 +1,15 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useT, type L } from '../../lib/i18n'
 import { usePrefs, useReducedMotion } from '../../lib/prefs'
 import { DISCIPLINES, WORK, type Img, type WorkProject } from '../../data/work'
 import { Glyph } from '../Glyph'
 import { icon, Window } from '../Window'
-import { SectionHead } from './shared'
+import { useNear } from './shared'
+
+const DomeGallery = lazy(() => import('../../vendor/DomeGallery'))
+import '../../vendor/DomeGallery.css'
 
 /** Cut-outs (stickers, characters) live in the Sticker Playground now, not in the gallery. */
 export const CUTOUTS: Record<string, string[]> = {
@@ -169,118 +173,303 @@ function Viewer({ list, at, onClose, onMove }: { list: Item[]; at: number | null
 }
 
 const FOLDERS: { id: string; name: L }[] = [{ id: 'all', name: { en: 'All files', es: 'Todos los archivos' } }, ...DISCIPLINES]
+const ALL = mix(ITEMS)
+const tiles = (list: Item[]) => list.map((x) => ({ src: x.img.thumb, alt: `${x.w.title}, ${x.file}`, id: x.id }))
+
+type Mode = 'dome' | 'feed' | 'icons'
+
+/** The explorer (feed or file icons) that lives inside the overlay. */
+function Explorer({ list, view, onOpen }: { list: Item[]; view: 'feed' | 'icons'; onOpen: (i: number) => void }) {
+  const t = useT()
+  const [shown, setShown] = useState(18)
+  useEffect(() => setShown(18), [list])
+  const visible = list.slice(0, view === 'icons' ? shown * 2 : shown)
+  return (
+    <div className={'wx-list ' + view}>
+      {view === 'feed' ? (
+        <ol className="wfeed">
+          {visible.map((x, i) => (
+            <li key={x.id} className="wpost">
+              <p className="wpost-top">
+                <img src="/os/poses/pixel/head.png" alt="" />
+                <span>
+                  <b>EMIACHE</b> <span className="dim">{x.status}</span>
+                </span>
+                <span className="mono dim">{x.w.year}</span>
+              </p>
+              <button type="button" className="wpost-img" onClick={() => onOpen(i)} aria-label={`${t({ en: 'Open image', es: 'Abrir imagen' })}: ${x.w.title}, ${x.file}`}>
+                <img src={x.img.thumb} alt="" loading="lazy" width={x.img.w} height={x.img.h} />
+                {x.video && (
+                  <span className="wpost-play" aria-hidden="true">
+                    <Glyph name="play" size={22} />
+                  </span>
+                )}
+              </button>
+              <p className="wpost-cap">
+                <b>{x.w.title}</b> <span className="mono dim">{x.file}</span>
+              </p>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <ul className="wicons">
+          {visible.map((x, i) => (
+            <li key={x.id}>
+              <button type="button" className="wicon" onClick={() => onOpen(i)} title={`${x.w.title} · ${x.w.year}`}>
+                <span className="wicon-img">
+                  <img src={x.img.thumb} alt="" loading="lazy" />
+                </span>
+                <span className="mono">{x.file}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {visible.length < list.length && (
+        <button type="button" className="gel sm ex-more" onClick={() => setShown((s) => s + 18)}>
+          {t({ en: 'Load more files', es: 'Cargar más archivos' })} ({list.length - visible.length})
+        </button>
+      )}
+    </div>
+  )
+}
+
+/** Full-screen "inside the computer" layer: dome, feed or file view over the page. */
+function WorldOverlay({ mode, setMode, dir, setDir, list, onOpen, onClose, origin, reduced }: {
+  mode: Mode | null
+  setMode: (m: Mode) => void
+  dir: string
+  setDir: (d: string) => void
+  list: Item[]
+  onOpen: (i: number) => void
+  onClose: () => void
+  origin: DOMRect | null
+  reduced: boolean
+}) {
+  const t = useT()
+  const { sfx } = usePrefs()
+  const ref = useRef<HTMLDivElement>(null)
+  const count = (id: string) => (id === 'all' ? ITEMS.length : ITEMS.filter((x) => x.w.discipline === id).length)
+  useEffect(() => {
+    if (!mode) return
+    const prev = document.activeElement as HTMLElement | null
+    ref.current?.focus()
+    document.documentElement.style.overflow = 'hidden'
+    return () => {
+      document.documentElement.style.overflow = ''
+      prev?.focus()
+    }
+  }, [mode])
+  const vw = typeof window === 'undefined' ? 1 : innerWidth
+  const vh = typeof window === 'undefined' ? 1 : innerHeight
+  const from = origin
+    ? `inset(${Math.max(0, origin.top)}px ${Math.max(0, vw - origin.right)}px ${Math.max(0, vh - origin.bottom)}px ${Math.max(0, origin.left)}px round 28px)`
+    : 'inset(40% 30% 40% 30% round 28px)'
+  return (
+    <AnimatePresence>
+      {mode && (
+        <motion.div
+          ref={ref}
+          tabIndex={-1}
+          role="dialog"
+          aria-modal="true"
+          aria-label="My Creative World"
+          className={'wx wx--' + mode}
+          initial={reduced ? { opacity: 0 } : { clipPath: from, opacity: 1 }}
+          animate={reduced ? { opacity: 1 } : { clipPath: 'inset(0px 0px 0px 0px round 0px)', opacity: 1 }}
+          exit={reduced ? { opacity: 0 } : { clipPath: from, opacity: 0.4 }}
+          transition={{ duration: reduced ? 0.15 : 0.7, ease: [0.7, 0, 0.2, 1] }}
+        >
+          {!reduced && <div className="wx-boot mono" aria-hidden="true">C:\EMIACHE\WORLD&gt; open --all<i /></div>}
+          <header className="wx-bar">
+            <p className="wx-title">
+              <img src={icon('carpeta')} alt="" />
+              <b>My Creative World</b>
+              <span className="mono dim">C:\EMIACHE\World\{dir === 'all' ? '' : dir}</span>
+            </p>
+            <nav className="wx-dirs" aria-label={t({ en: 'Folders', es: 'Carpetas' })}>
+              {FOLDERS.map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  className={'chip' + (dir === f.id ? ' on' : '')}
+                  aria-pressed={dir === f.id}
+                  onClick={() => {
+                    setDir(f.id)
+                    sfx('select')
+                  }}
+                >
+                  {t(f.name)} <i>{count(f.id)}</i>
+                </button>
+              ))}
+            </nav>
+            <div className="wx-modes" role="group" aria-label={t({ en: 'View', es: 'Vista' })}>
+              {(
+                [
+                  ['dome', { en: 'Dome', es: 'Domo' }, 'web'],
+                  ['feed', { en: 'Feed', es: 'Feed' }, 'foto'],
+                  ['icons', { en: 'Files', es: 'Archivos' }, 'carpeta'],
+                ] as const
+              ).map(([m, label, ic]) => (
+                <button key={m} type="button" className={'key' + (mode === m ? ' on' : '')} aria-pressed={mode === m} title={t(label)} onClick={() => setMode(m)}>
+                  <img src={icon(ic)} alt="" /> {t(label)}
+                </button>
+              ))}
+              <button type="button" className="key wx-close" onClick={onClose} aria-label={t({ en: 'Close the creative world', es: 'Cerrar el mundo creativo' })}>
+                <Glyph name="close" size={12} />
+              </button>
+            </div>
+          </header>
+          <div className="wx-stage">
+            {mode === 'dome' ? (
+              <Suspense fallback={null}>
+                <DomeGallery
+                  key={dir}
+                  images={tiles(list)}
+                  grayscale={false}
+                  overlayBlurColor="#05072a"
+                  imageBorderRadius="14px"
+                  fit={0.62}
+                  minRadius={520}
+                  segments={34}
+                  dragDampening={1.4}
+                  maxVerticalRotationDeg={8}
+                  drift={reduced ? 0 : 2.5}
+                  onOpen={(id) => onOpen(list.findIndex((x) => x.id === id))}
+                />
+              </Suspense>
+            ) : (
+              <Explorer list={list} view={mode} onOpen={onOpen} />
+            )}
+          </div>
+          <p className="wx-hint mono" aria-hidden="true">
+            {mode === 'dome' ? t({ en: 'Drag to spin. Click a file to open it. Esc to leave.', es: 'Arrastra para girar. Clic en un archivo para abrirlo. Esc para salir.' }) : `${list.length} ${t({ en: 'files', es: 'archivos' })}. Made by EMIACHE.`}
+          </p>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  )
+}
 
 export function World() {
   const t = useT()
   const reduced = useReducedMotion()
   const { sfx } = usePrefs()
+  const sec = useRef<HTMLElement>(null)
+  const near = useNear(sec, '30% 0px')
+  const [mode, setMode] = useState<Mode | null>(null)
+  const [origin, setOrigin] = useState<DOMRect | null>(null)
   const [dir, setDir] = useState('all')
-  const [view, setView] = useState<'feed' | 'icons'>('feed')
-  const [shown, setShown] = useState(12)
   const [at, setAt] = useState<number | null>(null)
-  const list = useMemo(() => mix(ITEMS.filter((x) => dir === 'all' || x.w.discipline === dir)), [dir])
-  const visible = list.slice(0, view === 'icons' ? shown * 2 : shown)
-  const count = (id: string) => (id === 'all' ? ITEMS.length : ITEMS.filter((x) => x.w.discipline === id).length)
-  const open = (i: number) => {
+  const [viewList, setViewList] = useState<Item[]>(ALL)
+  const list = useMemo(() => (dir === 'all' ? ALL : ALL.filter((x) => x.w.discipline === dir)), [dir])
+  const enter = useCallback(
+    (m: Mode) => {
+      setOrigin(sec.current?.querySelector('.world3-dome')?.getBoundingClientRect() ?? null)
+      setMode(m)
+      sfx('open')
+    },
+    [sfx],
+  )
+  const openIn = (l: Item[]) => (i: number) => {
+    if (i < 0) return
+    setViewList(l)
     setAt(i)
     sfx('open')
   }
+  const close = useCallback(() => {
+    setMode(null)
+    sfx('close')
+  }, [sfx])
+  // Esc leaves the world (the viewer handles its own Esc first)
+  useEffect(() => {
+    if (!mode || at !== null) return
+    const k = (e: KeyboardEvent) => e.key === 'Escape' && close()
+    addEventListener('keydown', k)
+    return () => removeEventListener('keydown', k)
+  }, [mode, at, close])
+  // files floating around the hero open straight into the world
+  useEffect(() => {
+    const h = (e: Event) => {
+      const slug = (e as CustomEvent<string>).detail
+      setDir('all')
+      setOrigin(null)
+      setMode('dome')
+      const i = ALL.findIndex((x) => x.w.slug === slug)
+      if (i >= 0) {
+        setViewList(ALL)
+        setAt(i)
+      }
+    }
+    addEventListener('emi:open-project', h)
+    return () => removeEventListener('emi:open-project', h)
+  }, [])
   return (
-    <section id="world" className="net-sec world2">
-      <SectionHead n="03" kicker="CREATIVE WORLD" title="My Creative World">
-        <p className="sec-body">
+    <section id="world" ref={sec} className="net-sec world3">
+      <div className="world3-dome">
+        {near && !mode && !reduced ? (
+          <Suspense fallback={null}>
+            <DomeGallery
+              images={tiles(ALL)}
+              grayscale={false}
+              overlayBlurColor="#05072a"
+              imageBorderRadius="12px"
+              fit={0.7}
+              minRadius={560}
+              segments={34}
+              dragDampening={1.4}
+              maxVerticalRotationDeg={6}
+              drift={4}
+              onOpen={(id) => openIn(ALL)(ALL.findIndex((x) => x.id === id))}
+            />
+          </Suspense>
+        ) : (
+          <div className="world3-still" aria-hidden="true">
+            {ALL.slice(0, 18).map((x) => (
+              <img key={x.id} src={x.img.thumb} alt="" loading="lazy" />
+            ))}
+          </div>
+        )}
+      </div>
+      <div className="world3-copy">
+        <p className="sec-kicker mono">
+          <span className="sec-n">03</span> CREATIVE WORLD
+        </p>
+        <h2 className="world3-title">
+          My Creative <em>World</em>
+        </h2>
+        <p className="world3-body">
           {t({
-            en: 'Graphic design, illustration, brands, 3D and motion. Scroll the feed or browse the folders; click any image to open it in the viewer.',
-            es: 'Diseño gráfico, ilustración, marcas, 3D y motion. Recorre el feed o explora las carpetas; haz clic en cualquier imagen para abrirla en el visor.',
+            en: 'Graphic design, illustration, brands, 3D and motion. Spin the dome, or step inside the computer and browse every file.',
+            es: 'Diseño gráfico, ilustración, marcas, 3D y motion. Gira el domo, o entra al computador y recorre cada archivo.',
           })}
         </p>
-      </SectionHead>
-      <Window title={`C:\\EMIACHE\\World\\${dir === 'all' ? '' : dir}`} icon={icon('carpeta')} bodyClass="ex-body" status={[`${list.length} ${t({ en: 'files', es: 'archivos' })}`, 'Made by EMIACHE.']}>
-        <nav className="ex-side" aria-label={t({ en: 'Folders', es: 'Carpetas' })}>
-          {FOLDERS.map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              className={'ex-dir' + (dir === f.id ? ' on' : '')}
-              aria-pressed={dir === f.id}
-              onClick={() => {
-                setDir(f.id)
-                setShown(12)
-                sfx('select')
-              }}
-            >
-              <img src={icon('carpeta')} alt="" />
-              <span>{t(f.name)}</span>
-              <i className="px">{count(f.id)}</i>
-            </button>
-          ))}
-          <div className="ex-view" role="group" aria-label={t({ en: 'View', es: 'Vista' })}>
-            <button type="button" className={'key' + (view === 'feed' ? ' on' : '')} aria-pressed={view === 'feed'} onClick={() => setView('feed')}>
-              Feed
-            </button>
-            <button type="button" className={'key' + (view === 'icons' ? ' on' : '')} aria-pressed={view === 'icons'} onClick={() => setView('icons')}>
-              {t({ en: 'Files', es: 'Archivos' })}
-            </button>
-          </div>
-        </nav>
-        <div className={'ex-main ' + view}>
-          {view === 'feed' ? (
-            <ol className="wfeed">
-              {visible.map((x, i) => (
-                <motion.li
-                  key={x.id}
-                  className="wpost"
-                  initial={reduced ? false : { opacity: 0, y: 18 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: '0px 0px -5% 0px' }}
-                  transition={{ duration: 0.35 }}
-                >
-                  <p className="wpost-top">
-                    <img src="/os/poses/pixel/head.png" alt="" />
-                    <span>
-                      <b>EMIACHE</b> <span className="px">{x.status}</span>
-                    </span>
-                    <span className="px dim">{x.w.year}</span>
-                  </p>
-                  <button type="button" className="wpost-img" onClick={() => open(i)} aria-label={`${t({ en: 'Open image', es: 'Abrir imagen' })}: ${x.w.title}, ${x.file}`}>
-                    <img src={x.img.thumb} alt="" loading="lazy" width={x.img.w} height={x.img.h} />
-                    {x.video && (
-                      <span className="wpost-play" aria-hidden="true">
-                        <Glyph name="play" size={22} />
-                      </span>
-                    )}
-                    <span className="px wpost-open">Open image.</span>
-                  </button>
-                  <p className="wpost-cap">
-                    <b>{x.w.title}</b> <span className="mono dim">{x.file}</span>
-                  </p>
-                </motion.li>
-              ))}
-            </ol>
-          ) : (
-            <ul className="wicons">
-              {visible.map((x, i) => (
-                <li key={x.id}>
-                  <button type="button" className="wicon" onClick={() => open(i)} title={`${x.w.title} · ${x.w.year}`}>
-                    <span className="wicon-img">
-                      <img src={x.img.thumb} alt="" loading="lazy" />
-                    </span>
-                    <span className="mono">{x.file}</span>
-                    <span className="px dim">{x.w.year}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-          {visible.length < list.length && (
-            <button type="button" className="gel sm ex-more" onClick={() => setShown((s) => s + 12)}>
-              {t({ en: 'Load more files', es: 'Cargar más archivos' })} ({list.length - visible.length})
-            </button>
-          )}
+        <div className="world3-cta">
+          <button type="button" className="gel" onClick={() => enter('dome')}>
+            <img src={icon('web')} alt="" /> {t({ en: 'Enter the world', es: 'Entrar al mundo' })}
+          </button>
+          <button type="button" className="key" onClick={() => enter('feed')}>
+            <img src={icon('carpeta')} alt="" /> {t({ en: 'Browse as files', es: 'Ver como archivos' })}
+          </button>
         </div>
-      </Window>
-      <Viewer
+        <p className="world3-hint mono" aria-hidden="true">
+          {ITEMS.length} {t({ en: 'files · drag to spin', es: 'archivos · arrastra para girar' })}
+        </p>
+      </div>
+      {createPortal(<>
+      <WorldOverlay
+        mode={mode}
+        setMode={setMode}
+        dir={dir}
+        setDir={setDir}
         list={list}
+        onOpen={openIn(list)}
+        onClose={close}
+        origin={origin}
+        reduced={reduced}
+      />
+      <Viewer
+        list={viewList}
         at={at}
         onClose={() => {
           setAt(null)
@@ -291,6 +480,7 @@ export function World() {
           sfx('hover')
         }}
       />
+      </>, document.body)}
     </section>
   )
 }
