@@ -6,7 +6,8 @@ import {
   useLocation,
   useParams,
 } from 'react-router-dom'
-import { Header } from './components/Header'
+import { NetShell } from './net/NetShell'
+import './net/net.css'
 import { Footer } from './components/Footer'
 import { LangProvider, useHref } from './lib/i18n'
 import { PrefsProvider } from './lib/prefs'
@@ -43,7 +44,7 @@ export default function App() {
   return (
     <PrefsProvider>
       <LangProvider>
-        <Header />
+        <NetShell />
         <main>
           <Suspense fallback={<div className="min-h-dvh" />}>
             <Routes>

@@ -1,3 +1,4 @@
+import { play as playSfx, type Sfx } from '../net/sound'
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 
 export const THEMES = [
@@ -14,6 +15,8 @@ type Prefs = {
   sound: boolean
   toggleSound: () => void
   blip: (pitch?: number) => void
+  sfx: (s: Sfx) => void
+  setSound: (on: boolean) => void
 }
 const PrefsContext = createContext<Prefs | null>(null)
 
@@ -23,7 +26,23 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<ThemeId>(
     () => (document.documentElement.dataset.theme as ThemeId) || 'blue',
   )
-  const [sound, setSound] = useState(false)
+  const [sound, setSound] = useState(() => {
+    try {
+      return localStorage.getItem('emiache-sound') === '1'
+    } catch {
+      return false
+    }
+  })
+  useEffect(() => {
+    try {
+      localStorage.setItem('emiache-sound', sound ? '1' : '0')
+    } catch {
+      /* private mode */
+    }
+  }, [sound])
+  const sfx = useCallback((s: Sfx) => {
+    if (sound) playSfx(s)
+  }, [sound])
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -58,7 +77,7 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
     if(!sound)return
     const feedback=(event:MouseEvent)=>{
       const control=event.target instanceof Element && event.target.closest('button,a,summary')
-      if(control)blip(control.tagName==='A'?1.3:.83)
+      if(control)playSfx('select')
     }
     document.addEventListener('click',feedback)
     return ()=>document.removeEventListener('click',feedback)
@@ -66,7 +85,7 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
 
   return (
     <PrefsContext.Provider
-      value={{ theme, setTheme: setThemeState, sound, toggleSound: () => setSound((s) => !s), blip }}
+      value={{ theme, setTheme: setThemeState, sound, setSound, toggleSound: () => setSound((s) => !s), blip, sfx }}
     >
       {children}
     </PrefsContext.Provider>
