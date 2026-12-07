@@ -111,7 +111,7 @@ function Cam({ ctl }: { ctl: React.MutableRefObject<WardCtl> }) {
     const aspect = size.width / size.height
     const tan = Math.tan(THREE.MathUtils.degToRad(15))
     // wide: rack (x 0) and runway (x 1.18) whole, with headroom, never cropped
-    const dist = Math.max(2.5 / 2, 2.9 / 2 / aspect) / tan
+    const dist = Math.max(2.05 / 2, 2.4 / 2 / aspect) / tan
     const narrow = aspect < 1
     wide.set(0.59, 1.0, dist)
     far.set(0.59, 1.9, dist * 2.4)

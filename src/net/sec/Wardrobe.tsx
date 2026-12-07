@@ -10,6 +10,9 @@ import { SectionHead, useNear } from './shared'
 
 const WardrobeScene = lazy(() => import('../../three/WardrobeScene'))
 
+/** Garment pictures set between the words of the fashion story. */
+const STORY_PICS = ['/ropa/kits/cyc-front.webp', '/ropa/kits/gk-pink-front.webp', '/ropa/kits/dt-front.webp', '/ropa/kits/retro-front.webp', '/ropa/kits/gk-purple-front.webp', '/ropa/kits/cyclist-art.webp', '/ropa/kits/higuita-crest.webp', '/ropa/kits/retro-back.webp']
+
 /** One line of the intro: fades and slides in for its slice of the scroll, then leaves. */
 function Line({ text, p, a, b, k }: { text: string; p: MotionValue<number>; a: number; b: number; k: number }) {
   const f = 0.035
@@ -186,7 +189,38 @@ export function Wardrobe() {
       </div>
       </div>
       </div>
-      <p className="ward2-story">{t(WARDROBE.story)}</p>
+      <p className="ward2-story" aria-label={t(WARDROBE.story)}>
+        {t(WARDROBE.story)
+          .split(' ')
+          .map((w, k, all) => {
+            const pic = k > 0 && k % 9 === 2 && k < all.length - 2 ? STORY_PICS[Math.floor(k / 9) % STORY_PICS.length] : null
+            return (
+              <span key={k} aria-hidden="true">
+                {pic && (
+                  <motion.img
+                    className="ward2-pic"
+                    src={pic}
+                    alt=""
+                    loading="lazy"
+                    initial={reduced ? false : { scale: 0.4, opacity: 0, rotate: -8 }}
+                    whileInView={{ scale: 1, opacity: 1, rotate: 0 }}
+                    viewport={{ once: true, margin: '-10% 0px' }}
+                    transition={{ duration: 0.5, ease: [0.2, 1.3, 0.3, 1] }}
+                  />
+                )}
+                <motion.span
+                  className="ward2-word"
+                  initial={reduced ? false : { opacity: 0.15 }}
+                  whileInView={{ opacity: 1 }}
+                  viewport={{ once: true, margin: '-25% 0px' }}
+                  transition={{ duration: 0.4 }}
+                >
+                  {w}
+                </motion.span>{' '}
+              </span>
+            )
+          })}
+      </p>
       <p className="px ward2-soon">{t(WARDROBE.soon)}</p>
     </section>
   )

@@ -420,3 +420,7 @@
 /* round 5: Creative Files slides over the bottle */
 #stickers { position: sticky; top: var(--stick, 0px); }
 #files { z-index: 4; border-radius: 28px 28px 0 0; box-shadow: 0 -24px 50px -10px rgb(5 7 42 / 0.45); margin-top: -6vh; }
+/* round 5: fashion story set like a magazine line, pictures between the words */
+.ward2-story { max-width: 1200px; margin: clamp(48px, 8vw, 120px) 0 0; font: 500 clamp(30px, 4.6vw, 76px)/1.12 var(--font-ui); letter-spacing: -0.035em; color: #111; text-wrap: pretty; }
+.ward2-pic { display: inline-block; height: 0.9em; width: 1.55em; object-fit: cover; vertical-align: -0.08em; margin: 0 0.12em; border-radius: 0.14em; background: #fff; box-shadow: 0 0 0 1px #0001; }
+.ward2-word { display: inline; }
