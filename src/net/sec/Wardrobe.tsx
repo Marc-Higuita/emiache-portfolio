@@ -107,7 +107,7 @@ export function Wardrobe() {
     setSide('front')
     ctl.current.i = k
     ctl.current.phase = FRONT
-    sfx(k === i ? 'hover' : 'hanger')
+    sfx('hover')
   }
   const turn = (s: 'front' | 'back') => {
     setSide(s)

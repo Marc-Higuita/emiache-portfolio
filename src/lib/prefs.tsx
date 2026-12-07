@@ -1,5 +1,5 @@
-import { play as playSfx, setKitEnabled, type Sfx } from '../net/sound'
-import { createContext, useCallback, useRef, useContext, useEffect, useState, type ReactNode } from 'react'
+import { play as playSfx, type Sfx } from '../net/sound'
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 
 export const THEMES = [
   { id: 'blue', swatch: '#1F2BFF', accent: '#D7FF3A' },
@@ -33,9 +33,7 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
       return false
     }
   })
-  const specificSound = useRef(0)
   useEffect(() => {
-    setKitEnabled(sound)
     try {
       localStorage.setItem('emiache-sound', sound ? '1' : '0')
     } catch {
@@ -43,7 +41,7 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
     }
   }, [sound])
   const sfx = useCallback((s: Sfx) => {
-    if (sound) { specificSound.current++; playSfx(s) }
+    if (sound) playSfx(s)
   }, [sound])
 
   useEffect(() => {
@@ -77,15 +75,12 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
 
   useEffect(()=>{
     if(!sound)return
-    let beforeClick = specificSound.current
-    const capture = () => { beforeClick = specificSound.current }
     const feedback=(event:MouseEvent)=>{
       const control=event.target instanceof Element && event.target.closest('button,a,summary')
-      if(control && !control.hasAttribute('data-sound-toggle') && beforeClick === specificSound.current)playSfx('select')
+      if(control)playSfx('select')
     }
-    document.addEventListener('click',capture,true)
     document.addEventListener('click',feedback)
-    return ()=>{document.removeEventListener('click',capture,true);document.removeEventListener('click',feedback)}
+    return ()=>document.removeEventListener('click',feedback)
   },[sound,blip])
 
   return (
