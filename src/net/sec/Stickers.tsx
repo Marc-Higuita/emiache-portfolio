@@ -241,6 +241,20 @@ export function Stickers() {
 
   const def = sel ? byId[sel] : null
   const toolDef = TOOLS.find((x) => x.id === tool)
+  // stick once its bottom reaches the viewport, so the next section slides over the bottle
+  useEffect(() => {
+    const el = wrap.current
+    if (!el) return
+    const set = () => el.style.setProperty('--stick', Math.min(0, innerHeight - el.offsetHeight) + 'px')
+    set()
+    const ro = new ResizeObserver(set)
+    ro.observe(el)
+    addEventListener('resize', set)
+    return () => {
+      ro.disconnect()
+      removeEventListener('resize', set)
+    }
+  }, [])
   return (
     <section id="stickers" ref={wrap} className="net-sec paint">
       <div className="paint-dots" aria-hidden="true" />

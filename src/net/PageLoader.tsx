@@ -29,7 +29,7 @@ export function PageLoader() {
     }
     setRun((r) => r + 1)
     setOn(true)
-    const id = setTimeout(() => setOn(false), reduced ? 350 : 1250)
+    const id = setTimeout(() => setOn(false), reduced ? 500 : 2000)
     return () => clearTimeout(id)
   }, [pathname, reduced])
   return (
@@ -43,7 +43,7 @@ export function PageLoader() {
           initial={reduced ? { opacity: 0 } : { clipPath: 'inset(0 0 100% 0)' }}
           animate={reduced ? { opacity: 1 } : { clipPath: 'inset(0 0 0% 0)' }}
           exit={reduced ? { opacity: 0 } : { clipPath: 'inset(100% 0 0 0)' }}
-          transition={{ duration: 0.32, ease: [0.7, 0, 0.2, 1] }}
+          transition={{ duration: 0.45, ease: [0.7, 0, 0.2, 1] }}
         >
           <div className="pload-mark" style={{ ['--e' as string]: E }} dangerouslySetInnerHTML={{ __html: MARK }} />
           <div className="pload-bar" aria-hidden="true">

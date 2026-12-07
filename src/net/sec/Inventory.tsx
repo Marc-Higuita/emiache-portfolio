@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Matter from 'matter-js'
-import { motion } from 'framer-motion'
 import { useT, type L } from '../../lib/i18n'
 import { usePrefs, useReducedMotion } from '../../lib/prefs'
 import { TOOLBOX } from '../copy'
-import { icon, Window } from '../Window'
-import { pop, SectionHead, useNear } from './shared'
+import { icon } from '../Window'
+import { SectionHead, useNear } from './shared'
 import OptionWheel from '../../vendor/OptionWheel'
 
 /** The 20 skills from round 2, in the user's order. */
@@ -126,13 +125,22 @@ function SkillPile({ tags, hot, active, reduced, kick }: { tags: Tag[]; hot: Set
     }
   }, [tags, active, reduced])
 
-  // the selected tool's skills jump
+  // the selected tool's skills drop in from the top, one after another
   useEffect(() => {
     const w = world.current
-    if (!w || !kick) return
-    hot.forEach((k) => {
-      const b = w.bodies.get(k)
-      if (b) Matter.Body.setVelocity(b, { x: (Math.random() - 0.5) * 6, y: -11 - Math.random() * 4 })
+    const el = box.current
+    if (!w || !kick || !el) return
+    const W = el.clientWidth
+    let k = 0
+    hot.forEach((key) => {
+      const b = w.bodies.get(key)
+      if (!b) return
+      const x = W * (0.5 + Math.random() * 0.42)
+      const y = -40 - k * 70
+      k++
+      Matter.Body.setPosition(b, { x, y })
+      Matter.Body.setAngle(b, (Math.random() - 0.5) * 0.8)
+      Matter.Body.setVelocity(b, { x: (Math.random() - 0.5) * 2, y: 4 })
     })
   }, [kick, hot])
 
@@ -178,16 +186,15 @@ export function Inventory() {
   }
   const idx = Math.max(0, TOOLS.findIndex((x) => x.id === sel))
   return (
-    <section id="inventory" ref={wrap} className="net-sec inv2">
-      <SectionHead n="02" kicker={TOOLBOX.kicker} title={TOOLBOX.title} className="inv2-head">
+    <section id="inventory" ref={wrap} className="net-sec inv4">
+      <SectionHead n="02" kicker={TOOLBOX.kicker} title={TOOLBOX.title} className="inv4-head">
         <p className="sec-body">{t(TOOLBOX.body)}</p>
       </SectionHead>
-      <motion.div className="adobe-badge" {...pop(reduced, 0.1)} aria-label={t({ en: '8+ years with Adobe', es: '8+ años con Adobe' })}>
-        <b className="game">8+</b>
-        <span className="px">{t({ en: 'YEARS WITH ADOBE', es: 'AÑOS CON ADOBE' })}</span>
-      </motion.div>
-      <motion.div {...pop(reduced)} className="inv3">
-        <div className="inv3-wheel">
+      <div className="inv4-stage">
+        <div className="inv4-pile">
+          <SkillPile tags={tags} hot={hot} active={near} reduced={reduced} kick={kick} />
+        </div>
+        <div className="inv4-wheel">
           <OptionWheel
             items={TOOLS}
             selected={idx}
@@ -202,7 +209,7 @@ export function Inventory() {
             )}
             textColor="#8b90d8"
             activeColor="#d7ff3a"
-            fontSize={2.2}
+            fontSize={2.4}
             spacing={1.5}
             tilt={9}
             blur={1.2}
@@ -213,27 +220,20 @@ export function Inventory() {
           />
         </div>
         {tool && (
-          <div className="inv3-card" aria-live="polite">
+          <div className="inv4-card" aria-live="polite">
             <img className="inv3-big" src={icon(tool.ico)} alt="" key={tool.id} />
             <p className="inv3-name">{tool.name}</p>
             {tool.adobe && <p className="inv3-badge mono">ADOBE · 8+ {t({ en: 'YEARS', es: 'AÑOS' })}</p>}
-            <ul className="inv3-skills">
-              {[...tool.skills.map((k) => t(SKILLS[k])), ...tool.extra.map((e) => t(e))].map((s) => (
-                <li key={s}>{s}</li>
-              ))}
-            </ul>
             <p className="inv3-count mono">
-              {idx + 1} / {TOOLS.length} · {t({ en: 'scroll or drag the list', es: 'gira la lista con scroll o arrastrando' })}
+              {idx + 1} / {TOOLS.length} · {t({ en: 'spin the list: its skills fall in', es: 'gira la lista: sus habilidades caen' })}
             </p>
           </div>
         )}
-      </motion.div>
-      <motion.div {...pop(reduced, 0.08)} className="inv2-pile">
-        <Window title="skills.bin" icon={icon('cubo-3d')} tone="night" bodyClass="inv2-pile-body" status={[`${tags.length} ${t({ en: "skills", es: "habilidades" })}`, t(TOOLBOX.installing)]}>
-          <SkillPile tags={tags} hot={hot} active={near} reduced={reduced} kick={kick} />
-          {!reduced && <p className="px pile-tip">{t({ en: 'Drag the skills around. They are surprisingly heavy.', es: 'Arrastra las habilidades. Pesan más de lo que parece.' })}</p>}
-        </Window>
-      </motion.div>
+        <p className="inv4-status mono" aria-hidden="true">
+          <span>skills.bin · {tags.length} {t({ en: 'skills', es: 'habilidades' })}</span>
+          <span>{t(TOOLBOX.installing)}</span>
+        </p>
+      </div>
     </section>
   )
 }
