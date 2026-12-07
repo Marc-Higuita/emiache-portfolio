@@ -58,6 +58,7 @@ export default function FolderFloat({
   drift = 0.5,
   onSelect,
   onFolderClick,
+  forceOpen,
   onOpenChange,
   folderColor = '#3f3f46',
   frontColor = '#52525b',
@@ -229,6 +230,10 @@ export default function FolderFloat({
     },
     [stopPhysics]
   );
+  // controlled from outside (e.g. opened by scroll on touch screens)
+  useEffect(() => {
+    if (forceOpen !== undefined) set(!!forceOpen);
+  }, [forceOpen, set]);
 
   useEffect(() => {
     clearTimeout(liveTimer.current);

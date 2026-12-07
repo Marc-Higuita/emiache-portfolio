@@ -11,6 +11,7 @@ declare const FolderFloat: FC<{
   drift?: number
   onSelect?: (value: string, index: number) => void
   onFolderClick?: () => void
+  forceOpen?: boolean
   onOpenChange?: (open: boolean) => void
   folderColor?: string
   frontColor?: string

@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom'
-import { motion } from 'framer-motion'
+import { motion, useInView } from 'framer-motion'
+import { useRef, type ReactNode } from 'react'
 import { useHref, useT } from '../../lib/i18n'
 import FolderFloat from '../../vendor/FolderFloat'
 import { usePrefs, useReducedMotion } from '../../lib/prefs'
@@ -75,6 +76,17 @@ const PICS: Record<string, { src: string; en: string; es: string }[]> = {
   ],
 }
 
+/** On touch screens a folder opens by itself while it sits in the middle of the screen. */
+function ScrollOpen({ touch, children }: { touch: boolean; children: (open: boolean | undefined) => ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const inView = useInView(ref, { margin: '-30% 0px -30% 0px' })
+  return (
+    <div ref={ref} className="ffile-stage">
+      {children(touch ? inView : undefined)}
+    </div>
+  )
+}
+
 /** Folder colours per project, from each project's own palette. */
 const TINT: Record<string, { back: string; front: string; label: string }> = {
   comuni: { back: '#ff3f9e', front: '#ff7cbd', label: '#111114' },
@@ -103,7 +115,7 @@ export function Files() {
         <p className="files3-sub">
           {fine
             ? t({ en: 'Four projects, four folders. Hover one to spill its pictures, click any to step inside.', es: 'Cuatro proyectos, cuatro carpetas. Pasa el mouse por una para ver sus imágenes y haz clic en cualquiera para entrar.' })
-            : t({ en: 'Four projects, four folders. Tap a folder to step inside.', es: 'Cuatro proyectos, cuatro carpetas. Toca una carpeta para entrar.' })}
+            : t({ en: 'Four projects, four folders. Scroll and each one opens its pictures; tap any to step inside the project.', es: 'Cuatro proyectos, cuatro carpetas. Al deslizar, cada una saca sus imágenes; toca cualquiera para entrar al proyecto.' })}
         </p>
       </header>
       <ol className="files3-grid">
@@ -124,7 +136,8 @@ export function Files() {
               viewport={{ once: true, margin: '0px 0px -8% 0px' }}
               transition={{ duration: 0.5, delay: i * 0.08, ease: [0.2, 0.9, 0.2, 1.05] }}
             >
-              <div className="ffile-stage">
+              <ScrollOpen touch={!fine}>
+                {(forceOpen) => (<>
                 <span className="ffile-peek" aria-hidden="true">
                   {pics.slice(0, 3).map((p, k) => (
                     <img key={p.src} src={p.src} alt="" loading="lazy" style={{ ['--k' as string]: k }} />
@@ -139,6 +152,7 @@ export function Files() {
                   drift={reduced ? 0 : 0.6}
                   onSelect={go}
                   onFolderClick={go}
+                  forceOpen={forceOpen}
                   folderColor={tint.back}
                   frontColor={tint.front}
                   labelColor={tint.label}
@@ -154,7 +168,8 @@ export function Files() {
                   openDuration={reduced ? 1 : 560}
                   bounce={0.35}
                 />
-              </div>
+                </>)}
+              </ScrollOpen>
             </motion.li>
           )
         })}
