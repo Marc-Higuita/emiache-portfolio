@@ -30,7 +30,7 @@ export type Item = { id: string; w: WorkProject; img: Img; file: string; status:
 
 const ITEMS: Item[] = WORK.flatMap((w) => [
   ...(w.video
-    ? [{ id: `${w.slug}/video`, w, img: { src: w.video.poster, thumb: w.video.poster, w: 1080, h: Math.round(1080 / w.video.ratio) }, file: `${w.slug}.mp4`, status: 'New creative file.', video: w.video.preview }]
+    ? [{ id: `${w.slug}/video`, w, img: { src: w.video.poster, thumb: w.video.poster, w: 1080, h: Math.round(1080 / w.video.ratio) }, file: `${w.slug}.mp4`, status: 'New creative file.', video: w.video.full ?? w.video.preview }]
     : []),
   ...w.images
     .filter((img) => !isCutout(w, img))
@@ -147,7 +147,7 @@ function Viewer({ list, at, onClose, onMove }: { list: Item[]; at: number | null
                 }}
               >
                 {it.video ? (
-                  <video key={it.id} src={it.video} poster={it.img.src} controls autoPlay muted loop playsInline style={{ transform: `scale(${zoom}) translate(${pan.x}px, ${pan.y}px)` }} />
+                  <video key={it.id} ref={playWithSound} src={it.video} poster={it.img.src} controls autoPlay loop playsInline style={{ transform: `scale(${zoom}) translate(${pan.x}px, ${pan.y}px)` }} />
                 ) : (
                 <img
                   key={it.id}
@@ -469,4 +469,15 @@ export function World() {
       </>, document.body)}
     </section>
   )
+}
+
+/** Opening a file is a click, so the browser lets it start with sound; if it still refuses, fall back to muted. */
+function playWithSound(v: HTMLVideoElement | null) {
+  if (!v) return
+  v.muted = false
+  v.volume = 0.9
+  v.play().catch(() => {
+    v.muted = true
+    v.play().catch(() => {})
+  })
 }

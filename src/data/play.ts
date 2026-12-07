@@ -85,10 +85,13 @@ export const PLAY: PlayProject[] = [
 export const SOCIALS = [
   { name: 'Instagram', url: '' },
   { name: 'Behance', url: '' },
-  { name: 'LinkedIn', url: '' },
+  { name: 'LinkedIn', url: 'https://www.linkedin.com/in/marco-emilio-higuita/' },
   { name: 'Sketchfab', url: 'https://sketchfab.com/3d-models/medallo-glitch-i-graffi-byte-6f5ed394dd7b471fbdc4404d46e1b354' },
-  { name: 'GitHub', url: 'https://github.com/Marc-Higuita' },
 ]
 
-/** Fill in before launch. Phone is intentionally not published. */
+/** WhatsApp: the number is assembled only on click, never rendered as text or as a plain href. */
+const WA = ['57', '322', '537', '6368']
+export const openWhatsApp = () => window.open(`https://wa.me/${WA.join('')}`, '_blank', 'noopener')
+
+/** Phone is intentionally not published as text. */
 export const CONTACT_EMAIL = 'mhiguitag1@eafit.edu.co'

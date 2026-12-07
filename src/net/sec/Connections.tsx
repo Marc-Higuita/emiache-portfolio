@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion'
 import { useT, type L } from '../../lib/i18n'
 import { usePrefs, useReducedMotion } from '../../lib/prefs'
-import { CONTACT_EMAIL, SOCIALS } from '../../data/play'
+import { CONTACT_EMAIL, SOCIALS, openWhatsApp } from '../../data/play'
 import { CLOSING } from '../copy'
 import { Glyph } from '../Glyph'
 import { icon } from '../Window'
@@ -12,7 +12,7 @@ const ICON: Record<string, string> = {
   Behance: 'social-behance',
   LinkedIn: 'social-linkedin',
   Sketchfab: 'cubo-3d',
-  GitHub: 'terminal',
+  WhatsApp: 'social-whatsapp',
   Email: 'social-mail',
 }
 const STATUS: L[] = [{ en: 'Online', es: 'En línea' }, { en: 'Connected', es: 'Conectado' }, { en: 'Online', es: 'En línea' }, { en: 'Ping 1ms', es: 'Ping 1ms' }, { en: 'Connected', es: 'Conectado' }]
@@ -23,7 +23,7 @@ export function Connections() {
   const t = useT()
   const reduced = useReducedMotion()
   const { sfx } = usePrefs()
-  const links = [{ name: 'Email', url: `mailto:${CONTACT_EMAIL}` }, ...SOCIALS.filter((s) => s.url)]
+  const links = [{ name: 'Email', url: `mailto:${CONTACT_EMAIL}` }, { name: 'WhatsApp', url: '#whatsapp' }, ...SOCIALS.filter((s) => s.url)]
   return (
     <section id="message" className="net-sec conn">
       <div className="conn-head">
@@ -35,6 +35,16 @@ export function Connections() {
         <a className="gel conn-hi" href={`mailto:${CONTACT_EMAIL}`} onClick={() => sfx('confirm')}>
           <img src={icon('mail', 'gel')} alt="" /> {t(CLOSING.hi)}
         </a>
+        <button
+          type="button"
+          className="gel conn-hi conn-wa"
+          onClick={() => {
+            sfx('confirm')
+            openWhatsApp()
+          }}
+        >
+          <img src={icon('social-whatsapp', 'gel')} alt="" /> WhatsApp
+        </button>
       </div>
       <div className="conn-grid">
         <p className="px conn-sub">{t({ en: 'Add me to your network.', es: 'Agrégame a tu red.' })}</p>
@@ -42,7 +52,7 @@ export function Connections() {
           <motion.a
             key={l.name}
             href={l.url}
-            target={l.url.startsWith('mailto:') ? undefined : '_blank'}
+            target={l.url.startsWith('mailto:') || l.url.startsWith('#') ? undefined : '_blank'}
             rel="noreferrer"
             className="win conn-win"
             initial={reduced ? false : { opacity: 0, y: 20, rotate: i % 2 ? 2 : -2 }}
@@ -50,6 +60,12 @@ export function Connections() {
             viewport={{ once: true }}
             transition={{ duration: 0.4, delay: i * 0.07 }}
             onMouseEnter={() => sfx('hover')}
+            onClick={(e) => {
+              if (l.name !== 'WhatsApp') return
+              e.preventDefault()
+              sfx('confirm')
+              openWhatsApp()
+            }}
           >
             <span className="win-title">
               <img className="ico" src={icon(ICON[l.name] ?? 'web')} alt="" />
@@ -60,7 +76,7 @@ export function Connections() {
               <img src={icon(ICON[l.name] ?? 'web', 'gel')} alt="" className="conn-ico" />
               <span>
                 <b>{l.name}</b>
-                <span className="mono">{short(l.url)}</span>
+                <span className="mono">{l.name === 'WhatsApp' ? t({ en: 'Send me a message', es: 'Escríbeme un mensaje' }) : short(l.url)}</span>
               </span>
               <span className="net-chip conn-chip">
                 <span className="led" aria-hidden="true" /> {t(STATUS[i % STATUS.length])}

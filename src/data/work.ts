@@ -12,7 +12,7 @@ export const DISCIPLINES: { id: Discipline; level: string; name: L }[] = [
 ]
 
 export type Img = { src: string; thumb: string; w: number; h: number }
-export type Video = { poster: string; preview: string; url?: string; ratio: number }
+export type Video = { poster: string; preview: string; /** full cut with sound, for the viewer */ full?: string; url?: string; ratio: number }
 
 export type Layout = 'wall' | 'deck' | 'bento' | 'spread' | 'video'
 
@@ -257,7 +257,7 @@ export const WORK: WorkProject[] = [
     tools: ['After Effects', 'Premiere'],
     summary: { en: 'A 60-second spot for iPhones ordered from New York.', es: 'Un spot de 60 segundos para iPhones encargados desde New York.' },
     images: [],
-    video: { poster: '/video/lau-iphone-poster.webp', preview: '/video/lau-iphone-preview.mp4', ratio: 1080 / 1350 },
+    video: { poster: '/video/lau-iphone-poster.webp', preview: '/video/lau-iphone-preview.mp4', full: '/video/lau-iphone.mp4', ratio: 1080 / 1350 },
   }),
   p({
     slug: 'vive-tus-grupos',
@@ -270,7 +270,7 @@ export const WORK: WorkProject[] = [
     tools: ['After Effects'],
     summary: { en: 'An animated poster inviting students to join campus groups.', es: 'Un póster animado que invita a unirse a los grupos de la universidad.' },
     images: [],
-    video: { poster: '/video/vtg-poster.webp', preview: '/video/vtg-preview.mp4', ratio: 1080 / 1350 },
+    video: { poster: '/video/vtg-poster.webp', preview: '/video/vtg-preview.mp4', full: '/video/vtg.mp4', ratio: 1080 / 1350 },
   }),
 ]
 
