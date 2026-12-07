@@ -1,8 +1,11 @@
-/**
- * EMIACHE OS sound kit — every sound is synthesised here (no console samples).
- * The motif is a short major-ninth arpeggio played on a soft square + sine pair.
- */
-export type Sfx = 'boot' | 'open' | 'close' | 'select' | 'hover' | 'slap' | 'peel' | 'error' | 'confirm' | 'whoosh'
+import charge from './audio/charge.wav?url'
+import confirm from './audio/confirm.wav?url'
+import tap from './audio/tap.wav?url'
+import chord from './audio/chord.wav?url'
+import sweep from './audio/sweep.wav?url'
+import swipe from './audio/swipe.wav?url'
+
+export type Sfx = 'boot' | 'open' | 'close' | 'select' | 'hover' | 'slap' | 'peel' | 'error' | 'confirm' | 'whoosh' | 'pageTurn' | 'hanger'
 
 let ctx: AudioContext | null = null
 let master: GainNode | null = null
@@ -16,6 +19,49 @@ function audio() {
   }
   if (ctx.state === 'suspended') void ctx.resume()
   return { ctx, out: master! }
+}
+
+// Short, mono edits of the six Epidemic Sound files supplied for this interface.
+const samples: Partial<Record<Sfx, readonly [string, number]>> = {
+  boot: [charge, 0.17],
+  confirm: [confirm, 0.24],
+  select: [tap, 0.13],
+  hanger: [chord, 0.18],
+  pageTurn: [sweep, 0.12],
+  whoosh: [swipe, 0.17],
+}
+const buffers = new Map<string, Promise<AudioBuffer>>()
+let generation = 0
+
+export function setKitEnabled(enabled: boolean) {
+  generation++
+  if (ctx && master) master.gain.setTargetAtTime(enabled ? 0.5 : 0, ctx.currentTime, 0.008)
+}
+
+async function playSample(url: string, volume: number) {
+  const { ctx, out } = audio()
+  const version = generation
+  const started = performance.now()
+  let buffer = buffers.get(url)
+  if (!buffer) {
+    buffer = fetch(url).then(async response => {
+      if (!response.ok) throw new Error('Unavailable UI sound')
+      return ctx.decodeAudioData(await response.arrayBuffer())
+    })
+    buffers.set(url, buffer)
+  }
+  try {
+    const decoded = await buffer
+    if (version !== generation || ctx.state !== 'running' || performance.now() - started > 450) return
+    const source = ctx.createBufferSource()
+    source.buffer = decoded
+    const gain = ctx.createGain()
+    gain.gain.value = volume
+    source.connect(gain).connect(out)
+    source.start()
+  } catch {
+    buffers.delete(url)
+  }
 }
 
 function tone(freq: number, at: number, dur: number, type: OscillatorType, vol: number, glide?: number) {
@@ -53,6 +99,11 @@ function noise(at: number, dur: number, vol: number, hp = 1200) {
 
 export function play(s: Sfx) {
   try {
+    const sample = samples[s]
+    if (sample) {
+      void playSample(...sample)
+      if (s !== 'boot') return
+    }
     switch (s) {
       case 'boot': {
         // E·M·I·A·C·H·E — seven notes, the system's signature
@@ -73,9 +124,6 @@ export function play(s: Sfx) {
         tone(880, 0, 0.08, 'square', 0.03)
         tone(587, 0.05, 0.12, 'square', 0.03)
         break
-      case 'select':
-        tone(740, 0, 0.07, 'square', 0.03, 1110)
-        break
       case 'hover':
         tone(1480, 0, 0.03, 'sine', 0.012)
         break
@@ -89,13 +137,6 @@ export function play(s: Sfx) {
       case 'error':
         tone(196, 0, 0.18, 'square', 0.04)
         tone(185, 0.16, 0.26, 'square', 0.04)
-        break
-      case 'confirm':
-        tone(988, 0, 0.08, 'square', 0.03)
-        tone(1319, 0.07, 0.18, 'square', 0.03)
-        break
-      case 'whoosh':
-        noise(0, 0.35, 0.06, 300)
         break
     }
   } catch {

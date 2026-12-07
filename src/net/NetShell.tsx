@@ -85,7 +85,7 @@ export function NetShell({ hidden }: { hidden?: boolean }) {
           <img src="/brand/wordmark.svg" alt="emiache" />
         </Link>
         <div className="right">
-          <button className="tog" aria-pressed={sound} onClick={() => { toggleSound(); if (!sound) setTimeout(() => sfx('confirm'), 0) }} title={sound ? t(UIX.soundOff) : t(UIX.soundOn)}>
+          <button className="tog" data-sound-toggle aria-pressed={sound} onClick={toggleSound} title={sound ? t(UIX.soundOff) : t(UIX.soundOn)}>
             <Glyph name={sound ? 'sound' : 'mute'} size={11} />
             <span className="sr-only">{sound ? t(UIX.soundOff) : t(UIX.soundOn)}</span>
             <span aria-hidden="true">{sound ? 'ON' : 'OFF'}</span>

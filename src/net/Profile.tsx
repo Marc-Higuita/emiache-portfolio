@@ -464,9 +464,22 @@ function AboutLayer({
   const lang = useLang();
   const bar = useTransform(p, [0, 1], ["0%", "100%"]);
   const [beat, setBeat] = useState(0);
-  useMotionValueEvent(p, "change", (v) =>
-    setBeat(Math.min(MOMENTS.length - 1, Math.floor(v * MOMENTS.length + 0.02))),
-  );
+  const previousBeat = useRef<number | null>(null);
+  const lastTurn = useRef(-Infinity);
+  const { sfx } = usePrefs();
+  useMotionValueEvent(p, "change", (v) => {
+    const next = Math.min(MOMENTS.length - 1, Math.floor(v * MOMENTS.length + 0.02));
+    setBeat(next);
+    const previous = previousBeat.current;
+    previousBeat.current = active ? next : null;
+    const now = performance.now();
+    if (active && previous !== null && Math.abs(next - previous) === 1 &&
+        now - lastTurn.current > 500 && document.visibilityState === "visible" &&
+        navigator.userActivation?.hasBeenActive) {
+      sfx("pageTurn");
+      lastTurn.current = now;
+    }
+  });
   const words = MOMENTS.map((m, i) =>
     i === 0
       ? ["5 FT", "10 FT", "EMIACHE"]
