@@ -896,3 +896,39 @@
 .ff-back-t small { font-size: 10px; opacity: .7; }
 .conn-wa { margin-left: 10px; background: linear-gradient(180deg, #b9ffcf 0%, #3ddc6e 55%, #1f9e48 100%); color: #06240f; cursor: pointer; }
 @media (max-width: 640px) { .ff-back-t small { display: none; } .ff-key { width: 30px; height: 30px; } .conn-wa { margin: 10px 0 0; } }
+
+/* round 9: phones and tablets (desktop untouched) */
+@media (max-width: 760px) {
+  .boot-foot { display: none; }
+  .boot-grid { padding: 24px 18px 28px; gap: 12px; }
+  .boot-right { max-height: 28vh; }
+  .boot-start .press { font-size: clamp(26px, 9vw, 40px); }
+  .boot-hint { font-size: 12px; }
+  .boot-keys { flex-wrap: wrap; gap: 8px; font-size: 11px; }
+  .desk2 { display: none; }
+  .p01 { padding: 52px 10px 20px; grid-template-rows: auto minmax(58vh, 1fr) auto auto; }
+  .p01-side { flex-direction: row; gap: 8px; }
+  .p01-side .hint, .p01-side .emote-foot { display: none; }
+  .p01-side .win-title { height: 20px; font-size: 10px; }
+  .modes2 { gap: 4px; }
+  .mode2-prev { display: none !important; }
+  .mode2-name { font-size: 10px; padding: 6px 2px; }
+  .emotes { grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .emotes img { height: 34px; }
+  .emotes button { padding: 4px 2px; font-size: 9px; }
+  .b2-huge { font-size: clamp(46px, 15vw, 88px); }
+  .b2-pre { font-size: 15px; }
+  .b2-close { font-size: clamp(28px, 9vw, 48px); }
+  .bio2-scene { height: 42vh; }
+  .bio2-text .beat2 { min-height: 50vh; display: grid; align-content: end; }
+  .inv4-grid { padding: 56px 16px 24px; gap: 12px; }
+  .inv4-grid .inv4-wheel { height: 260px; }
+  .inv4-side .inv4-card { display: none; }
+  .inv4-pile { height: 300px; }
+  .inv4 { padding-bottom: 300px; }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .desk2 .deskicon:nth-child(n + 13) { display: none; }
+  .p01-side { gap: 10px; }
+  .b2-huge { font-size: clamp(60px, 11vw, 120px); }
+}

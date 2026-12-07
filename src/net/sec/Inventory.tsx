@@ -181,7 +181,7 @@ function ToolsHead() {
                 className="inv6-ch"
                 initial={reduced ? false : { y: '110%', opacity: 0 }}
                 whileInView={{ y: '0%', opacity: 1 }}
-                viewport={{ once: false, amount: 0.6 }}
+                viewport={{ once: false, amount: 0.2 }}
                 transition={{ duration: 0.45, delay: li * 0.35 + i * 0.03, ease: [0.2, 1.2, 0.3, 1] }}
               >
                 {c === ' ' ? '\u00a0' : c}
@@ -223,6 +223,7 @@ export function Inventory() {
     sfx('select')
   }
   const idx = Math.max(0, TOOLS.findIndex((x) => x.id === sel))
+  const narrow = typeof window !== 'undefined' && window.matchMedia('(max-width: 760px)').matches
   return (
     <section id="inventory" ref={wrap} className="net-sec inv4">
       <div className="inv4-pile">
@@ -244,7 +245,7 @@ export function Inventory() {
             )}
             textColor="#8b90d8"
             activeColor="#d7ff3a"
-            fontSize={3.6}
+            fontSize={narrow ? 1.7 : 3.6}
             spacing={1.5}
             tilt={9}
             blur={1.2}
