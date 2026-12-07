@@ -423,3 +423,35 @@
 .ward2-story { max-width: 1200px; margin: clamp(48px, 8vw, 120px) 0 0; font: 500 clamp(30px, 4.6vw, 76px)/1.12 var(--font-ui); letter-spacing: -0.035em; color: #111; text-wrap: pretty; }
 .ward2-pic { display: inline-block; height: 0.9em; width: 1.55em; object-fit: cover; vertical-align: -0.08em; margin: 0 0.12em; border-radius: 0.14em; background: #fff; box-shadow: 0 0 0 1px #0001; }
 .ward2-word { display: inline; }
+
+/* round 6: shorter tools section, fits one screen */
+.inv4 { padding-block: clamp(36px, 6vh, 64px) clamp(16px, 3vh, 32px); }
+.inv4-head { margin-bottom: 0; }
+.inv4-head .sec-title { font-size: clamp(30px, 3.4vw, 56px); }
+.inv4-stage { height: clamp(380px, 52vh, 540px); margin-bottom: 0; }
+.inv4-wheel { height: 82%; margin-top: 3%; }
+.inv4-card { top: 10%; }
+.inv4-card .inv3-name { font-size: clamp(34px, 4vw, 68px); }
+.inv4-card .inv3-big { width: 72px; height: 72px; }
+@media (max-width: 760px) { .inv4-stage { height: 520px; } }
+
+/* round 6: wardrobe closing text, full width, written by the scroll */
+.ward2-outro { margin: clamp(60px, 10vw, 140px) calc(-1 * clamp(16px, 5vw, 72px)) 0; padding: 0 clamp(16px, 3vw, 40px) clamp(40px, 8vh, 90px); overflow: clip; }
+.ward2-otitle { display: grid; margin: 0 0 clamp(24px, 4vw, 56px); font-size: clamp(60px, 12.5vw, 230px); line-height: 0.84; color: #111; }
+.ward2-otitle span { display: block; white-space: nowrap; }
+.ward2-otitle .r { justify-self: end; color: var(--os-desk); }
+.ward2-outro .ward2-story { max-width: none; margin: 0; font: 500 clamp(30px, 4.4vw, 84px)/1.1 var(--font-ui); letter-spacing: -0.04em; }
+.ward2-outro .ward2-pic { height: 0.92em; width: 1.6em; border-radius: 0.16em; image-rendering: pixelated; background: #111; box-shadow: none; transform-origin: center; }
+.ward2-outro .ward2-soon { margin: clamp(28px, 5vw, 64px) 0 0; font-size: clamp(14px, 1.4vw, 20px); color: #e0156b; text-align: right; }
+
+/* round 6: contact polish */
+.conn { position: relative; min-height: calc(100svh - 140px); overflow: clip; isolation: isolate; }
+.conn-ascii { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+.conn-title { text-shadow: 6px 6px 0 var(--os-desk); letter-spacing: -0.02em; }
+.conn-ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+.conn-ctas .gel { height: 52px; padding: 0 26px; font-size: 13px; }
+.conn-ctas .conn-wa { margin: 0; color: #06240f; }
+.conn-grid { gap: 14px; }
+.conn-win { transition: transform .2s var(--ease-os), box-shadow .2s; }
+.conn-win:hover { transform: translate(-4px, -4px); box-shadow: 6px 6px 0 var(--os-lime); }
+.conn-row .mono { display: block; max-width: 30ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

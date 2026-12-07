@@ -142,6 +142,13 @@ export const WARDROBE = {
     en: "I love fashion. I like to think of clothes as another surface to design, another way of building an identity and a way of communicating without saying a word. Sometimes I'm behind a screen designing a T-shirt; other times, in front of a mirror trying to make a whole look make sense. Between references, silhouettes, colors and garments, I find one more space to play with my creativity. If you ever catch me working as a stylist, don't be surprised.",
   } as L,
   soon: { en: 'New skins coming soon.', es: 'Nuevas skins muy pronto.' } as L,
+  /** Closing block after the rack: the user's "ALL TERRAIN" text mixed with the fashion story. */
+  outroTitle: { en: ['ALL TERRAIN.', 'NO DRESS CODE.'], es: ['ALL TERRAIN.', 'NO DRESS CODE.'] },
+  outro: {
+    es: 'Amo la moda. Para mí la ropa es otra superficie para diseñar y una forma de comunicar sin decir una palabra. Me muevo entre la montaña, el asfalto y cualquier lugar al que me lleve la curiosidad. Me gusta la ropa que tiene personalidad, las siluetas inesperadas y las prendas que cuentan algo sin necesidad de hablar. A veces estoy detrás de una pantalla diseñando una camiseta; otras, frente a un espejo intentando que todo un look tenga sentido. Todavía queda mucho por diseñar, mucho por vestir y demasiado mundo por recorrer.',
+    en: "I love fashion. To me, clothes are another surface to design and a way of communicating without saying a word. I move between the mountain, the asphalt and anywhere curiosity takes me. I like clothes with personality, unexpected silhouettes and garments that say something without needing to speak. Sometimes I'm behind a screen designing a T-shirt; other times, in front of a mirror trying to make a whole look make sense. There's still a lot left to design, a lot left to wear and way too much world left to explore.",
+  } as L,
+  outroEnd: { en: 'More garments. More adventures. Coming soon.', es: 'Más prendas. Más aventuras. Muy pronto.' } as L,
   phrases: [
     { en: 'Not all my files are digital.', es: 'No todos mis archivos son digitales.' },
     { en: 'My creativity has a dress code.', es: 'Mi creatividad tiene dress code.' },

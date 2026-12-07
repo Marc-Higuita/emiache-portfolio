@@ -10,8 +10,56 @@ import { SectionHead, useNear } from './shared'
 
 const WardrobeScene = lazy(() => import('../../three/WardrobeScene'))
 
-/** Garment pictures set between the words of the fashion story. */
-const STORY_PICS = ['/ropa/kits/cyc-front.webp', '/ropa/kits/gk-pink-front.webp', '/ropa/kits/dt-front.webp', '/ropa/kits/retro-front.webp', '/ropa/kits/gk-purple-front.webp', '/ropa/kits/cyclist-art.webp', '/ropa/kits/higuita-crest.webp', '/ropa/kits/retro-back.webp']
+/** The user's own photos and product picks, baked as pixel duotones (never shown as is). */
+const LIFE = Array.from({ length: 13 }, (_, i) => `/ropa/life/l${String(i + 1).padStart(2, '0')}.webp`)
+
+/** A word of the closing text: lights up with the scroll, and dims again when scrolling back up. */
+function OutroWord({ w, p, a, pic }: { w: string; p: MotionValue<number>; a: number; pic: string | null }) {
+  const d = 0.04
+  const opacity = useTransform(p, [a - d, a], [0.12, 1])
+  const scale = useTransform(p, [a - d * 1.5, a], [0.2, 1])
+  const rotate = useTransform(p, [a - d * 1.5, a], [-14, 0])
+  return (
+    <span>
+      {pic && <motion.img className="ward2-pic" src={pic} alt="" loading="lazy" style={{ scale, rotate, opacity }} />}
+      <motion.span className="ward2-word" style={{ opacity }}>
+        {w}
+      </motion.span>{' '}
+    </span>
+  )
+}
+
+/** Closing block after the rack: big title sliding in, then the text written by the scroll, both ways. */
+function Outro() {
+  const t = useT()
+  const lang = useLang()
+  const reduced = useReducedMotion()
+  const ref = useRef<HTMLDivElement>(null)
+  const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start 85%', 'end 75%'] })
+  const xl = useTransform(p, [0, 0.22], ['-40%', '0%'])
+  const xr = useTransform(p, [0, 0.22], ['40%', '0%'])
+  const words = t(WARDROBE.outro).split(' ')
+  const n = words.length
+  const endO = useTransform(p, [0.9, 1], [0, 1])
+  return (
+    <div ref={ref} className="ward2-outro" aria-label={`${WARDROBE.outroTitle[lang].join(' ')} ${t(WARDROBE.outro)} ${t(WARDROBE.outroEnd)}`}>
+      <h3 className="ward2-otitle game" aria-hidden="true">
+        <motion.span style={reduced ? undefined : { x: xl }}>{WARDROBE.outroTitle[lang][0]}</motion.span>
+        <motion.span className="r" style={reduced ? undefined : { x: xr }}>{WARDROBE.outroTitle[lang][1]}</motion.span>
+      </h3>
+      <p className="ward2-story" aria-hidden="true">
+        {words.map((w, k) => {
+          const pic = k > 0 && k % 7 === 3 && k < n - 2 ? LIFE[Math.floor(k / 7) % LIFE.length] : null
+          const a = reduced ? 0 : 0.2 + (k / n) * 0.68
+          return <OutroWord key={k} w={w} p={p} a={a} pic={pic} />
+        })}
+      </p>
+      <motion.p className="px ward2-soon" aria-hidden="true" style={reduced ? undefined : { opacity: endO }}>
+        {t(WARDROBE.outroEnd)}
+      </motion.p>
+    </div>
+  )
+}
 
 /** One line of the intro: fades and slides in for its slice of the scroll, then leaves. */
 function Line({ text, p, a, b, k }: { text: string; p: MotionValue<number>; a: number; b: number; k: number }) {
@@ -189,39 +237,7 @@ export function Wardrobe() {
       </div>
       </div>
       </div>
-      <p className="ward2-story" aria-label={t(WARDROBE.story)}>
-        {t(WARDROBE.story)
-          .split(' ')
-          .map((w, k, all) => {
-            const pic = k > 0 && k % 9 === 2 && k < all.length - 2 ? STORY_PICS[Math.floor(k / 9) % STORY_PICS.length] : null
-            return (
-              <span key={k} aria-hidden="true">
-                {pic && (
-                  <motion.img
-                    className="ward2-pic"
-                    src={pic}
-                    alt=""
-                    loading="lazy"
-                    initial={reduced ? false : { scale: 0.4, opacity: 0, rotate: -8 }}
-                    whileInView={{ scale: 1, opacity: 1, rotate: 0 }}
-                    viewport={{ once: true, margin: '-10% 0px' }}
-                    transition={{ duration: 0.5, ease: [0.2, 1.3, 0.3, 1] }}
-                  />
-                )}
-                <motion.span
-                  className="ward2-word"
-                  initial={reduced ? false : { opacity: 0.15 }}
-                  whileInView={{ opacity: 1 }}
-                  viewport={{ once: true, margin: '-25% 0px' }}
-                  transition={{ duration: 0.4 }}
-                >
-                  {w}
-                </motion.span>{' '}
-              </span>
-            )
-          })}
-      </p>
-      <p className="px ward2-soon">{t(WARDROBE.soon)}</p>
+      <Outro />
     </section>
   )
 }

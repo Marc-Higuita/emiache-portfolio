@@ -6,6 +6,7 @@ import { CLOSING } from '../copy'
 import { Glyph } from '../Glyph'
 import { icon } from '../Window'
 import { useCycle } from './shared'
+import { AsciiField } from '../AsciiField'
 
 const ICON: Record<string, string> = {
   Instagram: 'social-instagram',
@@ -26,12 +27,14 @@ export function Connections() {
   const links = [{ name: 'Email', url: `mailto:${CONTACT_EMAIL}` }, { name: 'WhatsApp', url: '#whatsapp' }, ...SOCIALS.filter((s) => s.url)]
   return (
     <section id="message" className="net-sec conn">
+      <AsciiField className="conn-ascii" color="#d7ff3a" opacity={0.06} cell={16} reduced={reduced} />
       <div className="conn-head">
         <p className="px sec-kicker">
           <span className="sec-n">07</span> {t({ en: 'External Connections', es: 'Conexiones externas' })}
         </p>
         <h2 className="conn-title game">{t(CLOSING.title)}</h2>
         <p className="conn-body">{t(CLOSING.body)}</p>
+        <div className="conn-ctas">
         <a className="gel conn-hi" href={`mailto:${CONTACT_EMAIL}`} onClick={() => sfx('confirm')}>
           <img src={icon('mail', 'gel')} alt="" /> {t(CLOSING.hi)}
         </a>
@@ -45,6 +48,7 @@ export function Connections() {
         >
           <img src={icon('social-whatsapp', 'gel')} alt="" /> WhatsApp
         </button>
+        </div>
       </div>
       <div className="conn-grid">
         <p className="px conn-sub">{t({ en: 'Add me to your network.', es: 'Agrégame a tu red.' })}</p>
@@ -55,8 +59,8 @@ export function Connections() {
             target={l.url.startsWith('mailto:') || l.url.startsWith('#') ? undefined : '_blank'}
             rel="noreferrer"
             className="win conn-win"
-            initial={reduced ? false : { opacity: 0, y: 20, rotate: i % 2 ? 2 : -2 }}
-            whileInView={{ opacity: 1, y: 0, rotate: i % 2 ? 1 : -1 }}
+            initial={reduced ? false : { opacity: 0, x: 40 }}
+            whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.4, delay: i * 0.07 }}
             onMouseEnter={() => sfx('hover')}
