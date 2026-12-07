@@ -1,4 +1,4 @@
-import { lazy, Suspense, useRef, useState } from 'react'
+import { lazy, Suspense } from 'react'
 import { motion } from 'framer-motion'
 import { useLang, useT } from '../../lib/i18n'
 import { useReducedMotion } from '../../lib/prefs'
@@ -43,43 +43,6 @@ const S = {
   },
 }
 
-/** Paper cut-outs you can drag around: a tiny version of the collage table. */
-const CUTS = [
-  { txt: 'RECORTAR', bg: RED, fg: PAPER, x: '8%', y: '12%', r: -8, shape: 'polygon(0 8%,100% 0,96% 100%,4% 92%)' },
-  { txt: 'reflejar', bg: GOLD, fg: INK, x: '52%', y: '6%', r: 6, shape: 'ellipse(50% 46% at 50% 50%)' },
-  { txt: 'ORDENAR', bg: INK, fg: PAPER, x: '30%', y: '58%', r: 3, shape: 'polygon(6% 0,100% 10%,92% 100%,0 86%)' },
-  { txt: '', bg: '#3c5aa8', fg: PAPER, x: '72%', y: '52%', r: -14, shape: 'polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)' },
-  { txt: 'todos somos un collage', bg: PAPER, fg: INK, x: '12%', y: '78%', r: -3, shape: 'polygon(0 0,100% 6%,98% 100%,2% 94%)' },
-]
-
-function CollageTable() {
-  const box = useRef<HTMLDivElement>(null)
-  const [top, setTop] = useState(0)
-  const [z, setZ] = useState(CUTS.map((_, i) => i))
-  return (
-    <div ref={box} className="relative h-[420px] overflow-hidden rounded-3xl md:h-[520px]" style={{ background: '#d8ccb6', boxShadow: 'inset 0 0 80px rgba(0,0,0,.18)' }}>
-      <div className="absolute inset-6 rounded-xl bg-[#f7f2e8] shadow-xl" />
-      {CUTS.map((c, i) => (
-        <motion.div
-          key={c.txt}
-          drag
-          dragConstraints={box}
-          dragMomentum={false}
-          whileDrag={{ scale: 1.08, rotate: c.r + 4 }}
-          onPointerDown={() => {
-            setTop((t) => t + 1)
-            setZ((old) => old.map((v, k) => (k === i ? top + CUTS.length : v)))
-          }}
-          className="absolute cursor-grab touch-none px-8 py-6 text-2xl font-black tracking-tight select-none active:cursor-grabbing md:text-4xl"
-          style={{ left: c.x, top: c.y, rotate: c.r, background: c.bg, color: c.fg, clipPath: c.shape, zIndex: z[i], filter: 'drop-shadow(0 6px 8px rgba(0,0,0,.25))' }}
-        >
-          {c.txt}
-        </motion.div>
-      ))}
-    </div>
-  )
-}
-
 function Poster() {
   const t = useT()
   return (
@@ -115,8 +78,8 @@ function MemoryWall({ beats, reduced }: { beats: string[]; reduced: boolean }) {
           whileInView={{ opacity: 1, y: 0, rotate: SCRAPS[i % 5].r }}
           viewport={{ once: true, margin: '-12% 0px' }}
           transition={{ type: 'spring', stiffness: 70, damping: 15 }}
-          className="relative w-full px-7 pt-9 pb-7 md:w-[78%] md:px-10"
-          style={{ marginLeft: `min(${SCRAPS[i % 5].x}, 22%)`, background: SCRAPS[i % 5].bg, color: INK, clipPath: 'polygon(0 2%,6% 0,40% 3%,70% 0,100% 2%,99% 60%,100% 98%,60% 100%,30% 97%,0 100%,1% 40%)', filter: 'drop-shadow(0 10px 14px rgba(0,0,0,.25))' }}
+          className="relative w-full px-5 pt-9 pb-7 md:ml-[var(--mx)] md:w-[78%] md:px-10"
+          style={{ ['--mx' as string]: `min(${SCRAPS[i % 5].x}, 22%)`, background: SCRAPS[i % 5].bg, color: INK, clipPath: 'polygon(0 2%,6% 0,40% 3%,70% 0,100% 2%,99% 60%,100% 98%,60% 100%,30% 97%,0 100%,1% 40%)', filter: 'drop-shadow(0 10px 14px rgba(0,0,0,.25))' }}
         >
           <span className="absolute -top-1 left-1/2 h-6 w-24 -translate-x-1/2 rotate-[-3deg] bg-[#f4e9b8]/80" aria-hidden />
           <span className="font-mono text-xs tracking-widest opacity-50">{String(i + 1).padStart(2, '0')} / {String(beats.length).padStart(2, '0')}</span>
@@ -190,20 +153,6 @@ export default function Abraxas() {
           <p className="label opacity-60">{t(S.credits)}</p>
         </div>
         <MemoryWall beats={beats} reduced={reduced} />
-        <p className="relative mt-16 text-center text-3xl font-black uppercase tracking-tight md:text-5xl" style={{ color: GOLD }}>
-          {t(f.micro[3])}
-        </p>
-      </section>
-
-      {/* LEAVE YOUR MARK: the collage table */}
-      <section className="px-4 py-20 md:px-6">
-        <div className="mx-auto max-w-5xl">
-          <h2 className="text-[clamp(2.4rem,6vw,5.5rem)] leading-[0.9] font-black tracking-tighter uppercase">{t(f.micro[3])}</h2>
-          <p className="label mt-3 mb-6 flex items-center gap-2 opacity-60">
-            <Glyph name="move" size={10} /> {t(S.play)}
-          </p>
-          <CollageTable />
-        </div>
       </section>
 
       {/* TERMINAL */}
