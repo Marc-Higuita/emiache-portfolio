@@ -187,13 +187,10 @@ export function Inventory() {
   const idx = Math.max(0, TOOLS.findIndex((x) => x.id === sel))
   return (
     <section id="inventory" ref={wrap} className="net-sec inv4">
-      <SectionHead n="02" kicker={TOOLBOX.kicker} title={TOOLBOX.title} className="inv4-head">
-        <p className="sec-body">{t(TOOLBOX.body)}</p>
-      </SectionHead>
-      <div className="inv4-stage">
-        <div className="inv4-pile">
-          <SkillPile tags={tags} hot={hot} active={near} reduced={reduced} kick={kick} />
-        </div>
+      <div className="inv4-pile">
+        <SkillPile tags={tags} hot={hot} active={near} reduced={reduced} kick={kick} />
+      </div>
+      <div className="inv4-grid">
         <div className="inv4-wheel">
           <OptionWheel
             items={TOOLS}
@@ -219,20 +216,25 @@ export function Inventory() {
             smoothing={170}
           />
         </div>
-        {tool && (
-          <div className="inv4-card" aria-live="polite">
-            <img className="inv3-big" src={icon(tool.ico)} alt="" key={tool.id} />
-            <p className="inv3-name">{tool.name}</p>
-            {tool.adobe && <p className="inv3-badge mono">ADOBE · 8+ {t({ en: 'YEARS', es: 'AÑOS' })}</p>}
-            <p className="inv3-count mono">
-              {idx + 1} / {TOOLS.length} · {t({ en: 'spin the list: its skills fall in', es: 'gira la lista: sus habilidades caen' })}
-            </p>
-          </div>
-        )}
-        <p className="inv4-status mono" aria-hidden="true">
-          <span>skills.bin · {tags.length} {t({ en: 'skills', es: 'habilidades' })}</span>
-          <span>{t(TOOLBOX.installing)}</span>
-        </p>
+        <div className="inv4-side">
+          <SectionHead n="02" kicker={TOOLBOX.kicker} title={TOOLBOX.title} className="inv4-head">
+            <p className="sec-body">{t(TOOLBOX.body)}</p>
+          </SectionHead>
+          {tool && (
+            <div className="inv4-card" aria-live="polite">
+              <img className="inv3-big" src={icon(tool.ico)} alt="" key={tool.id} />
+              <p className="inv3-name">{tool.name}</p>
+              {tool.adobe && <p className="inv3-badge mono">ADOBE · 8+ {t({ en: 'YEARS', es: 'AÑOS' })}</p>}
+              <p className="inv3-count mono">
+                {idx + 1} / {TOOLS.length} · {t({ en: 'spin the list: its skills fall in', es: 'gira la lista: sus habilidades caen' })}
+              </p>
+            </div>
+          )}
+          <p className="inv4-status mono" aria-hidden="true">
+            <span>skills.bin · {tags.length} {t({ en: 'skills', es: 'habilidades' })}</span>
+            <span>{t(TOOLBOX.installing)}</span>
+          </p>
+        </div>
       </div>
     </section>
   )

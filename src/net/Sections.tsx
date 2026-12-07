@@ -10,6 +10,7 @@ export function NetworkSections() {
   return (
     <>
       <Inventory />
+      <div className="inv4-hold" aria-hidden="true" />
       <World />
       <Stickers />
       <Files />
