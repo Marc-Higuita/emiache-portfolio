@@ -223,7 +223,7 @@ export default function PelotonSync() {
       <section id="pc" className="relative px-4 pt-16 md:px-6" style={{ background: `radial-gradient(80% 60% at 50% 60%, #eaffa6 0%, ${PAPER} 70%)` }}>
         <h2 className="text-[clamp(2.4rem,6vw,5.5rem)] leading-[0.9] font-black tracking-tighter">{t(f.micro[4])}</h2>
         <p className="mt-2 max-w-md opacity-70">{t(S.tryBody)}</p>
-        <div className="h-[78vh] min-h-[520px]">
+        <div className="h-[88vh] min-h-[560px]">
           <Suspense fallback={null}>
             <DeviceScene url={URL} poster={<Poster />} accent={VOLT} visitLabel={t(f.link!.label)} powerLabel={t(S.power)} reduced={reduced} />
           </Suspense>

@@ -15,9 +15,9 @@ function Fit({ narrow }: { narrow: boolean }) {
   const { camera, size } = useThree()
   useEffect(() => {
     const a = size.width / size.height
-    const d = a < 0.8 ? 1.95 : a < 1.2 ? 1.4 : 1.08
-    camera.position.set(0, DESK_Y + 0.36, d)
-    camera.lookAt(0, DESK_Y + 0.2, 0)
+    const d = a < 0.8 ? 2.4 : a < 1.2 ? 1.75 : 1.4
+    camera.position.set(0, DESK_Y + 0.42, d)
+    camera.lookAt(0, DESK_Y + 0.17, 0)
     camera.updateProjectionMatrix()
   }, [camera, size, narrow])
   return null
@@ -78,7 +78,8 @@ export default function DeviceScene(props: Props) {
   const [on, setOn] = useState(false)
   const screen = useRef<HTMLDivElement>(null)
   return (
-    <div className="relative h-full w-full">
+    <div className="flex h-full w-full flex-col">
+      <div className="relative min-h-0 flex-1">
       <Canvas dpr={[1, 2]} camera={{ fov: 34 }} gl={{ alpha: true }} aria-label="3D terminal">
         <hemisphereLight args={['#ffffff', '#6b665e', 1.5]} />
         <directionalLight position={[2, 4, 3]} intensity={2} />
@@ -95,7 +96,8 @@ export default function DeviceScene(props: Props) {
           </button>
         )}
       </div>
-      <div className="absolute right-0 bottom-6 left-0 flex flex-wrap justify-center gap-2">
+      </div>
+      <div className="flex flex-none flex-wrap justify-center gap-2 pt-3 pb-20">
         <a href={props.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full px-6 py-3 font-bold shadow-[0_6px_0_rgba(0,0,0,0.35)] transition-transform active:translate-y-1 active:shadow-none" style={{ background: props.accent, color: '#111' }}>
           {props.visitLabel} <Glyph name="ext" size={14} />
         </a>
