@@ -464,9 +464,28 @@ function AboutLayer({
   const lang = useLang();
   const bar = useTransform(p, [0, 1], ["0%", "100%"]);
   const [beat, setBeat] = useState(0);
-  useMotionValueEvent(p, "change", (v) =>
-    setBeat(Math.min(MOMENTS.length - 1, Math.floor(v * MOMENTS.length + 0.02))),
-  );
+  const textRef = useRef<HTMLDivElement>(null);
+  const [narrow, setNarrow] = useState(() => typeof window !== "undefined" && matchMedia("(max-width: 1100px)").matches);
+  useEffect(() => {
+    const mq = matchMedia("(max-width: 1100px)");
+    const on = () => setNarrow(mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  useMotionValueEvent(p, "change", (v) => {
+    if (!narrow) setBeat(Math.min(MOMENTS.length - 1, Math.floor(v * MOMENTS.length + 0.02)));
+  });
+  // phones and tablets: the model stays pinned and each text block that scrolls over it drives the beat
+  useEffect(() => {
+    if (!narrow || !textRef.current) return;
+    const els = [...textRef.current.querySelectorAll<HTMLElement>(".beat2")];
+    const io = new IntersectionObserver(
+      (es) => es.forEach((e) => e.isIntersecting && setBeat(els.indexOf(e.target as HTMLElement))),
+      { rootMargin: "-45% 0px -45% 0px" },
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [narrow]);
   const words = MOMENTS.map((m, i) =>
     i === 0
       ? ["5 FT", "10 FT", "EMIACHE"]
@@ -507,7 +526,7 @@ function AboutLayer({
           <BioScene beat={beat} active={active} reduced={reduced} />
         </SceneSlot>
       </div>
-      <div className="bio2-text">
+      <div className="bio2-text" ref={textRef}>
         {MOMENTS.map((m, i) => (
           <Beat key={m.id} m={m} i={i} p={p} reduced={reduced} />
         ))}

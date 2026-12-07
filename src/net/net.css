@@ -938,3 +938,13 @@
   .p01-side .win-body, .p01-side .win > div:not(.win-title) { padding: 6px; }
   .mode2 { min-height: 0; }
 }
+
+/* round 10: phones/tablets about-me told like the wardrobe: model pinned, text scrolls over it */
+@media (max-width: 1100px) {
+  .bio2 { padding: 0 0 40px; overflow: clip; }
+  .bio2-meta { position: sticky; top: 44px; z-index: 4; padding: 10px 16px; margin: 0; }
+  .bio2-scene { position: sticky; top: 80px; height: calc(100svh - 140px); z-index: 1; }
+  .bio2-text { position: relative; z-index: 2; margin-top: calc(-100svh + 140px); gap: 0; padding: 0 16px; }
+  .bio2-text .beat2 { min-height: 100svh; display: grid; align-content: end; padding: 0 0 18svh; background: linear-gradient(to bottom, transparent 40%, color-mix(in srgb, var(--bg) 85%, transparent) 62%); box-shadow: none; }
+  .bio2-text .beat2:first-child { min-height: calc(100svh - 140px); }
+}
