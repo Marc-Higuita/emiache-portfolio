@@ -286,7 +286,7 @@ const Rig = forwardRef<PlaygroundApi, Props>(function Rig({ stickers, stuck, onS
 function Fit() {
   const { camera, size } = useThree()
   const a = size.width / size.height
-  camera.position.set(0, 0.3, a < 0.8 ? 5.3 : 4.2)
+  camera.position.set(0, 0.3, a < 0.8 ? 6.6 : 5.6)
   camera.lookAt(0, 0.05, 0)
   return null
 }

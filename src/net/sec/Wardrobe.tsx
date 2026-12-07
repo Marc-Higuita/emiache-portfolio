@@ -35,7 +35,7 @@ function Outro() {
   const lang = useLang()
   const reduced = useReducedMotion()
   const ref = useRef<HTMLDivElement>(null)
-  const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start 85%', 'end 75%'] })
+  const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start 80%', 'end 30%'] })
   const xl = useTransform(p, [0, 0.22], ['-40%', '0%'])
   const xr = useTransform(p, [0, 0.22], ['40%', '0%'])
   const words = t(WARDROBE.outro).split(' ')

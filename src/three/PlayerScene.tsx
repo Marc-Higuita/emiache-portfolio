@@ -332,11 +332,11 @@ function Platform() {
   return (
     <group position={[0, -0.815, 0]} rotation={[-Math.PI / 2, 0, 0]}>
       <mesh>
-        <circleGeometry args={[0.62, 48]} />
+        <circleGeometry args={[0.42, 48]} />
         <meshBasicMaterial map={tex} transparent depthWrite={false} toneMapped={false} />
       </mesh>
       <mesh ref={ring}>
-        <ringGeometry args={[0.58, 0.6, 64, 1, 0, Math.PI * 1.6]} />
+        <ringGeometry args={[0.39, 0.405, 64, 1, 0, Math.PI * 1.6]} />
         <meshBasicMaterial color="#d7ff3a" transparent opacity={0.9} toneMapped={false} />
       </mesh>
     </group>

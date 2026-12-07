@@ -488,3 +488,32 @@
 }
 .inv4-pile { inset: auto 0 52px; height: 32%; }
 @media (max-width: 760px) { .inv4-pile { height: 420px; inset: auto 0 0; } }
+
+/* round 7: contact as a terminal window with the ASCII portrait */
+.conn2 { display: grid; place-items: center; padding-block: clamp(48px, 8vh, 96px); }
+.conn2-term { position: relative; width: min(1280px, 100%); padding: 3px; background: #c9ccd8; box-shadow: 10px 10px 0 var(--os-desk); }
+.conn2-term > .win-title { height: 28px; font-size: 13px; gap: 8px; }
+.conn2-term > .win-title .t { flex: 1; }
+.conn2-dots { display: flex; gap: 5px; }
+.conn2-dots i { width: 14px; height: 14px; background: #c9ccd8; box-shadow: var(--bevel-out, inset -1px -1px #555, inset 1px 1px #fff); }
+.conn2-body { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(20px, 3vw, 48px); background: #05072a; padding: clamp(18px, 3vw, 44px); box-shadow: inset 2px 2px 0 #000a; background-image: repeating-linear-gradient(0deg, #ffffff06 0 1px, transparent 1px 3px); }
+.conn2-ascii { margin: 0; align-self: center; justify-self: center; font: 700 clamp(9px, 0.95vw, 15px)/1.05 var(--font-mono, ui-monospace, monospace); color: var(--os-lime); text-shadow: 0 0 8px #d7ff3a66; white-space: pre; }
+.conn2-main { display: grid; gap: 14px; align-content: start; }
+.conn2-main .sec-kicker { justify-self: start; margin: 0; }
+.conn2-cmd { margin: 0; color: #8ea4ff; font-size: 13px; }
+.conn2-title { font-size: clamp(48px, 6.4vw, 118px); line-height: 0.88; margin: 4px 0 0; }
+.conn2 .conn-body { margin: 0; }
+.conn2 .conn-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.conn2-caret { color: var(--os-lime); animation: caret 1s steps(1) infinite; }
+@keyframes caret { 50% { opacity: 0; } }
+@media (max-width: 900px) {
+  .conn2-body { grid-template-columns: 1fr; }
+  .conn2-ascii { font-size: 8px; }
+  .conn2 .conn-grid { grid-template-columns: 1fr; }
+}
+.conn2 { display: block; }
+.conn2-term { margin: 0 auto; width: 100%; max-width: 1320px; }
+.conn2-w { white-space: nowrap; }
+.conn2-ascii { font-size: clamp(7px, 0.68vw, 11px); }
+.conn2-main { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.conn2 .conn-win { min-width: 0; }
