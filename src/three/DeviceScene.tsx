@@ -78,7 +78,8 @@ function Setup({ screen, reduced }: { screen: RefObject<HTMLDivElement | null>; 
  * scrubbed by scroll), lands next to the computer, then idles. Tap him for a random emote.
  */
 const FUN = ['Saludo', 'Floss', 'Dab', 'Spin 360', 'Take the L', 'Player Select']
-function Guest({ wrap, reduced }: { wrap: RefObject<HTMLDivElement | null>; reduced: boolean }) {
+export function Guest({ reduced, y = DESK_Y, at = [-0.38, 0.12], scale = 0.2, turn = 0.35 }: { reduced: boolean; y?: number; at?: [number, number]; scale?: number; turn?: number }) {
+  const gl = useThree((s) => s.gl)
   const { scene, animations } = useGLTF('/models/emiache.glb')
   const body = useMemo(() => cloneSkinned(scene), [scene])
   const mixer = useMemo(() => new THREE.AnimationMixer(body), [body])
@@ -113,15 +114,13 @@ function Guest({ wrap, reduced }: { wrap: RefObject<HTMLDivElement | null>; redu
     }
   }, [act, body, mixer])
   useFrame((_, dt) => {
-    const el = wrap.current
-    if (!el) return
-    const r = el.getBoundingClientRect()
+    const r = gl.domElement.getBoundingClientRect()
     const vh = innerHeight
     // 0 when the desk's top enters the screen, 1 once the desk sits in the middle
     const p = reduced ? 1 : THREE.MathUtils.clamp((vh - r.top) / (vh * 0.5 + r.height * 0.5), 0, 1)
     const fallT = THREE.MathUtils.smootherstep(p, 0, 0.85)
-    g.current.position.y = DESK_Y + (1 - fallT) * 1.6
-    g.current.rotation.y = (1 - fallT) * 2.4 + 0.35
+    g.current.position.y = y + (1 - fallT) * 8 * scale
+    g.current.rotation.y = (1 - fallT) * 2.4 + turn
     const s = st.current
     if (p < 0.85) {
       if (s.landed) {
@@ -163,7 +162,7 @@ function Guest({ wrap, reduced }: { wrap: RefObject<HTMLDivElement | null>; redu
     s.fun = a
   }
   return (
-    <group ref={g} position={[-0.38, DESK_Y + 1.6, 0.12]} scale={0.2} onClick={(e) => { e.stopPropagation(); emote() }}>
+    <group ref={g} position={[at[0], y + 8 * scale, at[1]]} scale={scale} onClick={(e) => { e.stopPropagation(); emote() }}>
       <primitive object={body} />
     </group>
   )
@@ -183,10 +182,9 @@ type Props = {
 export default function DeviceScene(props: Props) {
   const [on, setOn] = useState(false)
   const screen = useRef<HTMLDivElement>(null)
-  const wrapRef = useRef<HTMLDivElement>(null)
   return (
     <div className="flex h-full w-full flex-col">
-      <div ref={wrapRef} className="relative min-h-0 flex-1">
+      <div className="relative min-h-0 flex-1">
       <Canvas dpr={[1, 2]} camera={{ fov: 34 }} gl={{ alpha: true }} aria-label="3D terminal">
         <hemisphereLight args={['#ffffff', '#6b665e', 1.5]} />
         <directionalLight position={[2, 4, 3]} intensity={2} />
@@ -194,7 +192,7 @@ export default function DeviceScene(props: Props) {
         <Setup screen={screen} reduced={!!props.reduced} />
         {props.guest && (
           <Suspense fallback={null}>
-            <Guest wrap={wrapRef} reduced={!!props.reduced} />
+            <Guest reduced={!!props.reduced} />
           </Suspense>
         )}
         <ContactShadows position={[0, 0, 0]} opacity={0.35} scale={4} blur={2.4} far={1} />

@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { Guest } from './DeviceScene'
 import { Canvas, useFrame, useLoader, type ThreeEvent } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
@@ -132,6 +133,9 @@ function LookAt() {
   return null
 }
 
+// top of Mesa.glb's board at the table's scale (board at 0.744, scaled 7.4, moved down 5.54)
+const TOP_Y = 0.744 * 7.4 - 5.54
+
 export default function CardTable({
   rollId,
   onResult,
@@ -147,6 +151,7 @@ export default function CardTable({
   outcome?: Throw
 }) {
   const layers = 6
+  const reduced = typeof window !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
   return (
     <Canvas shadows dpr={[1, 2]} camera={{ position: [0, 4.4, 4.3], fov: 36 }} gl={{ alpha: true, antialias: true }} aria-label="Comuni table">
       <ambientLight intensity={0.85} />
@@ -158,6 +163,9 @@ export default function CardTable({
         <Deck key={c} cat={c} glow={glow === c} layers={layers} onPick={onPick} />
       ))}
       <TableDie rollId={rollId} layers={layers} onResult={onResult} outcome={outcome} />
+      <Suspense fallback={null}>
+        <Guest reduced={reduced} y={TOP_Y} at={[1.5, 1.95]} scale={1.1} turn={0.15} />
+      </Suspense>
 
     </Canvas>
   )

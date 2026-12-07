@@ -168,7 +168,7 @@ export default function Abraxas() {
         </div>
         <div className="h-[88vh] min-h-[560px]">
           <Suspense fallback={null}>
-            <DeviceScene url={URL} poster={<Poster />} accent={GOLD} visitLabel={t(f.link!.label)} powerLabel={t(S.power)} reduced={reduced} />
+            <DeviceScene guest url={URL} poster={<Poster />} accent={GOLD} visitLabel={t(f.link!.label)} powerLabel={t(S.power)} reduced={reduced} />
           </Suspense>
         </div>
       </section>
