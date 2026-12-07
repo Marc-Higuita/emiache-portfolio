@@ -187,7 +187,7 @@ export const SECTIONS: { id: string; label: L; icon: string }[] = [
 
 export const UIX = {
   skip: { en: 'Skip intro', es: 'Saltar intro' },
-  press: { en: 'Press start to connect.', es: 'Pulsa start para conectar.' },
+  press: { en: 'Click, tap or press Enter to connect.', es: 'Haz clic, toca la pantalla o presiona Enter para conectar.' },
   soundOn: { en: 'Unmute my world.', es: 'Enciende el sonido de mi mundo.' },
   soundOff: { en: 'Mute sound.', es: 'Silenciar.' },
   here: { en: 'You are here', es: 'Estás aquí' },

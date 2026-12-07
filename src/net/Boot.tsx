@@ -94,13 +94,6 @@ export function Boot({ onDone }: { onDone: () => void }) {
   const t = useT()
   const reduced = useReducedMotion()
   const { sound, setSound } = usePrefs()
-  const returning = useMemo(() => {
-    try {
-      return localStorage.getItem('emiache-visited') === '1'
-    } catch {
-      return false
-    }
-  }, [])
   const { p, failed, done, ascii } = useEssentialLoad()
   const [leaving, setLeaving] = useState(false)
   const lines = BOOT_LINES.filter((_, i) => p >= i / BOOT_LINES.length)
@@ -121,14 +114,6 @@ export function Boot({ onDone }: { onDone: () => void }) {
     },
     [leaving, onDone, reduced, sound],
   )
-
-  // short version for returning visitors: enter as soon as the essentials are in
-  useEffect(() => {
-    if (returning && done && !failed) {
-      const id = setTimeout(() => enter(), 350)
-      return () => clearTimeout(id)
-    }
-  }, [returning, done, failed, enter])
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
@@ -155,6 +140,8 @@ export function Boot({ onDone }: { onDone: () => void }) {
       initial={false}
       animate={leaving && !reduced ? { scaleY: [1, 0.004, 0.004], scaleX: [1, 1, 0], filter: ['brightness(1)', 'brightness(3)', 'brightness(4)'] } : {}}
       transition={{ duration: 0.65, times: [0, 0.55, 1], ease: 'easeIn' }}
+      onClick={() => done && enter()}
+      style={{ cursor: done ? 'pointer' : 'progress' }}
     >
       <div className="boot-grid">
         <div className="boot-left">
@@ -174,12 +161,12 @@ export function Boot({ onDone }: { onDone: () => void }) {
               </li>
             ))}
             {done && !failed && <li className="hi">{t({ en: 'You’ve got internet!', es: '¡Tienes internet!' })}</li>}
-            {failed && <li className="err">Connection lost. Try again.</li>}
+            {failed && <li className="err">{t({ en: 'Connection lost. Try again.', es: 'Se perdió la conexión. Intenta de nuevo.' })}</li>}
           </ul>
 
           <div className="boot-start">
             {done ? (
-              <button className="press" onClick={() => enter()} autoFocus>
+              <button className="press" onClick={(e) => { e.stopPropagation(); enter() }} autoFocus>
                 PRESS START
               </button>
             ) : (
@@ -187,9 +174,9 @@ export function Boot({ onDone }: { onDone: () => void }) {
             )}
             <p className="boot-hint">{t(UIX.press)}</p>
             <div className="boot-keys">
-              <span>[ENTER] {done ? 'connect' : '...'}</span>
-              <button onClick={() => enter()}>[ESC] {t(UIX.skip)}</button>
-              <button aria-pressed={sound} onClick={() => setSound(!sound)}>
+              <span>[ENTER] {done ? t({ en: 'connect', es: 'conectar' }) : '...'}</span>
+              <button onClick={(e) => { e.stopPropagation(); enter() }}>[ESC] {t(UIX.skip)}</button>
+              <button aria-pressed={sound} onClick={(e) => { e.stopPropagation(); setSound(!sound) }}>
                 <Glyph name={sound ? 'sound' : 'mute'} size={11} /> {sound ? t(UIX.soundOff) : t(UIX.soundOn)}
               </button>
             </div>
@@ -197,10 +184,10 @@ export function Boot({ onDone }: { onDone: () => void }) {
         </div>
         <div className="boot-right">
           <AssemblingAscii text={ascii} progress={reduced ? 1 : p * 1.05} reduced={reduced} />
-          <span className="boot-tag">{done ? 'Human detected' : 'Guest detected'}</span>
+          <span className="boot-tag">{done ? t({ en: 'Human detected', es: 'Humano detectado' }) : t({ en: 'Guest detected', es: 'Invitado detectado' })}</span>
         </div>
       </div>
-      <p className="boot-foot">© 2026 EMIACHE OS — hecho con estilo, píxeles y peces</p>
+      <p className="boot-foot">{t({ en: '© 2026 EMIACHE OS — made with style, pixels and fish', es: '© 2026 EMIACHE OS — hecho con estilo, píxeles y peces' })}</p>
     </motion.div>
   )
 }
