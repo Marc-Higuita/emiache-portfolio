@@ -236,6 +236,19 @@ function Explorer({ list, view, onOpen }: { list: Item[]; view: 'feed' | 'icons'
 }
 
 /** Full-screen "inside the computer" layer: dome, feed or file view over the page. */
+/** Tall screens: a bigger dome so the tiles fill the whole view with no empty edges. */
+function usePortrait() {
+  const q = '(max-aspect-ratio: 1/1)'
+  const [v, set] = useState(() => typeof window !== 'undefined' && matchMedia(q).matches)
+  useEffect(() => {
+    const m = matchMedia(q)
+    const h = () => set(m.matches)
+    m.addEventListener('change', h)
+    return () => m.removeEventListener('change', h)
+  }, [])
+  return v
+}
+
 function WorldOverlay({ mode, dir, setDir, list, onOpen, onClose, origin, reduced }: {
   mode: Mode | null
   setMode?: (m: Mode) => void
@@ -249,6 +262,7 @@ function WorldOverlay({ mode, dir, setDir, list, onOpen, onClose, origin, reduce
 }) {
   const t = useT()
   const { sfx } = usePrefs()
+  const portrait = usePortrait()
   const ref = useRef<HTMLDivElement>(null)
   const count = (id: string) => (id === 'all' ? ITEMS.length : ITEMS.filter((x) => x.w.discipline === id).length)
   useEffect(() => {
@@ -319,7 +333,8 @@ function WorldOverlay({ mode, dir, setDir, list, onOpen, onClose, origin, reduce
                   grayscale={false}
                   overlayBlurColor="#05072a"
                   imageBorderRadius="14px"
-                  fit={0.62}
+                  fit={portrait ? 2.1 : 1.05}
+                  fitBasis={portrait ? 'max' : 'auto'}
                   minRadius={520}
                   segments={34}
                   dragDampening={1.4}
@@ -343,6 +358,7 @@ function WorldOverlay({ mode, dir, setDir, list, onOpen, onClose, origin, reduce
 
 export function World() {
   const t = useT()
+  const portrait = usePortrait()
   const reduced = useReducedMotion()
   const { sfx } = usePrefs()
   const sec = useRef<HTMLElement>(null)
@@ -404,7 +420,8 @@ export function World() {
               grayscale={false}
               overlayBlurColor="#05072a"
               imageBorderRadius="12px"
-              fit={0.7}
+              fit={portrait ? 2.1 : 1.0}
+              fitBasis={portrait ? 'max' : 'auto'}
               minRadius={560}
               segments={34}
               dragDampening={1.4}
