@@ -359,8 +359,12 @@ export function Stickers() {
                 onPointerDown={(e) => startDrag(e, d.id)}
                 onClick={(e) => {
                   if ((e.nativeEvent as PointerEvent).pointerType === 'mouse') return
+                  // on touch, a tap sticks it right away on the side facing you; tapping the bottle adds more
                   pickSticker(d.id)
-                  setMsg(t({ en: 'Now tap the bottle.', es: 'Ahora toca la botella.' }))
+                  const r = stage.current?.getBoundingClientRect()
+                  if (r) lastPointer.current = { x: r.left + r.width / 2, y: r.top + r.height / 2 }
+                  api.current?.stickPreset(d.id, slot.current++)
+                  setMsg(t({ en: 'Stuck! Tap the bottle to add more.', es: '¡Pegado! Toca la botella para poner más.' }))
                 }}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
