@@ -5,6 +5,7 @@ import { useT, type L } from '../../lib/i18n'
 import { usePrefs, useReducedMotion } from '../../lib/prefs'
 import { icon } from '../Window'
 import { useNear } from './shared'
+import { AsciiField } from '../AsciiField'
 import OptionWheel from '../../vendor/OptionWheel'
 
 /** The 20 skills from round 2, in the user's order. */
@@ -208,15 +209,20 @@ export function Inventory() {
   const [sel, setSel] = useState<string>('photoshop')
   const [kick, setKick] = useState(0)
   const tool = TOOLS.find((x) => x.id === sel)
-  const tags = useMemo<Tag[]>(
-    () => [
-      ...Object.entries(SKILLS)
-        .filter(([k]) => tool?.skills.includes(k))
-        .map(([k, v]) => ({ key: k, label: t(v) })),
-      ...(tool?.extra ?? []).map((e) => ({ key: `${tool!.id}:${e.en}`, label: t(e), extra: true })),
-    ],
-    [t, tool],
-  )
+  // skills pile up as you spin: every program visited adds its own to the floor
+  const [seen, setSeen] = useState<string[]>(['photoshop'])
+  useEffect(() => setSeen((v) => (v.includes(sel) ? v : [...v, sel])), [sel])
+  const tags = useMemo<Tag[]>(() => {
+    const out: Tag[] = []
+    const keys = new Set<string>()
+    for (const id of seen) {
+      const tl = TOOLS.find((x) => x.id === id)
+      if (!tl) continue
+      for (const k of tl.skills) if (!keys.has(k) && k in SKILLS) { keys.add(k); out.push({ key: k, label: t(SKILLS[k as keyof typeof SKILLS]) }) }
+      for (const e of tl.extra) { const k = `${tl.id}:${e.en}`; if (!keys.has(k)) { keys.add(k); out.push({ key: k, label: t(e), extra: true }) } }
+    }
+    return out
+  }, [t, seen])
   const hot = useMemo(() => new Set(tool ? [...tool.skills, ...tool.extra.map((e) => `${tool.id}:${e.en}`)] : []), [tool])
   const pick = (id: string) => {
     setSel(id)
@@ -227,6 +233,7 @@ export function Inventory() {
   const narrow = typeof window !== 'undefined' && window.matchMedia('(max-width: 760px)').matches
   return (
     <section id="inventory" ref={wrap} className="net-sec inv4">
+      <AsciiField className="inv4-ascii" color="#8ea4ff" opacity={0.08} cell={18} reduced={reduced} />
       <div className="inv4-pile">
         <SkillPile tags={tags} hot={hot} active={near} reduced={reduced} kick={kick} />
       </div>

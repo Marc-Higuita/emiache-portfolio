@@ -585,3 +585,8 @@
   .inv4-pile { inset: auto 0 0; height: 300px; }
   .world3 { margin-top: 0; }
 }
+
+/* round 10: shorter hold, ASCII behind, room for the pile to grow */
+.inv4-hold { height: 12vh; }
+.inv4-ascii { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }
+@media (min-width: 761px) { .inv4-pile { height: 44%; } }
