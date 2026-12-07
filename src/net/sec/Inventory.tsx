@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Matter from 'matter-js'
-import { useT, type L } from '../../lib/i18n'
+import { useLang, useT, type L } from '../../lib/i18n'
 import { usePrefs, useReducedMotion } from '../../lib/prefs'
 import { TOOLBOX } from '../copy'
 import { icon } from '../Window'
-import { SectionHead, useNear } from './shared'
+import { useNear } from './shared'
 import OptionWheel from '../../vendor/OptionWheel'
 
 /** The 20 skills from round 2, in the user's order. */
@@ -162,6 +162,41 @@ function SkillPile({ tags, hot, active, reduced, kick }: { tags: Tag[]; hot: Set
   )
 }
 
+/** Title and text laid out as a poster: big first line, outlined middle, the "same thing" crossed out. */
+function ToolsHead() {
+  const t = useT()
+  const lang = useLang()
+  const title = t(TOOLBOX.title)
+  const cut = title.indexOf('. ') + 1
+  const first = title.slice(0, cut)
+  const rest = title.slice(cut).trim().split(' ')
+  const k = lang === 'en' ? 3 : 2
+  const mid = rest.slice(0, rest.length - k)
+  const strike = rest.slice(rest.length - k).join(' ')
+  const sentences = t(TOOLBOX.body).match(/[^.]+\.+/g) ?? [t(TOOLBOX.body)]
+  const tail = sentences.slice(-2).join(' ').trim()
+  const lead = sentences[0].trim()
+  const main = sentences.slice(1, -2).join(' ').trim()
+  return (
+    <header className="inv5-head">
+      <p className="px sec-kicker">
+        <span className="sec-n">02</span> {t(TOOLBOX.kicker)}
+      </p>
+      <h2 className="inv5-title" aria-label={title}>
+        <span className="a game" aria-hidden="true">{first}</span>
+        <span className="b game" aria-hidden="true">{mid.slice(0, 2).join(' ')}</span>
+        <span className="c mono" aria-hidden="true">{mid.slice(2).join(' ')}</span>
+        <span className="d game" aria-hidden="true">
+          <s>{strike}</s>
+        </span>
+      </h2>
+      <p className="inv5-lead">{lead}</p>
+      <p className="inv5-body">{main}</p>
+      <p className="px inv5-tail">{tail}</p>
+    </header>
+  )
+}
+
 export function Inventory() {
   const t = useT()
   const reduced = useReducedMotion()
@@ -173,7 +208,9 @@ export function Inventory() {
   const tool = TOOLS.find((x) => x.id === sel)
   const tags = useMemo<Tag[]>(
     () => [
-      ...Object.entries(SKILLS).map(([k, v]) => ({ key: k, label: t(v) })),
+      ...Object.entries(SKILLS)
+        .filter(([k]) => tool?.skills.includes(k))
+        .map(([k, v]) => ({ key: k, label: t(v) })),
       ...(tool?.extra ?? []).map((e) => ({ key: `${tool!.id}:${e.en}`, label: t(e), extra: true })),
     ],
     [t, tool],
@@ -206,7 +243,7 @@ export function Inventory() {
             )}
             textColor="#8b90d8"
             activeColor="#d7ff3a"
-            fontSize={2.4}
+            fontSize={3.6}
             spacing={1.5}
             tilt={9}
             blur={1.2}
@@ -217,9 +254,7 @@ export function Inventory() {
           />
         </div>
         <div className="inv4-side">
-          <SectionHead n="02" kicker={TOOLBOX.kicker} title={TOOLBOX.title} className="inv4-head">
-            <p className="sec-body">{t(TOOLBOX.body)}</p>
-          </SectionHead>
+          <ToolsHead />
           {tool && (
             <div className="inv4-card" aria-live="polite">
               <img className="inv3-big" src={icon(tool.ico)} alt="" key={tool.id} />
