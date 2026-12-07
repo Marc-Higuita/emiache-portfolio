@@ -225,7 +225,7 @@ export default function PelotonSync() {
         <p className="mt-2 max-w-md opacity-70">{t(S.tryBody)}</p>
         <div className="h-[88vh] min-h-[560px]">
           <Suspense fallback={null}>
-            <DeviceScene url={URL} poster={<Poster />} accent={VOLT} visitLabel={t(f.link!.label)} powerLabel={t(S.power)} reduced={reduced} />
+            <DeviceScene guest url={URL} poster={<Poster />} accent={VOLT} visitLabel={t(f.link!.label)} powerLabel={t(S.power)} reduced={reduced} />
           </Suspense>
         </div>
       </section>

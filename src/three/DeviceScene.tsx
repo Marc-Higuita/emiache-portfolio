@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { ContactShadows, useGLTF } from '@react-three/drei'
+import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import * as THREE from 'three'
 import { Glyph } from '../net/Glyph'
 
@@ -72,6 +73,102 @@ function Setup({ screen, reduced }: { screen: RefObject<HTMLDivElement | null>; 
   )
 }
 
+/**
+ * EMIACHE as a desk figurine: he drops in from above as the desk scrolls into view (the hero's fall clip,
+ * scrubbed by scroll), lands next to the computer, then idles. Tap him for a random emote.
+ */
+const FUN = ['Saludo', 'Floss', 'Dab', 'Spin 360', 'Take the L', 'Player Select']
+function Guest({ wrap, reduced }: { wrap: RefObject<HTMLDivElement | null>; reduced: boolean }) {
+  const { scene, animations } = useGLTF('/models/emiache.glb')
+  const body = useMemo(() => cloneSkinned(scene), [scene])
+  const mixer = useMemo(() => new THREE.AnimationMixer(body), [body])
+  const g = useRef<THREE.Group>(null!)
+  const st = useRef({ landed: false, fun: null as THREE.AnimationAction | null })
+  const act = useMemo(() => {
+    const get = (k: string) => {
+      const c = animations.find((a) => a.name.includes(k))
+      return c ? mixer.clipAction(c) : null
+    }
+    return { fall: get('Caída'), idle: get('Idle'), get }
+  }, [animations, mixer])
+  useEffect(() => {
+    body.traverse((o) => {
+      if ((o as THREE.Mesh).isMesh) o.castShadow = true
+    })
+    if (act.fall) {
+      act.fall.play()
+      act.fall.paused = true
+    }
+    const done = (e: { action: THREE.AnimationAction }) => {
+      if (e.action === st.current.fun) {
+        st.current.fun = null
+        act.idle?.reset().fadeIn(0.4).play()
+        e.action.fadeOut(0.4)
+      }
+    }
+    mixer.addEventListener('finished', done)
+    return () => {
+      mixer.removeEventListener('finished', done)
+      mixer.stopAllAction()
+    }
+  }, [act, body, mixer])
+  useFrame((_, dt) => {
+    const el = wrap.current
+    if (!el) return
+    const r = el.getBoundingClientRect()
+    const vh = innerHeight
+    // 0 when the desk's top enters the screen, 1 once the desk sits in the middle
+    const p = reduced ? 1 : THREE.MathUtils.clamp((vh - r.top) / (vh * 0.5 + r.height * 0.5), 0, 1)
+    const fallT = THREE.MathUtils.smootherstep(p, 0, 0.85)
+    g.current.position.y = DESK_Y + (1 - fallT) * 1.6
+    g.current.rotation.y = (1 - fallT) * 2.4 + 0.35
+    const s = st.current
+    if (p < 0.85) {
+      if (s.landed) {
+        s.landed = false
+        act.idle?.fadeOut(0.2)
+        s.fun?.fadeOut(0.2)
+        s.fun = null
+        act.fall?.reset().play()
+      }
+      if (act.fall) {
+        act.fall.paused = true
+        act.fall.time = Math.min(2.1, p * 2.4)
+        act.fall.setEffectiveWeight(1)
+      }
+    } else if (!s.landed) {
+      s.landed = true
+      act.fall?.fadeOut(0.35)
+      act.idle?.reset().fadeIn(0.35).play()
+      const hi = act.get('Saludo')
+      if (hi && !reduced) {
+        hi.reset().setLoop(THREE.LoopOnce, 1)
+        hi.clampWhenFinished = true
+        hi.fadeIn(0.3).play()
+        s.fun = hi
+      }
+    }
+    mixer.update(dt)
+  })
+  const emote = () => {
+    const s = st.current
+    if (!s.landed || reduced) return
+    const a = act.get(FUN[Math.floor(Math.random() * FUN.length)])
+    if (!a) return
+    s.fun?.fadeOut(0.2)
+    a.reset().setLoop(THREE.LoopOnce, 1)
+    a.clampWhenFinished = true
+    a.fadeIn(0.25).play()
+    act.idle?.fadeOut(0.25)
+    s.fun = a
+  }
+  return (
+    <group ref={g} position={[-0.38, DESK_Y + 1.6, 0.12]} scale={0.2} onClick={(e) => { e.stopPropagation(); emote() }}>
+      <primitive object={body} />
+    </group>
+  )
+}
+
 type Props = {
   url: string
   poster: ReactNode
@@ -79,19 +176,27 @@ type Props = {
   visitLabel: string
   powerLabel: string
   reduced?: boolean
+  /** EMIACHE drops onto the desk as you scroll in */
+  guest?: boolean
 }
 
 export default function DeviceScene(props: Props) {
   const [on, setOn] = useState(false)
   const screen = useRef<HTMLDivElement>(null)
+  const wrapRef = useRef<HTMLDivElement>(null)
   return (
     <div className="flex h-full w-full flex-col">
-      <div className="relative min-h-0 flex-1">
+      <div ref={wrapRef} className="relative min-h-0 flex-1">
       <Canvas dpr={[1, 2]} camera={{ fov: 34 }} gl={{ alpha: true }} aria-label="3D terminal">
         <hemisphereLight args={['#ffffff', '#6b665e', 1.5]} />
         <directionalLight position={[2, 4, 3]} intensity={2} />
         <Fit narrow={false} />
         <Setup screen={screen} reduced={!!props.reduced} />
+        {props.guest && (
+          <Suspense fallback={null}>
+            <Guest wrap={wrapRef} reduced={!!props.reduced} />
+          </Suspense>
+        )}
         <ContactShadows position={[0, 0, 0]} opacity={0.35} scale={4} blur={2.4} far={1} />
       </Canvas>
       <div ref={screen} className="dev-screen absolute top-0 left-0 overflow-hidden bg-black [container-type:size] [contain:strict] [clip-path:inset(0)]" style={{ width: 0, height: 0 }}>
