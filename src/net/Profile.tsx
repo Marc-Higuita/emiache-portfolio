@@ -571,6 +571,15 @@ export function ProfileSection() {
     setPhase(o > 0.92 ? "about" : "hero"),
   );
   const [inView, setInView] = useState(true);
+  // up to tablets the hero and the about block are stacked, not pinned: both stay live while on screen,
+  // so the about scene is already running (no late pop-in) when it scrolls up
+  const [stacked, setStacked] = useState(() => typeof window !== "undefined" && matchMedia("(max-width: 1100px)").matches);
+  useEffect(() => {
+    const mq = matchMedia("(max-width: 1100px)");
+    const on = () => setStacked(mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
   useEffect(() => {
     const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting));
     if (track.current) io.observe(track.current);
@@ -596,13 +605,13 @@ export function ProfileSection() {
           className="p01-layer"
           style={{ scale: heroScale, opacity: heroDim, filter: heroBlur }}
         >
-          <PlayerOne active={inView && phase === "hero"} />
+          <PlayerOne active={inView && (stacked || phase === "hero")} />
         </motion.div>
         <motion.div
           className="about-layer"
           style={{ clipPath: clip, opacity: aboutOpacity }}
         >
-          <AboutLayer p={story} active={inView && phase === "about"} />
+          <AboutLayer p={story} active={inView && (stacked || phase === "about")} />
         </motion.div>
       </div>
     </section>

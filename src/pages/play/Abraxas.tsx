@@ -166,7 +166,7 @@ export default function Abraxas() {
             {t(S.roomLink)} <Glyph name="ext" size={12} />
           </a>
         </div>
-        <div className="h-[88vh] min-h-[560px]">
+        <div className="h-[72svh] min-h-[480px] md:h-[88vh] md:min-h-[560px]">
           <Suspense fallback={null}>
             <DeviceScene guest url={URL} poster={<Poster />} accent={GOLD} visitLabel={t(f.link!.label)} powerLabel={t(S.power)} reduced={reduced} />
           </Suspense>

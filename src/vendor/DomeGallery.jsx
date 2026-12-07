@@ -656,7 +656,7 @@ export default function DomeGallery({
                   onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onOpen ? onOpen(it.id) : openItemFromElement(e.currentTarget))}
                   data-id={it.id}
                 >
-                  <img src={it.src} draggable={false} alt={it.alt} loading="lazy" decoding="async" />
+                  <img src={it.src} draggable={false} alt={it.alt} decoding="async" />
                 </div>
               </div>
             ))}

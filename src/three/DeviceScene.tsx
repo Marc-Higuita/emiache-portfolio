@@ -17,7 +17,8 @@ function Fit({ narrow }: { narrow: boolean }) {
   useEffect(() => {
     const a = size.width / size.height
     // keep the whole desk (about 1.45 wide with margin) inside the horizontal field of view
-    const d = Math.min(3.6, Math.max(1.4, 2.4 / a))
+    // portrait: frame the computer bigger (desk ends may crop a little) so the site on screen is readable
+    const d = Math.min(3.2, Math.max(1.4, (a < 1 ? 1.95 : 2.4) / a))
     camera.position.set(0, DESK_Y + 0.42, d)
     camera.lookAt(0, DESK_Y + 0.17, 0)
     camera.updateProjectionMatrix()
@@ -26,8 +27,11 @@ function Fit({ narrow }: { narrow: boolean }) {
 }
 
 function Setup({ screen, reduced }: { screen: RefObject<HTMLDivElement | null>; reduced: boolean }) {
-  const desk = useGLTF('/models/Mesa.glb').scene
-  const term = useGLTF('/models/Terminal.glb').scene
+  // own copies, so another scene that rescales the cached GLB (the Comuni table) can't move this desk
+  const deskSrc = useGLTF('/models/Mesa.glb').scene
+  const termSrc = useGLTF('/models/Terminal.glb').scene
+  const desk = useMemo(() => deskSrc.clone(true), [deskSrc])
+  const term = useMemo(() => termSrc.clone(true), [termSrc])
   const g = useRef<THREE.Group>(null!)
   // the glass of Terminal.glb, in the terminal's own space (measured in Blender: 4:3, facing +z)
   const corners = useMemo(() => [[-0.192, 0.454], [0.192, 0.454], [0.192, 0.166], [-0.192, 0.166]], [])
