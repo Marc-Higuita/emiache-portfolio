@@ -15,7 +15,8 @@ function Fit({ narrow }: { narrow: boolean }) {
   const { camera, size } = useThree()
   useEffect(() => {
     const a = size.width / size.height
-    const d = a < 0.8 ? 2.4 : a < 1.2 ? 1.75 : 1.4
+    // keep the whole desk (about 1.45 wide with margin) inside the horizontal field of view
+    const d = Math.min(3.6, Math.max(1.4, 2.4 / a))
     camera.position.set(0, DESK_Y + 0.42, d)
     camera.lookAt(0, DESK_Y + 0.17, 0)
     camera.updateProjectionMatrix()
@@ -36,6 +37,12 @@ function Setup({ screen, reduced }: { screen: RefObject<HTMLDivElement | null>; 
       if (/^(CardMat|CardOrigin|Base)$/.test(o.name)) o.visible = false
     })
   }, [desk])
+  useEffect(() => {
+    // the live DOM screen replaces the model's placeholder plane, which otherwise paints over the keyboard
+    term.traverse((o) => {
+      if (o.name === 'WebScreen') o.visible = false
+    })
+  }, [term])
   useFrame(({ camera, size, pointer }, dt) => {
     if (!reduced) {
       g.current.rotation.y = THREE.MathUtils.damp(g.current.rotation.y, pointer.x * 0.12, 3, dt)
@@ -87,7 +94,7 @@ export default function DeviceScene(props: Props) {
         <Setup screen={screen} reduced={!!props.reduced} />
         <ContactShadows position={[0, 0, 0]} opacity={0.35} scale={4} blur={2.4} far={1} />
       </Canvas>
-      <div ref={screen} className="dev-screen absolute top-0 left-0 overflow-hidden bg-black [container-type:size]" style={{ width: 0, height: 0 }}>
+      <div ref={screen} className="dev-screen absolute top-0 left-0 overflow-hidden bg-black [container-type:size] [contain:strict] [clip-path:inset(0)]" style={{ width: 0, height: 0 }}>
         {on ? (
           <iframe src={props.url} title="Live site" loading="lazy" className="dev-iframe" />
         ) : (
