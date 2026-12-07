@@ -81,7 +81,15 @@ export function NetShell({ hidden }: { hidden?: boolean }) {
             </>
           )}
         </div>
-        <Link className="brand" to={href('/')} aria-label="EMIACHE.NET">
+        <Link
+          className="brand"
+          to={href('/')}
+          aria-label="EMIACHE.NET"
+          onClick={() => {
+            history.replaceState(null, '', location.pathname)
+            window.scrollTo({ top: 0, behavior: 'smooth' })
+          }}
+        >
           <img src="/brand/wordmark.svg" alt="emiache" />
         </Link>
         <div className="right">

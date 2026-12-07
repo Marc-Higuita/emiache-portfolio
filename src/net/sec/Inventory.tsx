@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Matter from 'matter-js'
-import { useLang, useT, type L } from '../../lib/i18n'
+import { motion } from 'framer-motion'
+import { useT, type L } from '../../lib/i18n'
 import { usePrefs, useReducedMotion } from '../../lib/prefs'
-import { TOOLBOX } from '../copy'
 import { icon } from '../Window'
 import { useNear } from './shared'
 import OptionWheel from '../../vendor/OptionWheel'
@@ -162,37 +162,38 @@ function SkillPile({ tags, hot, active, reduced, kick }: { tags: Tag[]; hot: Set
   )
 }
 
-/** Title and text laid out as a poster: big first line, outlined middle, the "same thing" crossed out. */
+/** Section head: kicker, two-line title that types in, one short line under it. */
 function ToolsHead() {
   const t = useT()
-  const lang = useLang()
-  const title = t(TOOLBOX.title)
-  const cut = title.indexOf('. ') + 1
-  const first = title.slice(0, cut)
-  const rest = title.slice(cut).trim().split(' ')
-  const k = lang === 'en' ? 3 : 2
-  const mid = rest.slice(0, rest.length - k)
-  const strike = rest.slice(rest.length - k).join(' ')
-  const sentences = t(TOOLBOX.body).match(/[^.]+\.+/g) ?? [t(TOOLBOX.body)]
-  const tail = sentences.slice(-2).join(' ').trim()
-  const lead = sentences[0].trim()
-  const main = sentences.slice(1, -2).join(' ').trim()
+  const reduced = useReducedMotion()
+  const lines = [t({ en: 'SERIOUS TOOLS.', es: 'HERRAMIENTAS SERIAS.' }), t({ en: 'UNSERIOUS HUMAN.', es: 'HUMANO NADA SERIO.' })]
   return (
     <header className="inv5-head">
       <p className="px sec-kicker">
-        <span className="sec-n">02</span> {t(TOOLBOX.kicker)}
+        <span className="sec-n">02</span> {t({ en: 'MY CREATIVE INVENTORY — ALWAYS EXPANDING', es: 'MI INVENTARIO CREATIVO — SIEMPRE EN EXPANSIÓN' })}
       </p>
-      <h2 className="inv5-title" aria-label={title}>
-        <span className="a game" aria-hidden="true">{first}</span>
-        <span className="b game" aria-hidden="true">{mid.slice(0, 2).join(' ')}</span>
-        <span className="c mono" aria-hidden="true">{mid.slice(2).join(' ')}</span>
-        <span className="d game" aria-hidden="true">
-          <s>{strike}</s>
-        </span>
+      <h2 className="inv6-title" aria-label={lines.join(' ')}>
+        {lines.map((l, li) => (
+          <span key={li} className={'inv6-line game l' + li} aria-hidden="true">
+            {[...l].map((c, i) => (
+              <motion.span
+                key={i}
+                className="inv6-ch"
+                initial={reduced ? false : { y: '110%', opacity: 0 }}
+                whileInView={{ y: '0%', opacity: 1 }}
+                viewport={{ once: false, amount: 0.6 }}
+                transition={{ duration: 0.45, delay: li * 0.35 + i * 0.03, ease: [0.2, 1.2, 0.3, 1] }}
+              >
+                {c === ' ' ? '\u00a0' : c}
+              </motion.span>
+            ))}
+          </span>
+        ))}
       </h2>
-      <p className="inv5-lead">{lead}</p>
-      <p className="inv5-body">{main}</p>
-      <p className="px inv5-tail">{tail}</p>
+      <p className="mono inv6-sub">
+        {t({ en: '8+ years of making computers do cool stuff.', es: '8+ años haciendo que los computadores hagan cosas cool.' })}
+        <span className="inv6-caret" aria-hidden="true" />
+      </p>
     </header>
   )
 }
@@ -251,6 +252,7 @@ export function Inventory() {
             minOpacity={0.12}
             inset={28}
             smoothing={170}
+            loop
           />
         </div>
         <div className="inv4-side">
@@ -265,10 +267,6 @@ export function Inventory() {
               </p>
             </div>
           )}
-          <p className="inv4-status mono" aria-hidden="true">
-            <span>skills.bin · {tags.length} {t({ en: 'skills', es: 'habilidades' })}</span>
-            <span>{t(TOOLBOX.installing)}</span>
-          </p>
         </div>
       </div>
     </section>

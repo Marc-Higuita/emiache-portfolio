@@ -565,3 +565,13 @@
 .conn2-s { font-size: 11px; letter-spacing: 0.08em; }
 .conn2-s::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 6px; background: currentColor; vertical-align: 1px; }
 @media (max-width: 900px) { .conn2-link { grid-template-columns: auto auto 1fr; } .conn2-u, .conn2-s { display: none; } }
+
+/* round 9: new tools title, typed in */
+.inv6-title { display: grid; justify-items: end; margin: 6px 0 4px; line-height: 0.9; }
+.inv6-line { display: block; overflow: hidden; white-space: nowrap; padding-bottom: 0.06em; }
+.inv6-line.l0 { font-size: clamp(40px, 5.4vw, 92px); color: var(--os-lime); }
+.inv6-line.l1 { font-size: clamp(40px, 5.4vw, 92px); color: transparent; -webkit-text-stroke: 1.5px #fff; }
+.inv6-ch { display: inline-block; }
+.inv6-sub { margin: 4px 0 0; font-size: clamp(13px, 1.1vw, 16px); color: #c7cbff; }
+.inv6-caret { display: inline-block; width: 0.6em; height: 1em; margin-left: 4px; background: var(--os-lime); vertical-align: -0.15em; animation: caret 1s steps(1) infinite; }
+@media (max-width: 760px) { .inv6-title { justify-items: start; } .inv6-line.l0, .inv6-line.l1 { font-size: clamp(34px, 11vw, 56px); } }
