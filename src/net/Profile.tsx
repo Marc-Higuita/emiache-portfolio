@@ -14,7 +14,7 @@ import { AsciiField } from "./AsciiField";
 import { BIO } from "./copy";
 import { SAYS } from "./heroCopy";
 import { Glyph } from "./Glyph";
-import { DesktopApps, Dock } from "./HeroCloud";
+import { DesktopApps } from "./HeroCloud";
 import { PillRain, type Pill } from "./PillRain";
 import { icon, Window } from "./Window";
 
@@ -45,13 +45,6 @@ const POSE_THUMB: Record<string, string> = {
   "Spin 360": "spin",
   "Take the L": "take-the-l",
 };
-const SECTION_DOCK: { icon: string; label: L; href: string }[] = [
-  { icon: "foto", label: { en: "Creative World", es: "Mundo creativo" }, href: "#world" },
-  { icon: "botella", label: { en: "Sticker Playground", es: "Zona de stickers" }, href: "#stickers" },
-  { icon: "carpeta", label: { en: "My Creative Files", es: "Mis archivos creativos" }, href: "#files" },
-  { icon: "camiseta", label: { en: "My Wardrobe", es: "Mi clóset" }, href: "#wardrobe" },
-  { icon: "mail", label: { en: "Send a Message", es: "Enviar un mensaje" }, href: "#message" },
-];
 
 /* ───────────────────────── Player 01 ───────────────────────── */
 function PlayerOne({ active }: { active: boolean }) {
@@ -271,18 +264,6 @@ function PlayerOne({ active }: { active: boolean }) {
         </div>
       </div>
 
-      <Dock
-        items={[
-          ...SECTION_DOCK.map((d) => ({ id: d.href, icon: d.icon, label: d.label, href: d.href })),
-          "sep",
-          {
-            id: "pose",
-            icon: "dado",
-            label: { en: "Random pose", es: "Pose al azar" },
-            act: () => pick(EMOTES[(n.current + 1 + Math.floor(Math.random() * (EMOTES.length - 1))) % EMOTES.length]),
-          },
-        ]}
-      />
       <a className="p01-next px" href="#about-me">
         {t({ en: "Scroll · about me", es: "Baja · sobre mí" })}{" "}
         <Glyph name="down" size={10} />
@@ -406,12 +387,6 @@ const MOMENTS: {
 const TONES = ["blue", "lime", "pink", "night"] as const;
 const PILL_TONES: Pill["tone"][] = ["lime", "white", "pink", "blue", "ink"];
 /** Pixel objects that tumble in with each beat. */
-const BEAT_ICONS = [
-  ["pez", "brillo", "corazon", "zapatilla"],
-  ["lapiz", "cubo-3d", "web", "mano"],
-  ["camiseta", "camara", "video", "musica"],
-  ["dado", "control", "pez", "brillo"],
-];
 /** Huge words that drift behind each beat. */
 const BEAT_BG = [
   ["5FT", "10FT", "EMIACHE"],
@@ -502,7 +477,6 @@ function AboutLayer({
   let n = 0;
   const pills: Pill[] = words.slice(0, beat + 1).flatMap((ws, b) => [
     ...ws.map((w, k) => ({ key: `${lang}-${b}-${k}`, label: w, tone: PILL_TONES[n++ % PILL_TONES.length] })),
-    ...BEAT_ICONS[b].map((ic, k) => ({ key: `i-${b}-${k}`, label: "", tone: "white" as const, icon: `/os/icons/pixel/${ic}.svg` })),
   ]).slice(-20); // keep the pile low so it never climbs into the text
   return (
     <div className={"bio2 tone-" + TONES[beat] + " at-" + beat} id="about-me">
@@ -526,9 +500,7 @@ function AboutLayer({
             </span>
           </div>
         ))}
-        {BEAT_ICONS[beat].concat(BEAT_ICONS[(beat + 1) % 4]).map((ic, k) => (
-          <img key={beat + "-" + k} className="bio2-float" src={`/os/icons/pixel/${ic}.svg`} alt="" style={{ ["--k" as string]: k, top: `${12 + ((k * 37) % 62)}%` }} />
-        ))}
+        <AsciiField className="bio2-ascii" color="#ffffff" opacity={0.07} cell={16} reduced={reduced} />
       </div>
       <div className="bio2-scene">
         <SceneSlot fallback={<img className="about-poster" src="/os/poses/pixel/yeah.png" alt="" />}>

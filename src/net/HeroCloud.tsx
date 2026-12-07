@@ -145,7 +145,7 @@ export function Dock({ items }: { items: (DockItem | 'sep')[] }) {
 
 /* ───────── the computer behind the character: a desktop window full of apps ───────── */
 type App = { id: string; icon: string; label: string; href: string }
-const APPS_L: App[] = [
+const APPS_L: (App & { name?: L })[] = [
   { id: 'ps', icon: 'app-retro-photoshop', label: 'Photoshop', href: '#inventory' },
   { id: 'ai', icon: 'app-retro-illustrator', label: 'Illustrator', href: '#inventory' },
   { id: 'ae', icon: 'app-retro-after-effects', label: 'After Effects', href: '#inventory' },
@@ -170,11 +170,17 @@ const APPS_R: (App & { name?: L })[] = [
   { id: 'bin', icon: 'papelera', label: 'Papelera', name: { en: 'Recycle Bin', es: 'Papelera' }, href: '#files' },
 ]
 
+/** Kit icons scattered over the desktop behind the character: decoration only, nothing to press. */
+const SPOTS: [number, number][] = [
+  [29, 12], [34, 26], [29, 40], [34, 54], [29, 68], [34, 82], [67, 14], [77, 10], [87, 14], [96, 10], [67, 31], [75, 30], [83, 30], [92, 30], [66, 46], [77, 50], [87, 46], [96, 50], [68, 64], [75, 67], [83, 65], [92, 67], [66, 85], [76, 83],
+]
+const EXTRA: (App & { name?: L })[] = [
+  { id: 'cam', icon: 'camara', label: 'Camera', name: { en: 'Camera', es: 'Cámara' }, href: '' },
+  { id: 'heart', icon: 'corazon', label: 'Likes', href: '' },
+]
 export function DesktopApps({ host, reduced, dim }: { host: RefObject<HTMLElement | null>; reduced: boolean; dim?: boolean }) {
   const t = useT()
-  const { sfx } = usePrefs()
   const ref = useRef<HTMLDivElement>(null)
-  const [sel, setSel] = useState<string | null>(null)
   useEffect(() => {
     const el = host.current
     if (!el || reduced) return
@@ -186,39 +192,19 @@ export function DesktopApps({ host, reduced, dim }: { host: RefObject<HTMLElemen
     el.addEventListener('pointermove', move)
     return () => el.removeEventListener('pointermove', move)
   }, [host, reduced])
-  const tile = (a: App & { name?: L }, i: number) => (
-    <a
-      key={a.id}
-      href={a.href}
-      className={'deskapp' + (sel === a.id ? ' sel' : '')}
-      style={{ ['--i' as string]: i }}
-      onMouseEnter={() => sfx('hover')}
-      onFocus={() => setSel(a.id)}
-      onClick={() => {
-        setSel(a.id)
-        sfx('open')
-      }}
-    >
-      <img src={icon(a.icon)} alt="" draggable={false} />
-      <span>{a.name ? t(a.name) : a.label}</span>
-    </a>
-  )
+  const all: (App & { name?: L })[] = [...APPS_L, ...APPS_R, ...EXTRA]
   return (
-    <div ref={ref} className={'desk' + (dim ? ' dim' : '')}>
-      <div className="desk-win">
-        <p className="desk-title" aria-hidden="true">
-          <img src={icon('pez')} alt="" /> <b>EMIACHE OS</b> <span className="mono">{t({ en: 'C:\\EMIACHE\\Desktop', es: 'C:\\EMIACHE\\Escritorio' })}</span>
-          <i className="desk-btns"><u /><u /><u /></i>
-        </p>
-        <nav className="desk-body" aria-label={t({ en: 'Desktop', es: 'Escritorio' })}>
-          <div className="desk-col">{APPS_L.map(tile)}</div>
-          <div className="desk-col right">{APPS_R.map((a, i) => tile(a, i + APPS_L.length))}</div>
-        </nav>
-        <p className="desk-task mono" aria-hidden="true">
-          <span className="desk-start">&gt;&lt;(((°&gt; {t({ en: 'start', es: 'inicio' })}</span>
-          <span>{APPS_L.length + APPS_R.length} {t({ en: 'apps', es: 'apps' })}</span>
-        </p>
-      </div>
+    <div ref={ref} className={'desk2' + (dim ? ' dim' : '')} aria-hidden="true">
+      {all.slice(0, SPOTS.length).map((a, i) => (
+        <span
+          key={a.id}
+          className="deskicon"
+          style={{ left: SPOTS[i][0] + '%', top: SPOTS[i][1] + '%', ['--i' as string]: i, ['--d' as string]: (i % 3) + 1 }}
+        >
+          <img src={icon(a.icon)} alt="" draggable={false} />
+          <span>{a.name ? t(a.name) : a.label}</span>
+        </span>
+      ))}
     </div>
   )
 }
