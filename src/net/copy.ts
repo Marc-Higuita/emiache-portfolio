@@ -14,7 +14,6 @@ export const BIO: L = {
 export const PROFILE = {
   name: 'Marco Higuita',
   handle: '@emiache',
-  place: 'Colombia, Earth.',
 }
 
 export const WELCOME = {
@@ -149,8 +148,8 @@ export const WARDROBE = {
 export const CLOSING = {
   title: 'LET’S MAKE SOMETHING COOL.',
   body: {
-    es: '¿Tienes una idea extraña, un proyecto difícil de explicar o algo que todavía no sabes cómo hacer? Probablemente me interese. Desde Colombia, para cualquier lugar del mundo.',
-    en: "Got a strange idea, a project that's hard to explain or something you don't know how to make yet? I'm probably interested. From Colombia, to anywhere in the world.",
+    es: '¿Tienes una idea extraña, un proyecto difícil de explicar o algo que todavía no sabes cómo hacer? Probablemente me interese.',
+    en: "Got a strange idea, a project that's hard to explain or something you don't know how to make yet? I'm probably interested.",
   } as L,
   hi: 'Say hello!',
   end: 'End of page. Not of ideas.',

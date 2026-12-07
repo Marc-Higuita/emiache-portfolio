@@ -70,10 +70,6 @@ export function NetShell({ hidden }: { hidden?: boolean }) {
   return (
     <>
       <header className="netbar">
-        <Link className="brand" to={href('/')} aria-label="EMIACHE.NET">
-          <img src="/brand/symbol.svg" alt="" />
-          <b>EMIACHE.NET</b>
-        </Link>
         <div className="where" aria-live="polite">
           <Glyph name="fish" size={14} />
           <span>{t(UIX.here)}:</span>
@@ -85,6 +81,9 @@ export function NetShell({ hidden }: { hidden?: boolean }) {
             </>
           )}
         </div>
+        <Link className="brand" to={href('/')} aria-label="EMIACHE.NET">
+          <img src="/brand/wordmark.svg" alt="emiache" />
+        </Link>
         <div className="right">
           <button className="tog" aria-pressed={sound} onClick={() => { toggleSound(); if (!sound) setTimeout(() => sfx('confirm'), 0) }} title={sound ? t(UIX.soundOff) : t(UIX.soundOn)}>
             <Glyph name={sound ? 'sound' : 'mute'} size={11} />
@@ -92,8 +91,8 @@ export function NetShell({ hidden }: { hidden?: boolean }) {
             <span aria-hidden="true">{sound ? 'ON' : 'OFF'}</span>
           </button>
           <span className="lang" role="group" aria-label={t({ en: 'Language', es: 'Idioma' })}>
-            <Link to={es ? other : pathname} aria-current={!es} hrefLang="en">EN</Link>
-            <Link to={es ? pathname : other} aria-current={es} hrefLang="es">ES</Link>
+            <Link to={es ? other : pathname} aria-current={!es} hrefLang="en">ENGLISH</Link>
+            <Link to={es ? pathname : other} aria-current={es} hrefLang="es">ESPAÑOL</Link>
           </span>
         </div>
       </header>

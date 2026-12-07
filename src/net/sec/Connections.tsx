@@ -73,7 +73,7 @@ export function Connections() {
   )
 }
 
-const FOOT = ['EMIACHE NETWORK — CONNECTION ESTABLISHED.', 'Made in Colombia. Powered by curiosity.', 'End of page. Not of ideas.', 'System status: Still creating.']
+const FOOT = ['EMIACHE NETWORK — CONNECTION ESTABLISHED.', 'Made by EMIACHE. Powered by curiosity.', 'End of page. Not of ideas.', 'System status: Still creating.']
 
 /** Compact status bar that closes the page. */
 export function StatusFooter() {

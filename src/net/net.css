@@ -140,10 +140,10 @@
   border-bottom: 2px solid var(--os-desk);
   font: 12px var(--font-mono);
 }
-.netbar a.brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; }
-.netbar .brand b { font: 22px/1 var(--font-game); letter-spacing: 0.04em; }
-.netbar .brand img { width: 22px; height: 22px; filter: invert(1); }
-.netbar .where { display: flex; align-items: center; gap: 8px; color: #b9bdf8; }
+.netbar a.brand { display: flex; align-items: center; justify-content: center; color: #fff; text-decoration: none; }
+.netbar .brand img { height: 26px; width: auto; filter: invert(1); transition: transform 0.3s var(--ease-os); }
+.netbar .brand:hover img { transform: rotate(-4deg) scale(1.06); }
+.netbar .where { display: flex; align-items: center; gap: 8px; color: #b9bdf8; min-width: 0; white-space: nowrap; overflow: hidden; }
 .netbar .where b { color: var(--os-lime); font-weight: 400; }
 .netbar .right { display: flex; justify-content: flex-end; align-items: center; gap: 6px; }
 .netbar .tog { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; color: #fff; background: #ffffff14; font: 10px var(--font-px); text-transform: uppercase; }
@@ -151,8 +151,8 @@
 .netbar .lang { display: inline-flex; box-shadow: inset 0 0 0 1px #ffffff40; }
 .netbar .lang a { padding: 7px 9px; color: #fff; font: 10px var(--font-px); text-decoration: none; }
 .netbar .lang a[aria-current='true'] { background: #fff; color: var(--os-ink); }
-@media (max-width: 760px) { .netbar .where { display: none; } .netbar { grid-template-columns: 1fr auto; } }
-@media (max-width: 480px) { .netbar { gap: 8px; padding: 0 8px; } .netbar a.brand { min-width: 0; gap: 6px; } .netbar .brand b { font-size: 17px; } .netbar .tog span[aria-hidden] { display: none; } .netbar .tog { padding: 0 8px; } }
+@media (max-width: 760px) { .netbar .where { display: none; } .netbar { grid-template-columns: auto 1fr; } .netbar .brand img { height: 22px; } }
+@media (max-width: 480px) { .netbar { gap: 8px; padding: 0 8px; } .netbar a.brand { min-width: 0; gap: 6px; } .netbar .tog span[aria-hidden] { display: none; } .netbar .tog { padding: 0 8px; } }
 
 /* ─ Taskbar ─ */
 .taskbar {
