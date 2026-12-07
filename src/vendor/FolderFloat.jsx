@@ -57,6 +57,7 @@ export default function FolderFloat({
   physics = true,
   drift = 0.5,
   onSelect,
+  onFolderClick,
   onOpenChange,
   folderColor = '#3f3f46',
   frontColor = '#52525b',
@@ -411,7 +412,7 @@ export default function FolderFloat({
           className="folder-float__trigger"
           aria-expanded={open}
           aria-label={`${label}, ${sub}`}
-          onClick={() => set(!open)}
+          onClick={() => (onFolderClick ? onFolderClick() : set(!open))}
         />
       </div>
     </div>

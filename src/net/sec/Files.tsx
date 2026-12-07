@@ -103,7 +103,7 @@ export function Files() {
         <p className="files3-sub">
           {fine
             ? t({ en: 'Four projects, four folders. Hover one to spill its pictures, click any to step inside.', es: 'Cuatro proyectos, cuatro carpetas. Pasa el mouse por una para ver sus imágenes y haz clic en cualquiera para entrar.' })
-            : t({ en: 'Four projects, four folders. Tap one to spill its pictures, tap any to step inside.', es: 'Cuatro proyectos, cuatro carpetas. Toca una para ver sus imágenes y toca cualquiera para entrar.' })}
+            : t({ en: 'Four projects, four folders. Tap a folder to step inside.', es: 'Cuatro proyectos, cuatro carpetas. Toca una carpeta para entrar.' })}
         </p>
       </header>
       <ol className="files3-grid">
@@ -134,10 +134,11 @@ export function Files() {
                   items={items}
                   label={f.name}
                   sublabel={t(f.type)}
-                  trigger={fine ? 'hover' : 'click'}
+                  trigger="hover"
                   physics={!reduced}
                   drift={reduced ? 0 : 0.6}
                   onSelect={go}
+                  onFolderClick={go}
                   folderColor={tint.back}
                   frontColor={tint.front}
                   labelColor={tint.label}

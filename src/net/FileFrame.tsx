@@ -29,6 +29,7 @@ export function FileFrame() {
     return () => window.removeEventListener('keydown', onKey)
   }, [nav, href, sfx])
   useEffect(() => {
+    window.scrollTo(0, 0)
     sfx('open')
     // the network was entered once; coming back must not replay the boot
     sessionStorage.setItem('emiache-os-start', '1')
