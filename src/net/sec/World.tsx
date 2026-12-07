@@ -1,4 +1,5 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazyPage } from '../../lib/lazyPage'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useT, type L } from '../../lib/i18n'
@@ -8,7 +9,7 @@ import { Glyph } from '../Glyph'
 import { icon, Window } from '../Window'
 import { useNear } from './shared'
 
-const DomeGallery = lazy(() => import('../../vendor/DomeGallery'))
+const DomeGallery = lazyPage(() => import('../../vendor/DomeGallery'))
 import '../../vendor/DomeGallery.css'
 
 /** Cut-outs (stickers, characters) live in the Sticker Playground now, not in the gallery. */

@@ -1,4 +1,5 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { lazyPage } from '../lib/lazyPage'
 import {
   motion,
   useMotionValueEvent,
@@ -18,9 +19,9 @@ import { DesktopApps } from "./HeroCloud";
 import { PillRain, type Pill } from "./PillRain";
 import { icon, Window } from "./Window";
 
-const PlayerScene = lazy(() => import("../three/PlayerScene"));
-const BioScene = lazy(() => import("../three/BioScene"));
-const GridScan = lazy(() => import("../vendor/GridScan"));
+const PlayerScene = lazyPage(() => import("../three/PlayerScene"));
+const BioScene = lazyPage(() => import("../three/BioScene"));
+const GridScan = lazyPage(() => import("../vendor/GridScan"));
 
 /** Status line for each clip — lines from the copy bank, one at a time. */
 const CLIP_STATUS: Record<Emote, L> = {

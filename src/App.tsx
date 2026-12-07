@@ -33,7 +33,7 @@ export default function App() {
         <NetShell />
         <PageLoader />
         <main>
-          <Suspense fallback={<div className="min-h-dvh" />}>
+          <Suspense fallback={<div className="min-h-dvh grid place-items-center font-mono text-sm opacity-60">LOADING...</div>}>
             <Routes>
               {['', '/es'].flatMap((prefix) => [
                 <Route

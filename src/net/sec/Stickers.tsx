@@ -1,4 +1,5 @@
-import { lazy, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazyPage } from '../../lib/lazyPage'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useT, type L } from '../../lib/i18n'
 import { usePrefs, useReducedMotion } from '../../lib/prefs'
@@ -8,7 +9,7 @@ import { Glyph, type GlyphName } from '../Glyph'
 import { icon, Window } from '../Window'
 import { SectionHead, useNear } from './shared'
 
-const BottlePlayground = lazy(() => import('../../three/BottlePlayground'))
+const BottlePlayground = lazyPage(() => import('../../three/BottlePlayground'))
 
 type Def = StickerDef & { name: string; group: string }
 const s = (group: string, id: string, src: string, name: string): Def => ({ group, id, src, name, aspect: 1 })

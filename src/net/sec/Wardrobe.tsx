@@ -1,4 +1,5 @@
-import { lazy, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
+import { lazyPage } from '../../lib/lazyPage'
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from 'framer-motion'
 import { useLang, useT } from '../../lib/i18n'
 import { usePrefs, useReducedMotion } from '../../lib/prefs'
@@ -8,7 +9,7 @@ import { WARDROBE } from '../copy'
 import { Glyph } from '../Glyph'
 import { SectionHead, useNear } from './shared'
 
-const WardrobeScene = lazy(() => import('../../three/WardrobeScene'))
+const WardrobeScene = lazyPage(() => import('../../three/WardrobeScene'))
 
 /** The user's own photos and product picks, baked as pixel duotones (never shown as is). */
 const LIFE = Array.from({ length: 13 }, (_, i) => `/ropa/life/l${String(i + 1).padStart(2, '0')}.webp`)

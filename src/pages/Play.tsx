@@ -1,11 +1,12 @@
 import { useParams } from 'react-router-dom'
-import { lazy, Suspense } from 'react'
+import { Suspense } from 'react'
+import { lazyPage } from '../lib/lazyPage'
 import NotFound from './NotFound'
 
-const Comuni = lazy(() => import('./play/Comuni'))
-const Barro = lazy(() => import('./play/Barro'))
-const Abraxas = lazy(() => import('./play/Abraxas'))
-const PelotonSync = lazy(() => import('./play/PelotonSync'))
+const Comuni = lazyPage(() => import('./play/Comuni'))
+const Barro = lazyPage(() => import('./play/Barro'))
+const Abraxas = lazyPage(() => import('./play/Abraxas'))
+const PelotonSync = lazyPage(() => import('./play/PelotonSync'))
 
 export function PlayProject() {
   const { slug } = useParams()
