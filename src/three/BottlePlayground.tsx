@@ -245,7 +245,7 @@ const Rig = forwardRef<PlaygroundApi, Props>(function Rig({ stickers, stuck, onS
           const dx = e.clientX - drag.current.x
           if (Math.abs(dx) > 5) drag.current.moved = true
           if (drag.current.moved) {
-            goal.current = drag.current.start + (dx / size.width) * 5
+            goal.current = drag.current.start + (dx / size.width) * (e.pointerType === 'mouse' ? 5 : 8)
             touch()
           }
         }}

@@ -99,7 +99,7 @@
 .paint-tab { padding: 5px 8px; background: #e2e4ee; color: var(--os-ink); }
 .paint-tab.on { background: var(--os-desk); color: #fff; }
 .paint-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.paint-item { aspect-ratio: 1; padding: 5px; display: grid; place-items: center; background: #fff; box-shadow: var(--bevel-out); cursor: grab; touch-action: manipulation; animation: bob 3.2s ease-in-out infinite; animation-delay: calc(var(--i) * -0.37s); transition: transform 0.15s var(--ease-os); }
+.paint-item { aspect-ratio: 1; padding: 5px; display: grid; place-items: center; background: #fff; box-shadow: var(--bevel-out); cursor: grab; touch-action: none; animation: bob 3.2s ease-in-out infinite; animation-delay: calc(var(--i) * -0.37s); transition: transform 0.15s var(--ease-os); }
 .paint-item img { min-width: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 .paint-item:hover { transform: rotate(-6deg) scale(1.1); animation-play-state: paused; }
 .paint-item.on { background: var(--os-desk); box-shadow: var(--bevel-in); }
@@ -212,7 +212,10 @@
   .ex-view { grid-column: 1 / -1; }
   .wfeed { columns: 1; }
   .paint { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'head' 'stage' 'tray' 'tools'; }
-  .paint-stage { height: 64vh; }
+  .paint-stage { height: 50svh; position: sticky; top: 44px; z-index: 2; }
+  .paint-tray { position: relative; z-index: 3; }
+  .paint-list { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+  .paint-item { padding: 3px; }
   .paint-tools, .paint-tray { rotate: 0deg; }
   .lib-link { grid-template-columns: 96px minmax(0, 1fr); grid-template-areas: 'thumb name' 'desc desc' 'open open'; }
   .lib-thumb { width: 96px; }

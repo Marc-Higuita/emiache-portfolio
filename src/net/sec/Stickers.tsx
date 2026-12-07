@@ -212,32 +212,48 @@ export function Stickers() {
   })
 
   const startDrag = (e: React.PointerEvent, id: string) => {
-    if (e.pointerType !== 'mouse') return // touch / pen: select, then tap the bottle
+    const mouse = e.pointerType === 'mouse'
+    // on touch the sticker floats above the finger so you can see where it lands
+    const lift = mouse ? 0 : 56
     e.preventDefault()
-    setGhost({ id, x: e.clientX, y: e.clientY, hit: false })
+    ;(e.currentTarget as Element).releasePointerCapture?.(e.pointerId)
+    let dragging = false
     const move = (ev: PointerEvent) => {
-      const hit = api.current?.preview(ev.clientX, ev.clientY, id) ?? false
-      setGhost({ id, x: ev.clientX, y: ev.clientY, hit })
+      if (!dragging && Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) < 8) return
+      dragging = true
+      ev.preventDefault()
+      const y = ev.clientY - lift
+      const hit = api.current?.preview(ev.clientX, y, id) ?? false
+      setGhost({ id, x: ev.clientX, y, hit })
     }
     const up = (ev: PointerEvent) => {
       removeEventListener('pointermove', move)
       removeEventListener('pointerup', up)
+      removeEventListener('pointercancel', up)
       setGhost(null)
       api.current?.preview(0, 0, null)
-      const moved = Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) > 8
-      if (!moved) {
-        pickSticker(id)
-        setMsg(t({ en: 'Now click the bottle.', es: 'Ahora haz clic en la botella.' }))
+      if (!dragging) {
+        if (mouse) {
+          pickSticker(id)
+          setMsg(t({ en: 'Now click the bottle.', es: 'Ahora haz clic en la botella.' }))
+        } else {
+          // a plain tap sticks it on the side facing you
+          pickSticker(id)
+          api.current?.stickPreset(id, slot.current++)
+          setMsg(t({ en: 'Stuck! Or drag a sticker onto the bottle.', es: '¡Pegado! También puedes arrastrar un sticker a la botella.' }))
+        }
         return
       }
-      lastPointer.current = { x: ev.clientX, y: ev.clientY }
-      if (!api.current?.dropAt(ev.clientX, ev.clientY, id)) {
+      const y = ev.clientY - lift
+      lastPointer.current = { x: ev.clientX, y }
+      if (ev.type === 'pointercancel' || !api.current?.dropAt(ev.clientX, y, id)) {
         setMsg(t({ en: 'Missed the bottle. Try again.', es: 'No cayó en la botella. Intenta de nuevo.' }))
         sfx('error')
-      }
+      } else if (!mouse) setMsg(t({ en: 'Stuck! Swipe the bottle to spin it.', es: '¡Pegado! Desliza la botella para girarla.' }))
     }
-    addEventListener('pointermove', move)
+    addEventListener('pointermove', move, { passive: false })
     addEventListener('pointerup', up)
+    addEventListener('pointercancel', up)
   }
 
   const def = sel ? byId[sel] : null
@@ -358,15 +374,6 @@ export function Stickers() {
                 className={'paint-item' + (sel === d.id ? ' on' : '')}
                 style={{ ['--i' as string]: i }}
                 onPointerDown={(e) => startDrag(e, d.id)}
-                onClick={(e) => {
-                  if ((e.nativeEvent as PointerEvent).pointerType === 'mouse') return
-                  // on touch, a tap sticks it right away on the side facing you; tapping the bottle adds more
-                  pickSticker(d.id)
-                  const r = stage.current?.getBoundingClientRect()
-                  if (r) lastPointer.current = { x: r.left + r.width / 2, y: r.top + r.height / 2 }
-                  api.current?.stickPreset(d.id, slot.current++)
-                  setMsg(t({ en: 'Stuck! Tap the bottle to add more.', es: '¡Pegado! Toca la botella para poner más.' }))
-                }}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault()
