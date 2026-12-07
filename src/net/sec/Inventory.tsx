@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Matter from 'matter-js'
-import { motion } from 'framer-motion'
+import { motion, useInView } from 'framer-motion'
 import { useT, type L } from '../../lib/i18n'
 import { usePrefs, useReducedMotion } from '../../lib/prefs'
 import { icon } from '../Window'
@@ -166,13 +166,15 @@ function SkillPile({ tags, hot, active, reduced, kick }: { tags: Tag[]; hot: Set
 function ToolsHead() {
   const t = useT()
   const reduced = useReducedMotion()
+  const hRef = useRef<HTMLHeadingElement>(null)
+  const inView = useInView(hRef, { amount: 0.3 })
   const lines = [t({ en: 'SERIOUS TOOLS.', es: 'HERRAMIENTAS SERIAS.' }), t({ en: 'UNSERIOUS HUMAN.', es: 'HUMANO NADA SERIO.' })]
   return (
     <header className="inv5-head">
       <p className="px sec-kicker">
         <span className="sec-n">02</span> {t({ en: 'MY CREATIVE INVENTORY — ALWAYS EXPANDING', es: 'MI INVENTARIO CREATIVO — SIEMPRE EN EXPANSIÓN' })}
       </p>
-      <h2 className="inv6-title" aria-label={lines.join(' ')}>
+      <h2 ref={hRef} className="inv6-title" aria-label={lines.join(' ')}>
         {lines.map((l, li) => (
           <span key={li} className={'inv6-line game l' + li} aria-hidden="true">
             {[...l].map((c, i) => (
@@ -180,8 +182,7 @@ function ToolsHead() {
                 key={i}
                 className="inv6-ch"
                 initial={reduced ? false : { y: '110%', opacity: 0 }}
-                whileInView={{ y: '0%', opacity: 1 }}
-                viewport={{ once: false, amount: 0.2 }}
+                animate={inView || reduced ? { y: '0%', opacity: 1 } : { y: '110%', opacity: 0 }}
                 transition={{ duration: 0.45, delay: li * 0.35 + i * 0.03, ease: [0.2, 1.2, 0.3, 1] }}
               >
                 {c === ' ' ? '\u00a0' : c}

@@ -906,7 +906,6 @@
   .boot-hint { font-size: 12px; }
   .boot-keys { flex-wrap: wrap; gap: 8px; font-size: 11px; }
   .desk2 { display: none; }
-  .p01 { padding: 52px 10px 20px; grid-template-rows: auto minmax(58vh, 1fr) auto auto; }
   .p01-side { flex-direction: row; gap: 8px; }
   .p01-side .hint, .p01-side .emote-foot { display: none; }
   .p01-side .win-title { height: 20px; font-size: 10px; }
@@ -921,7 +920,7 @@
   .b2-close { font-size: clamp(28px, 9vw, 48px); }
   .bio2-scene { height: 42vh; }
   .bio2-text .beat2 { min-height: 50vh; display: grid; align-content: end; }
-  .inv4-grid { padding: 56px 16px 24px; gap: 12px; }
+  .inv4-grid { grid-template-columns: minmax(0, 1fr); padding: 56px 16px 24px; gap: 12px; }
   .inv4-grid .inv4-wheel { height: 260px; }
   .inv4-side .inv4-card { display: none; }
   .inv4-pile { height: 300px; }
