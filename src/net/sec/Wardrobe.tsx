@@ -68,14 +68,14 @@ export function Wardrobe() {
     ctl.current.zoom = on ? 1 : 0
     sfx(on ? 'open' : 'close')
   }
-  const phrase = WARDROBE.phrases[(i * 2 + (side === 'back' ? 1 : 0)) % WARDROBE.phrases.length]
+  const phrase = t(WARDROBE.phrases[(i * 2 + (side === 'back' ? 1 : 0)) % WARDROBE.phrases.length])
 
   return (
     <section id="wardrobe" ref={wrap} className={'net-sec ward2' + (reduced ? ' still' : '')}>
       <div ref={track} className="ward2-track">
       <div className="ward2-sticky">
       <motion.div style={{ opacity: reduced ? 1 : headO }}>
-        <SectionHead n="06" kicker={WARDROBE.kicker} title="My Wardrobe" className="ward2-head" />
+        <SectionHead n="06" kicker={WARDROBE.kicker} title={{ en: 'My Wardrobe', es: 'Mi clóset' }} className="ward2-head" />
       </motion.div>
       {reduced ? (
         <p className="sec-body ward2-body">{t(WARDROBE.body)}</p>
@@ -114,9 +114,9 @@ export function Wardrobe() {
             {String(i + 1).padStart(2, '0')}
             <span>/{String(GARMENTS.length).padStart(2, '0')}</span>
           </p>
-          <p className="ward2-side px">{side === 'front' ? 'FRONT VIEW' : 'BACK VIEW'} · {zoom ? 'ZOOM 2X' : 'Designed to be worn.'}</p>
+          <p className="ward2-side px">{side === 'front' ? t({ en: 'FRONT VIEW', es: 'VISTA FRONTAL' }) : t({ en: 'BACK VIEW', es: 'VISTA TRASERA' })} · {zoom ? 'ZOOM 2X' : t({ en: 'Designed to be worn.', es: 'Diseñado para usarse.' })}</p>
           <p className="ward2-run px">
-            RUNWAY · LOOK {look + 1}/{LOOKS.length} · {LOOKS[look]}
+            {t({ en: 'RUNWAY', es: 'PASARELA' })} · LOOK {look + 1}/{LOOKS.length} · {LOOKS[look]}
           </p>
         </motion.div>
 
@@ -187,7 +187,7 @@ export function Wardrobe() {
       </div>
       </div>
       <p className="ward2-story">{t(WARDROBE.story)}</p>
-      <p className="px ward2-soon">{WARDROBE.soon}</p>
+      <p className="px ward2-soon">{t(WARDROBE.soon)}</p>
     </section>
   )
 }

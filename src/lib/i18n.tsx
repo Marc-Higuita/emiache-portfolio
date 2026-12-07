@@ -62,7 +62,7 @@ export const UI = {
   },
   dragTags: { en: 'Drag the tags around', es: 'Arrastra las etiquetas' },
   selectLevel: { en: 'Select level', es: 'Elige un nivel' },
-  bonusStages: { en: 'My Creative Files', es: 'My Creative Files' },
+  bonusStages: { en: 'My Creative Files', es: 'Mis archivos creativos' },
   bonusIntro: {
     en: 'Projects you can touch: roll the die, spin the bottle, flip the kit.',
     es: 'Proyectos que se pueden tocar: lanza el dado, gira la botella, voltea la camiseta.',

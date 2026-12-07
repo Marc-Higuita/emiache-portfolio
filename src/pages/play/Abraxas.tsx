@@ -81,15 +81,16 @@ function CollageTable() {
 }
 
 function Poster() {
+  const t = useT()
   return (
     <div className="relative flex h-full w-full flex-col items-center justify-center gap-[1.8cqw] overflow-hidden" style={{ background: PAPER, color: INK }}>
       <div className="absolute -top-20 -left-20 h-[30cqw] w-[30cqw] rounded-full" style={{ background: GOLD, opacity: 0.25 }} />
       <div className="absolute -right-[8cqw] -bottom-[8cqw] h-[35cqw] w-[35cqw] rounded-full border-[2cqw]" style={{ borderColor: RED, opacity: 0.3 }} />
       <p className="font-mono text-[1.9cqw] tracking-widest uppercase opacity-60">Casa Museo del Collage</p>
       <p className="text-[11cqw] leading-none font-black tracking-tighter">ABRAXAS</p>
-      <p className="font-serif text-[3.8cqw] italic">Recortar, reflejar, ordenar.</p>
+      <p className="text-[3.8cqw] font-semibold">Recortar, reflejar, ordenar.</p>
       <p className="mt-[1.5cqw] rounded-full px-[2.5cqw] py-[1.2cqw] text-[2.4cqw] font-semibold text-white" style={{ background: INK }}>
-        tap to enter · toca para entrar
+        {t({ en: 'tap to enter', es: 'toca para entrar' })}
       </p>
     </div>
   )
@@ -119,7 +120,7 @@ function MemoryWall({ beats, reduced }: { beats: string[]; reduced: boolean }) {
         >
           <span className="absolute -top-1 left-1/2 h-6 w-24 -translate-x-1/2 rotate-[-3deg] bg-[#f4e9b8]/80" aria-hidden />
           <span className="font-mono text-xs tracking-widest opacity-50">{String(i + 1).padStart(2, '0')} / {String(beats.length).padStart(2, '0')}</span>
-          <p className="mt-3 font-serif text-xl leading-relaxed md:text-2xl">{b}</p>
+          <p className="mt-3 text-xl leading-relaxed md:text-2xl">{b}</p>
         </motion.div>
       ))}
     </div>

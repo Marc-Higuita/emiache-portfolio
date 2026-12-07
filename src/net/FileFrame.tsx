@@ -31,7 +31,7 @@ export function FileFrame() {
           <Glyph name="left" size={10} /> {t({ en: 'Back to network', es: 'Volver a la red' })}
         </LLink>
         <span className="px ff-path">
-          <img src={icon('carpeta')} alt="" /> C:\EMIACHE\My Creative Files\{f?.file ?? slug}
+          <img src={icon('carpeta')} alt="" /> {t({ en: 'C:\\EMIACHE\\My Creative Files\\', es: 'C:\\EMIACHE\\Mis archivos creativos\\' })}{f?.file ?? slug}
         </span>
       </div>
       <div className="ff-page">

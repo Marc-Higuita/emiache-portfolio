@@ -1,10 +1,35 @@
 /**
  * Hero copy from the user's round-2 notes (/mnt/project-files/briefs/revision-2-copy.md).
- * Lines the user wrote only in English are identity phrases and stay English in both languages.
+ * Spanish mode is fully Spanish: English-only lines get a Spanish version below.
  */
 import type { L } from '../lib/i18n'
 
-const same = (s: string): L => ({ en: s, es: s })
+const ES: Record<string, string> = {
+  'EMIACHE.NET — USER 001': 'EMIACHE.NET — USUARIO 001',
+  'A HUMAN WITH INTERNET ACCESS.': 'UN HUMANO CON ACCESO A INTERNET.',
+  'Homo creativus.': 'Homo creativus.',
+  'Now available in three dimensions.': 'Ahora disponible en tres dimensiones.',
+  'Less pixels. Same personality.': 'Menos píxeles. La misma personalidad.',
+  'Nothing to hide. Except the textures.': 'Nada que esconder. Excepto las texturas.',
+  'Back to being unnecessarily dimensional.': 'De vuelta a ser innecesariamente dimensional.',
+  'Emotional software installed.': 'Software emocional instalado.',
+  'Yes, I exist from this angle too.': 'Sí, también existo desde este ángulo.',
+  'Human.exe is daydreaming.': 'Humano.exe está soñando despierto.',
+  'Reassembling my personality...': 'Reensamblando mi personalidad...',
+  'Personal space, please.': 'Espacio personal, por favor.',
+  'Personality compressed successfully.': 'Personalidad comprimida con éxito.',
+  'Online, mentally elsewhere.': 'En línea, mentalmente en otro lado.',
+  'Busy making things pretty.': 'Ocupado haciendo cosas bonitas.',
+  'Away from keyboard. Not from ideas.': 'Lejos del teclado. No de las ideas.',
+  'Currently overthinking a font.': 'Pensando demasiado en una tipografía.',
+  'Getting dressed for the internet.': 'Vistiéndome para internet.',
+  'Do not disturb. Rendering.': 'No molestar. Renderizando.',
+  'Pretending to close some tabs.': 'Fingiendo que cierro pestañas.',
+  'BRB, changing the world one pixel at a time.': 'Ya vuelvo, cambiando el mundo un píxel a la vez.',
+  'Available for creative trouble.': 'Disponible para líos creativos.',
+  'Online against all odds.': 'En línea contra todo pronóstico.',
+}
+const same = (s: string): L => ({ en: s, es: ES[s] ?? s })
 
 export const ENTRY = {
   user: same('EMIACHE.NET — USER 001'),

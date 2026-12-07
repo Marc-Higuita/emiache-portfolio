@@ -95,10 +95,10 @@ export function Files() {
     <section id="files" className="net-sec files3">
       <header className="files3-head">
         <p className="sec-kicker mono">
-          <span className="sec-n">05</span> PROJECT LIBRARY
+          <span className="sec-n">05</span> {t({ en: 'PROJECT LIBRARY', es: 'BIBLIOTECA DE PROYECTOS' })}
         </p>
         <h2 className="files3-title">
-          My Creative <em>Files</em>
+          {t({ en: 'My Creative', es: 'Mis archivos' })} <em>{t({ en: 'Files', es: 'creativos' })}</em>
         </h2>
         <p className="files3-sub">
           {fine

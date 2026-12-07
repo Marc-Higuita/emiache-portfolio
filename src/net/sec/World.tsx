@@ -273,7 +273,7 @@ function WorldOverlay({ mode, dir, setDir, list, onOpen, onClose, origin, reduce
           tabIndex={-1}
           role="dialog"
           aria-modal="true"
-          aria-label="My Creative World"
+          aria-label={t({ en: 'My Creative World', es: 'Mi mundo creativo' })}
           className={'wx wx--' + mode}
           initial={reduced ? { opacity: 0 } : { clipPath: from, opacity: 1 }}
           animate={reduced ? { opacity: 1 } : { clipPath: 'inset(0px 0px 0px 0px round 0px)', opacity: 1 }}
@@ -422,10 +422,10 @@ export function World() {
       </div>
       <div className="world3-copy">
         <p className="sec-kicker mono">
-          <span className="sec-n">03</span> CREATIVE WORLD
+          <span className="sec-n">03</span> {t({ en: 'CREATIVE WORLD', es: 'MUNDO CREATIVO' })}
         </p>
         <h2 className="world3-title">
-          My Creative <em>World</em>
+          {t({ en: 'My Creative', es: 'Mi mundo' })} <em>{t({ en: 'World', es: 'creativo' })}</em>
         </h2>
         <p className="world3-body">
           {t({

@@ -23,7 +23,7 @@ const SKILLS: Record<string, L> = {
   vr: { es: 'Realidad virtual', en: 'Virtual reality' },
   front: { es: 'Programación frontend', en: 'Frontend development' },
   visualprog: { es: 'Programación visual', en: 'Visual programming' },
-  cc: { es: 'Creative coding', en: 'Creative coding' },
+  cc: { es: 'Programación creativa', en: 'Creative coding' },
   story: { es: 'Narrativa visual', en: 'Visual storytelling' },
   garment: { es: 'Diseño de prendas', en: 'Garment design' },
   styling: { es: 'Fashion styling', en: 'Fashion styling' },
@@ -229,7 +229,7 @@ export function Inventory() {
         )}
       </motion.div>
       <motion.div {...pop(reduced, 0.08)} className="inv2-pile">
-        <Window title="skills.bin" icon={icon('cubo-3d')} tone="night" bodyClass="inv2-pile-body" status={[`${tags.length} skills`, TOOLBOX.installing]}>
+        <Window title="skills.bin" icon={icon('cubo-3d')} tone="night" bodyClass="inv2-pile-body" status={[`${tags.length} ${t({ en: "skills", es: "habilidades" })}`, t(TOOLBOX.installing)]}>
           <SkillPile tags={tags} hot={hot} active={near} reduced={reduced} kick={kick} />
           {!reduced && <p className="px pile-tip">{t({ en: 'Drag the skills around. They are surprisingly heavy.', es: 'Arrastra las habilidades. Pesan más de lo que parece.' })}</p>}
         </Window>

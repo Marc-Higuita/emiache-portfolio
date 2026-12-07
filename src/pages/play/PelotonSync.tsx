@@ -148,6 +148,7 @@ function SyncLog({ beats, reduced }: { beats: string[]; reduced: boolean }) {
 }
 
 function Poster() {
+  const t = useT()
   return (
     <div className="flex h-full w-full flex-col items-center justify-center gap-[2cqw]" style={{ background: PAPER, color: ASPHALT }}>
       <div className="w-[30cqw] [&>svg]:h-auto [&>svg]:w-full">
@@ -158,7 +159,7 @@ function Poster() {
       </p>
       <p className="text-[2.8cqw] opacity-70">Tu equipo, a rueda contigo.</p>
       <p className="mt-[1cqw] rounded-full px-[2.5cqw] py-[1.2cqw] text-[2.4cqw] font-bold" style={{ background: VOLT, color: ASPHALT }}>
-        tap to ride · toca para rodar
+        {t({ en: 'tap to ride', es: 'toca para rodar' })}
       </p>
     </div>
   )

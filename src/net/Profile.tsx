@@ -23,14 +23,14 @@ const BioScene = lazy(() => import("../three/BioScene"));
 const GridScan = lazy(() => import("../vendor/GridScan"));
 
 /** Status line for each clip — lines from the copy bank, one at a time. */
-const CLIP_STATUS: Record<Emote, string> = {
-  Idle: "Online & creating",
-  Saludo: "Welcome to my side of the internet.",
-  "Player Select": "Character selected.",
-  Floss: "Creative mode: always on.",
-  Dab: "GOOD DESIGN. WEIRD BRAIN.",
-  "Spin 360": "CTRL + ALT + CREATE.",
-  "Take the L": "NOT A BUG. A CREATIVE FEATURE.",
+const CLIP_STATUS: Record<Emote, L> = {
+  Idle: { en: "Online & creating", es: "En línea y creando" },
+  Saludo: { en: "Welcome to my side of the internet.", es: "Bienvenido a mi lado de internet." },
+  "Player Select": { en: "Character selected.", es: "Personaje seleccionado." },
+  Floss: { en: "Creative mode: always on.", es: "Modo creativo: siempre encendido." },
+  Dab: { en: "GOOD DESIGN. WEIRD BRAIN.", es: "BUEN DISEÑO. CEREBRO RARO." },
+  "Spin 360": { en: "CTRL + ALT + CREATE.", es: "CTRL + ALT + CREAR." },
+  "Take the L": { en: "NOT A BUG. A CREATIVE FEATURE.", es: "NO ES UN BUG. ES UNA FUNCIÓN CREATIVA." },
 };
 const MODES: { id: RenderMode; icon: string; name: L }[] = [
   { id: "3d", icon: "cubo-3d", name: { en: "3D mode", es: "Modo 3D" } },
@@ -47,7 +47,7 @@ const POSE_THUMB: Record<string, string> = {
 };
 const SECTION_DOCK: { icon: string; label: L; href: string }[] = [
   { icon: "foto", label: { en: "Creative World", es: "Mundo creativo" }, href: "#world" },
-  { icon: "botella", label: { en: "Sticker Playground", es: "Sticker Playground" }, href: "#stickers" },
+  { icon: "botella", label: { en: "Sticker Playground", es: "Zona de stickers" }, href: "#stickers" },
   { icon: "carpeta", label: { en: "My Creative Files", es: "Mis archivos creativos" }, href: "#files" },
   { icon: "camiseta", label: { en: "My Wardrobe", es: "Mi clóset" }, href: "#wardrobe" },
   { icon: "mail", label: { en: "Send a Message", es: "Enviar un mensaje" }, href: "#message" },
@@ -188,7 +188,7 @@ function PlayerOne({ active }: { active: boolean }) {
         )}
       </div>
 
-      <h1 className="sr-only">EMIACHE — The Creative Network</h1>
+      <h1 className="sr-only">{t({ en: "EMIACHE — The Creative Network", es: "EMIACHE — La red creativa" })}</h1>
       <DesktopApps host={host} reduced={reduced} dim={mode !== "3d"} />
 
       <div className="p01-side">
@@ -267,7 +267,7 @@ function PlayerOne({ active }: { active: boolean }) {
           </SceneSlot>
         </div>
         <div className="p01-bubble" aria-live="polite">
-          <Glyph name="fish" size={12} /> {say ?? CLIP_STATUS[clip]}
+          <Glyph name="fish" size={12} /> {say ?? t(CLIP_STATUS[clip])}
         </div>
       </div>
 
@@ -419,6 +419,12 @@ const BEAT_BG = [
   ["MOTION", "3D", "BRAND", "FASHION"],
   ["EXPERIMENT", "PLAY", "CREATE"],
 ];
+const BEAT_BG_ES = [
+  ["5FT", "10FT", "EMIACHE"],
+  ["DISEÑO", "ARTE", "TECH"],
+  ["MOTION", "3D", "MARCA", "MODA"],
+  ["EXPERIMENTAR", "JUGAR", "CREAR"],
+];
 const CLOSE_WORDS = {
   es: ["Experimentar", "Descubrir", "Crear", "Provocar algo"],
   en: ["Experiment", "Discover", "Make", "Make you feel"],
@@ -513,10 +519,10 @@ function AboutLayer({
         {[0, 1, 2].map((r) => (
           <div key={r} className={"bio2-row r" + r}>
             <span>
-              {Array.from({ length: 6 }, (_, k) => BEAT_BG[beat][(k + r) % BEAT_BG[beat].length]).join(" · ")}
+              {Array.from({ length: 6 }, (_, k) => (lang === "es" ? BEAT_BG_ES : BEAT_BG)[beat][(k + r) % BEAT_BG[beat].length]).join(" · ")}
             </span>
             <span>
-              {Array.from({ length: 6 }, (_, k) => BEAT_BG[beat][(k + r) % BEAT_BG[beat].length]).join(" · ")}
+              {Array.from({ length: 6 }, (_, k) => (lang === "es" ? BEAT_BG_ES : BEAT_BG)[beat][(k + r) % BEAT_BG[beat].length]).join(" · ")}
             </span>
           </div>
         ))}

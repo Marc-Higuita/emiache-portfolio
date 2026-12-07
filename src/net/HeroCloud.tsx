@@ -158,16 +158,16 @@ const APPS_L: App[] = [
   { id: 'co', icon: 'app-retro-code', label: 'VS Code', href: '#inventory' },
 ]
 const APPS_R: (App & { name?: L })[] = [
-  { id: 'world', icon: 'foto', label: 'World.exe', href: '#world' },
+  { id: 'world', icon: 'foto', label: 'World.exe', name: { en: 'World.exe', es: 'Mundo.exe' }, href: '#world' },
   { id: 'stick', icon: 'botella', label: 'Stickers', href: '#stickers' },
-  { id: 'files', icon: 'carpeta', label: 'Creative Files', href: '#files' },
-  { id: 'ward', icon: 'camiseta', label: 'Wardrobe', href: '#wardrobe' },
+  { id: 'files', icon: 'carpeta', label: 'Creative Files', name: { en: 'Creative Files', es: 'Archivos creativos' }, href: '#files' },
+  { id: 'ward', icon: 'camiseta', label: 'Wardrobe', name: { en: 'Wardrobe', es: 'Clóset' }, href: '#wardrobe' },
   { id: 'msg', icon: 'chat', label: 'Messenger', href: '#message' },
-  { id: 'mail', icon: 'mail', label: 'Mail', href: '#message' },
+  { id: 'mail', icon: 'mail', label: 'Mail', name: { en: 'Mail', es: 'Correo' }, href: '#message' },
   { id: 'music', icon: 'musica', label: 'Winamp', href: '#about-me' },
-  { id: 'game', icon: 'control', label: 'Games', href: '/play/comuni' },
-  { id: 'mem', icon: 'memory-card', label: 'Memory card', href: '#about-me' },
-  { id: 'bin', icon: 'papelera', label: 'Papelera', href: '#files' },
+  { id: 'game', icon: 'control', label: 'Games', name: { en: 'Games', es: 'Juegos' }, href: '/play/comuni' },
+  { id: 'mem', icon: 'memory-card', label: 'Memory card', name: { en: 'Memory card', es: 'Memory card' }, href: '#about-me' },
+  { id: 'bin', icon: 'papelera', label: 'Papelera', name: { en: 'Recycle Bin', es: 'Papelera' }, href: '#files' },
 ]
 
 export function DesktopApps({ host, reduced, dim }: { host: RefObject<HTMLElement | null>; reduced: boolean; dim?: boolean }) {
@@ -186,7 +186,7 @@ export function DesktopApps({ host, reduced, dim }: { host: RefObject<HTMLElemen
     el.addEventListener('pointermove', move)
     return () => el.removeEventListener('pointermove', move)
   }, [host, reduced])
-  const tile = (a: App, i: number) => (
+  const tile = (a: App & { name?: L }, i: number) => (
     <a
       key={a.id}
       href={a.href}
@@ -200,14 +200,14 @@ export function DesktopApps({ host, reduced, dim }: { host: RefObject<HTMLElemen
       }}
     >
       <img src={icon(a.icon)} alt="" draggable={false} />
-      <span>{a.label}</span>
+      <span>{a.name ? t(a.name) : a.label}</span>
     </a>
   )
   return (
     <div ref={ref} className={'desk' + (dim ? ' dim' : '')}>
       <div className="desk-win">
         <p className="desk-title" aria-hidden="true">
-          <img src={icon('pez')} alt="" /> <b>EMIACHE OS</b> <span className="mono">C:\EMIACHE\Desktop</span>
+          <img src={icon('pez')} alt="" /> <b>EMIACHE OS</b> <span className="mono">{t({ en: 'C:\\EMIACHE\\Desktop', es: 'C:\\EMIACHE\\Escritorio' })}</span>
           <i className="desk-btns"><u /><u /><u /></i>
         </p>
         <nav className="desk-body" aria-label={t({ en: 'Desktop', es: 'Escritorio' })}>
@@ -215,7 +215,7 @@ export function DesktopApps({ host, reduced, dim }: { host: RefObject<HTMLElemen
           <div className="desk-col right">{APPS_R.map((a, i) => tile(a, i + APPS_L.length))}</div>
         </nav>
         <p className="desk-task mono" aria-hidden="true">
-          <span className="desk-start">&gt;&lt;(((°&gt; start</span>
+          <span className="desk-start">&gt;&lt;(((°&gt; {t({ en: 'start', es: 'inicio' })}</span>
           <span>{APPS_L.length + APPS_R.length} {t({ en: 'apps', es: 'apps' })}</span>
         </p>
       </div>

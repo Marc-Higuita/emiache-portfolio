@@ -58,7 +58,15 @@ const GROUPS: { id: string; name: L }[] = [
   { id: 'nexi', name: { en: 'Mascots', es: 'Mascotas' } },
   { id: 'lau', name: { en: 'Lau Duque', es: 'Lau Duque' } },
 ]
-const PHRASES = ['Your bottle. Your rules.', 'Stick something cool.', 'Drag. Drop. Stick. Repeat.', "You've unlocked creative freedom.", 'Ctrl + Z is your best friend.', 'Make a mess. Make it yours.', 'This bottle is your canvas.']
+const PHRASES: L[] = [
+  { en: 'Your bottle. Your rules.', es: 'Tu botella. Tus reglas.' },
+  { en: 'Stick something cool.', es: 'Pega algo cool.' },
+  { en: 'Drag. Drop. Stick. Repeat.', es: 'Arrastra. Suelta. Pega. Repite.' },
+  { en: "You've unlocked creative freedom.", es: 'Desbloqueaste la libertad creativa.' },
+  { en: 'Ctrl + Z is your best friend.', es: 'Ctrl + Z es tu mejor amigo.' },
+  { en: 'Make a mess. Make it yours.', es: 'Haz un desastre. Hazlo tuyo.' },
+  { en: 'This bottle is your canvas.', es: 'Esta botella es tu lienzo.' },
+]
 const MAX_STUCK = 30
 
 function useAspects(list: Def[]) {
@@ -102,7 +110,7 @@ export function Stickers() {
   const history = useRef<Stuck[][]>([])
   const [sel, setSel] = useState<string | null>(null)
   const [tool, setTool] = useState<Tool | null>(null)
-  const [msg, setMsg] = useState(PHRASES[2])
+  const [msg, setMsg] = useState<L | string>(PHRASES[2])
   const [ghost, setGhost] = useState<{ id: string; x: number; y: number; hit: boolean } | null>(null)
   const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null)
   const [bursts, setBursts] = useState<Burst[]>([])
@@ -159,13 +167,13 @@ export function Stickers() {
     if (!prev) return
     setStuck(prev)
     sfx('peel')
-    setMsg('Ctrl + Z is your best friend.')
+    setMsg(PHRASES[4])
   }
   const clear = () => {
     if (!stuck.length) return
     commit([])
     sfx('close')
-    setMsg('This bottle is your canvas.')
+    setMsg(PHRASES[6])
   }
   const pickSticker = (id: string) => {
     setSel(id)
@@ -236,8 +244,8 @@ export function Stickers() {
   return (
     <section id="stickers" ref={wrap} className="net-sec paint">
       <div className="paint-dots" aria-hidden="true" />
-      <SectionHead n="04" kicker="EMIACHE PAINT · STICKER STUDIO" title="Sticker Playground" className="paint-head">
-        <p className="sec-body">Your bottle. Your rules.</p>
+      <SectionHead n="04" kicker={{ en: 'EMIACHE PAINT · STICKER STUDIO', es: 'EMIACHE PAINT · ESTUDIO DE STICKERS' }} title={{ en: 'Sticker Playground', es: 'Zona de stickers' }} className="paint-head">
+        <p className="sec-body">{t(PHRASES[0])}</p>
       </SectionHead>
 
       <div
@@ -265,7 +273,7 @@ export function Stickers() {
           />
         </SceneSlot>
         <p className="paint-count px" aria-live="polite">
-          {stuck.length}/{MAX_STUCK} · {msg}
+          {stuck.length}/{MAX_STUCK} · {t(msg)}
         </p>
       </div>
 
@@ -315,7 +323,7 @@ export function Stickers() {
         </p>
       </Window>
 
-      <Window title="Sticker Studio" icon={icon('carpeta')} className="paint-tray" bodyClass="paint-tray-body" status={[`${defs.length} stickers`, 'Designed by EMIACHE']}>
+      <Window title={t({ en: 'Sticker Studio', es: 'Estudio de stickers' })} icon={icon('carpeta')} className="paint-tray" bodyClass="paint-tray-body" status={[`${defs.length} stickers`, t({ en: 'Designed by EMIACHE', es: 'Diseñado por EMIACHE' })]}>
         <div className="paint-tabs" role="tablist">
           {GROUPS.map((g) => (
             <button key={g.id} type="button" role="tab" aria-selected={group === g.id} className={'paint-tab px' + (group === g.id ? ' on' : '')} onClick={() => setGroup(g.id)}>

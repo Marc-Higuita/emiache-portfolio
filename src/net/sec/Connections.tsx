@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { useT } from '../../lib/i18n'
+import { useT, type L } from '../../lib/i18n'
 import { usePrefs, useReducedMotion } from '../../lib/prefs'
 import { CONTACT_EMAIL, SOCIALS } from '../../data/play'
 import { CLOSING } from '../copy'
@@ -15,7 +15,7 @@ const ICON: Record<string, string> = {
   GitHub: 'terminal',
   Email: 'social-mail',
 }
-const STATUS = ['Online', 'Connected', 'Online', 'Ping 1ms', 'Connected']
+const STATUS: L[] = [{ en: 'Online', es: 'En línea' }, { en: 'Connected', es: 'Conectado' }, { en: 'Online', es: 'En línea' }, { en: 'Ping 1ms', es: 'Ping 1ms' }, { en: 'Connected', es: 'Conectado' }]
 const short = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/^mailto:/, '').replace(/\/$/, '').slice(0, 34)
 
 /** Only networks with a real link are listed; empty entries in SOCIALS stay hidden until the user sends them. */
@@ -28,16 +28,16 @@ export function Connections() {
     <section id="message" className="net-sec conn">
       <div className="conn-head">
         <p className="px sec-kicker">
-          <span className="sec-n">07</span> External Connections
+          <span className="sec-n">07</span> {t({ en: 'External Connections', es: 'Conexiones externas' })}
         </p>
-        <h2 className="conn-title game">{CLOSING.title}</h2>
+        <h2 className="conn-title game">{t(CLOSING.title)}</h2>
         <p className="conn-body">{t(CLOSING.body)}</p>
         <a className="gel conn-hi" href={`mailto:${CONTACT_EMAIL}`} onClick={() => sfx('confirm')}>
-          <img src={icon('mail', 'gel')} alt="" /> {CLOSING.hi}
+          <img src={icon('mail', 'gel')} alt="" /> {t(CLOSING.hi)}
         </a>
       </div>
       <div className="conn-grid">
-        <p className="px conn-sub">Add me to your network.</p>
+        <p className="px conn-sub">{t({ en: 'Add me to your network.', es: 'Agrégame a tu red.' })}</p>
         {links.map((l, i) => (
           <motion.a
             key={l.name}
@@ -63,7 +63,7 @@ export function Connections() {
                 <span className="mono">{short(l.url)}</span>
               </span>
               <span className="net-chip conn-chip">
-                <span className="led" aria-hidden="true" /> {STATUS[i % STATUS.length]}
+                <span className="led" aria-hidden="true" /> {t(STATUS[i % STATUS.length])}
               </span>
             </span>
           </motion.a>
@@ -73,7 +73,12 @@ export function Connections() {
   )
 }
 
-const FOOT = ['EMIACHE NETWORK — CONNECTION ESTABLISHED.', 'Made by EMIACHE. Powered by curiosity.', 'End of page. Not of ideas.', 'System status: Still creating.']
+const FOOT: L[] = [
+  { en: 'EMIACHE NETWORK — CONNECTION ESTABLISHED.', es: 'EMIACHE NETWORK — CONEXIÓN ESTABLECIDA.' },
+  { en: 'Made by EMIACHE. Powered by curiosity.', es: 'Hecho por EMIACHE. Impulsado por la curiosidad.' },
+  { en: 'End of page. Not of ideas.', es: 'Fin de la página. No de las ideas.' },
+  { en: 'System status: Still creating.', es: 'Estado del sistema: sigo creando.' },
+]
 
 /** Compact status bar that closes the page. */
 export function StatusFooter() {
@@ -84,10 +89,10 @@ export function StatusFooter() {
     <footer className="sbar">
       <span className="sbar-logo game">{'><(((°>'} EMIACHE</span>
       <span className="sbar-cell">
-        <span className="led" aria-hidden="true" /> {FOOT[0]}
+        <span className="led" aria-hidden="true" /> {t(FOOT[0])}
       </span>
       <span className="sbar-cell sbar-cycle" aria-live="off">
-        {FOOT[1 + (k % (FOOT.length - 1))]}
+        {t(FOOT[1 + (k % (FOOT.length - 1))])}
       </span>
       <span className="sbar-cell px">
         {t({ en: 'Design, 3D & code', es: 'Diseño, 3D y código' })}: Marco Emilio Higuita

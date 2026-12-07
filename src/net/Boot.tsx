@@ -166,14 +166,14 @@ export function Boot({ onDone }: { onDone: () => void }) {
             [{'#'.repeat(filled)}
             {'.'.repeat(bar - filled)}] {String(Math.round(p * 100)).padStart(3, ' ')}%
           </p>
-          <div className="sr-only" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(p * 100)} aria-label={BOOT_LINES[0]} />
+          <div className="sr-only" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(p * 100)} aria-label={t(BOOT_LINES[0])} />
           <ul className="boot-log" aria-live="polite">
             {lines.map((l, i) => (
-              <li key={l}>
-                <span className="ok">{i < lines.length - 1 || done ? '[ OK ]' : '[ .. ]'}</span> {l}
+              <li key={i}>
+                <span className="ok">{i < lines.length - 1 || done ? '[ OK ]' : '[ .. ]'}</span> {t(l)}
               </li>
             ))}
-            {done && !failed && <li className="hi">You’ve got internet!</li>}
+            {done && !failed && <li className="hi">{t({ en: 'You’ve got internet!', es: '¡Tienes internet!' })}</li>}
             {failed && <li className="err">Connection lost. Try again.</li>}
           </ul>
 
