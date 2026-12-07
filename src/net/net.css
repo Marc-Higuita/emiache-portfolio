@@ -931,3 +931,10 @@
   .p01-side { gap: 10px; }
   .b2-huge { font-size: clamp(60px, 11vw, 120px); }
 }
+@media (max-width: 760px) {
+  .emotes img { display: none; }
+  .emotes { grid-template-columns: repeat(3, 1fr); }
+  .emotes button { min-height: 0; padding: 7px 2px; font: 700 10px/1.1 var(--font-ui); }
+  .p01-side .win-body, .p01-side .win > div:not(.win-title) { padding: 6px; }
+  .mode2 { min-height: 0; }
+}
