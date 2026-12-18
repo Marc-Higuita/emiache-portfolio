@@ -2,6 +2,7 @@ import { Suspense, useEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Environment, Lightformer, useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
+import { canvasDpr, canvasGl } from '../lib/gpu'
 
 const RACK = '/models/Perchero.glb'
 const RUN = '/models/Pasarela.glb'
@@ -134,7 +135,7 @@ type Props = {
 
 export default function WardrobeScene({ active, reduced, ctl, look, onLook }: Props) {
   return (
-    <Canvas frameloop={active ? 'always' : 'never'} dpr={[1, 2]} camera={{ fov: 30, position: [0.59, 1.9, 12] }} gl={{ alpha: true, antialias: true }} style={{ touchAction: 'pan-y' }} aria-label="Wardrobe: rack and runway">
+    <Canvas frameloop={active ? 'always' : 'never'} dpr={canvasDpr(2)} camera={{ fov: 30, position: [0.59, 1.9, 12] }} gl={canvasGl({ alpha: true, antialias: true })} style={{ touchAction: 'pan-y' }} aria-label="Wardrobe: rack and runway">
       <Cam ctl={ctl} />
       <hemisphereLight args={['#ffffff', '#c9ccd6', 1.4]} />
       <directionalLight position={[2, 4, 3]} intensity={1.8} />

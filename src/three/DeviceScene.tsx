@@ -4,6 +4,7 @@ import { ContactShadows, useGLTF } from '@react-three/drei'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import * as THREE from 'three'
 import { Glyph } from '../net/Glyph'
+import { canvasDpr, canvasGl } from '../lib/gpu'
 
 /**
  * The studio desk (Mesa.glb) with the terminal (Terminal.glb) on it. The terminal's "WebScreen" is real DOM:
@@ -189,7 +190,7 @@ export default function DeviceScene(props: Props) {
   return (
     <div className="flex h-full w-full flex-col">
       <div className="relative min-h-0 flex-1">
-      <Canvas dpr={[1, 2]} camera={{ fov: 34 }} gl={{ alpha: true }} aria-label="3D terminal">
+      <Canvas dpr={canvasDpr(2)} camera={{ fov: 34 }} gl={canvasGl({ alpha: true })} aria-label="3D terminal">
         <hemisphereLight args={['#ffffff', '#6b665e', 1.5]} />
         <directionalLight position={[2, 4, 3]} intensity={2} />
         <Fit narrow={false} />

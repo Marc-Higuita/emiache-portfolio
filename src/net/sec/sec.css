@@ -593,3 +593,14 @@
 .inv4-hold { height: 12vh; }
 .inv4-ascii { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }
 @media (min-width: 761px) { .inv4-pile { height: 44%; } }
+
+/* round 12: phones and tablets, the wardrobe story sits above the model instead of over it */
+@media (max-width: 1100px) {
+  .ward2-lines { place-items: start stretch; padding-top: 72px; }
+  .ward2-line { justify-self: stretch; max-width: none; font-size: clamp(26px, 6vw, 54px); }
+  .ward2-line.r { justify-self: stretch; text-align: right; }
+  .ward2-phrase, .ward2-run, .ward2-sep { display: none; }
+}
+@media (max-width: 640px) {
+  .ward2-line { font-size: clamp(24px, 7.4vw, 34px); }
+}

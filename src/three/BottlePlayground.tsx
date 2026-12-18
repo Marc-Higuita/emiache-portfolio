@@ -3,6 +3,7 @@ import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import { Environment, Lightformer, useGLTF } from '@react-three/drei'
 import { DecalGeometry } from 'three/examples/jsm/geometries/DecalGeometry.js'
 import * as THREE from 'three'
+import { canvasDpr, canvasGl } from '../lib/gpu'
 
 const URL = '/models/cerveza-3cordilleras.glb'
 const SCALE = 2.5
@@ -293,7 +294,7 @@ function Fit() {
 
 const BottlePlayground = forwardRef<PlaygroundApi, Props>(function BottlePlayground(props, ref) {
   return (
-    <Canvas frameloop={props.active ? 'always' : 'never'} dpr={[1, 2]} camera={{ fov: 32, position: [0, 0.35, 5.4] }} style={{ touchAction: 'pan-y' }} gl={{ alpha: true, antialias: true }}>
+    <Canvas frameloop={props.active ? 'always' : 'never'} dpr={canvasDpr(2)} camera={{ fov: 32, position: [0, 0.35, 5.4] }} style={{ touchAction: 'pan-y' }} gl={canvasGl({ alpha: true, antialias: true })}>
       <Fit />
       <ambientLight intensity={0.8} />
       <directionalLight position={[3, 5, 6]} intensity={1.8} />

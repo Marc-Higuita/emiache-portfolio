@@ -1,3 +1,4 @@
+import { TOUCH } from '../../lib/gpu'
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { lazyPage } from '../../lib/lazyPage'
 import { createPortal } from 'react-dom'
@@ -336,7 +337,7 @@ function WorldOverlay({ mode, dir, setDir, list, onOpen, onClose, origin, reduce
                   fit={portrait ? 2.1 : 1.05}
                   fitBasis={portrait ? 'max' : 'auto'}
                   minRadius={520}
-                  segments={34}
+                  segments={TOUCH ? 26 : 34}
                   dragDampening={1.4}
                   maxVerticalRotationDeg={8}
                   drift={reduced ? 0 : 2.5}
@@ -423,7 +424,7 @@ export function World() {
               fit={portrait ? 2.1 : 1.0}
               fitBasis={portrait ? 'max' : 'auto'}
               minRadius={560}
-              segments={34}
+              segments={TOUCH ? 26 : 34}
               dragDampening={1.4}
               maxVerticalRotationDeg={6}
               drift={4}

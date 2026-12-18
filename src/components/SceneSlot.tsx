@@ -23,9 +23,12 @@ class SceneBoundary extends Component<
 export function SceneSlot({
   children,
   fallback = null,
+  enabled = true,
 }: {
   children: ReactNode
   fallback?: ReactNode
+  /** false keeps the slot empty even on screen (frees the WebGL context) */
+  enabled?: boolean
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const [visible, setVisible] = useState(false)
@@ -39,7 +42,7 @@ export function SceneSlot({
   }, [])
   return (
     <div ref={ref} className="scene-slot">
-      {visible && (
+      {visible && enabled && (
         <SceneBoundary fallback={fallback}>
           <Suspense fallback={fallback}>{children}</Suspense>
         </SceneBoundary>

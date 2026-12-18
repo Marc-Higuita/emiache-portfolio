@@ -2,6 +2,7 @@ import { Suspense, useEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { ContactShadows, useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
+import { canvasDpr, canvasGl } from '../lib/gpu'
 
 /**
  * The bio: EMIACHE in the Rimax chair with the MacBook (MacSession.glb, 19 s loop).
@@ -65,7 +66,7 @@ function Chair({ beat, reduced }: { beat: number; reduced: boolean }) {
 
 export default function BioScene({ beat, active, reduced }: { beat: number; active: boolean; reduced: boolean }) {
   return (
-    <Canvas frameloop={active ? 'always' : 'never'} dpr={[1, 1.6]} camera={{ fov: 32, position: [0.3, 1.1, 3.6] }} gl={{ alpha: true, antialias: true }} aria-hidden="true">
+    <Canvas frameloop={active ? 'always' : 'never'} dpr={canvasDpr(1.6)} camera={{ fov: 32, position: [0.3, 1.1, 3.6] }} gl={canvasGl({ alpha: true, antialias: true })} aria-hidden="true">
       <ambientLight intensity={1.0} />
       <hemisphereLight args={['#fff8ee', '#2b2f6e', 1.1]} />
       <directionalLight position={[-3, 3, 2]} intensity={2.2} />

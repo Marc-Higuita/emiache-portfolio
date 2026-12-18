@@ -4,6 +4,7 @@ import { Canvas, useFrame, useLoader, type ThreeEvent } from '@react-three/fiber
 import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { FACES, NORMALS, faceTextures, roundedCube, type Face } from './Dice'
+import { canvasDpr, canvasGl, shadowSize } from '../lib/gpu'
 
 export type Cat = Exclude<Face, 'comodin'>
 export const CATS: Cat[] = ['actuar', 'escribir', 'dibujar', 'reto']
@@ -155,9 +156,9 @@ export default function CardTable({
   const layers = 6
   const reduced = typeof window !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
   return (
-    <Canvas shadows dpr={[1, 2]} camera={{ position: [0, 4.4, 4.3], fov: 36 }} gl={{ alpha: true, antialias: true }} aria-label="Comuni table">
+    <Canvas shadows dpr={canvasDpr(2)} camera={{ position: [0, 4.4, 4.3], fov: 36 }} gl={canvasGl({ alpha: true, antialias: true })} aria-label="Comuni table">
       <ambientLight intensity={0.85} />
-      <directionalLight position={[3, 7, 3]} intensity={2.3} castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-5} shadow-camera-right={5} shadow-camera-top={5} shadow-camera-bottom={-5} />
+      <directionalLight position={[3, 7, 3]} intensity={2.3} castShadow shadow-mapSize={[shadowSize(2048), shadowSize(2048)]} shadow-camera-left={-5} shadow-camera-right={5} shadow-camera-top={5} shadow-camera-bottom={-5} />
       <directionalLight position={[-4, 3, -2]} intensity={0.5} />
       <LookAt />
       <OriginalTable/>

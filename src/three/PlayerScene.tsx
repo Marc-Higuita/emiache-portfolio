@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
+import { canvasDpr, canvasGl } from '../lib/gpu'
 
 export type RenderMode = '3d' | 'ascii' | 'wire'
 
@@ -359,9 +360,9 @@ export default function PlayerScene(props: Props) {
   return (
     <Canvas
       frameloop={props.active ? 'always' : 'never'}
-      dpr={[1, 1.75]}
+      dpr={canvasDpr(1.75)}
       camera={{ fov: 30, position: [0, 0.05, 3.55] }}
-      gl={{ alpha: true, antialias: true, preserveDrawingBuffer: false }}
+      gl={canvasGl({ alpha: true, antialias: true, preserveDrawingBuffer: false })}
       style={{ touchAction: 'pan-y' }}
       aria-label="EMIACHE · Player 01"
     >

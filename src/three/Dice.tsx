@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame, type ThreeEvent } from '@react-three/fiber'
 import { ContactShadows } from '@react-three/drei'
 import * as THREE from 'three'
+import { canvasDpr, canvasGl } from '../lib/gpu'
 
 export type Face = 'actuar' | 'dibujar' | 'escribir' | 'reto' | 'comodin'
 
@@ -193,7 +194,7 @@ function LookAt() {
 
 export default function DiceScene(props: { rollId: number; onResult: (f: Face) => void; onClick: () => void }) {
   return (
-    <Canvas shadows dpr={[1, 2]} camera={{ position: [0, 4.2, 4.6], fov: 35 }} gl={{ alpha: true }} aria-label="Comuni die">
+    <Canvas shadows dpr={canvasDpr(2)} camera={{ position: [0, 4.2, 4.6], fov: 35 }} gl={canvasGl({ alpha: true })} aria-label="Comuni die">
       <ambientLight intensity={0.9} />
       <directionalLight position={[3, 6, 2]} intensity={2.4} castShadow shadow-mapSize={[1024, 1024]} />
       <directionalLight position={[-3, 2, -2]} intensity={0.6} />

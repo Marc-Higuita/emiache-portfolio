@@ -10,6 +10,7 @@ import {
 import { useLang, useT, type L } from "../lib/i18n";
 import { usePrefs, useReducedMotion } from "../lib/prefs";
 import { SceneSlot } from "../components/SceneSlot";
+import { TOUCH } from "../lib/gpu";
 import { EMOTES, type Emote, type RenderMode } from "../three/PlayerScene";
 import { AsciiField } from "./AsciiField";
 import { BIO } from "./copy";
@@ -48,7 +49,7 @@ const POSE_THUMB: Record<string, string> = {
 };
 
 /* ───────────────────────── Player 01 ───────────────────────── */
-function PlayerOne({ active }: { active: boolean }) {
+function PlayerOne({ active, live = true }: { active: boolean; live?: boolean }) {
   const t = useT();
   const reduced = useReducedMotion();
   const { sfx } = usePrefs();
@@ -167,7 +168,7 @@ function PlayerOne({ active }: { active: boolean }) {
               scanDuration={2.8}
               scanDelay={2.2}
               clickEffect="none"
-              dpr={1.5}
+              dpr={TOUCH ? 1 : 1.5}
             />
           </Suspense>
         )}
@@ -240,6 +241,7 @@ function PlayerOne({ active }: { active: boolean }) {
       >
         <div className={"p01-canvas mode-" + mode}>
           <SceneSlot
+            enabled={live}
             fallback={
               <img
                 className="p01-poster"
@@ -456,9 +458,11 @@ function Beat({
 function AboutLayer({
   p,
   active,
+  live = true,
 }: {
   p: MotionValue<number>;
   active: boolean;
+  live?: boolean;
 }) {
   const reduced = useReducedMotion();
   const t = useT();
@@ -480,12 +484,21 @@ function AboutLayer({
   useEffect(() => {
     if (!narrow || !textRef.current) return;
     const els = [...textRef.current.querySelectorAll<HTMLElement>(".beat2")];
-    const io = new IntersectionObserver(
-      (es) => es.forEach((e) => e.isIntersecting && setBeat(els.indexOf(e.target as HTMLElement))),
-      { rootMargin: "-45% 0px -45% 0px" },
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
+    // the beat is the last text block whose top has passed the middle of the screen,
+    // so a jump (wordmark, reload, fast fling) always lands on the right colour and pose
+    let raf = 0;
+    const pick = () => {
+      raf = 0;
+      const mid = innerHeight * 0.55;
+      let b = 0;
+      els.forEach((el, i) => { if (el.getBoundingClientRect().top < mid) b = i; });
+      setBeat(b);
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(pick); };
+    pick();
+    addEventListener("scroll", on, { passive: true });
+    addEventListener("resize", on);
+    return () => { removeEventListener("scroll", on); removeEventListener("resize", on); cancelAnimationFrame(raf); };
   }, [narrow]);
   const words = MOMENTS.map((m, i) =>
     i === 0
@@ -523,7 +536,7 @@ function AboutLayer({
         <AsciiField className="bio2-ascii" color="#ffffff" opacity={0.07} cell={16} reduced={reduced} />
       </div>
       <div className="bio2-scene">
-        <SceneSlot fallback={<img className="about-poster" src="/os/poses/pixel/yeah.png" alt="" />}>
+        <SceneSlot enabled={live} fallback={<img className="about-poster" src="/os/poses/pixel/yeah.png" alt="" />}>
           <BioScene beat={beat} active={active} reduced={reduced} />
         </SceneSlot>
       </div>
@@ -567,9 +580,16 @@ export function ProfileSection() {
     clamp: true,
   });
   const [phase, setPhase] = useState<"hero" | "about">("hero");
-  useMotionValueEvent(open, "change", (o) =>
-    setPhase(o > 0.92 ? "about" : "hero"),
-  );
+  // touch screens with the pinned layout (iPad landscape): only one 3D scene holds a WebGL context at a time
+  const [heroLive, setHeroLive] = useState(true);
+  const [aboutLive, setAboutLive] = useState(!TOUCH);
+  useMotionValueEvent(open, "change", (o) => {
+    setPhase(o > 0.92 ? "about" : "hero");
+    if (TOUCH) {
+      setHeroLive(o < 0.97);
+      setAboutLive(o > 0.03);
+    }
+  });
   const [inView, setInView] = useState(true);
   // up to tablets the hero and the about block are stacked, not pinned: both stay live while on screen,
   // so the about scene is already running (no late pop-in) when it scrolls up
@@ -603,15 +623,15 @@ export function ProfileSection() {
       <div className="p01-pin">
         <motion.div
           className="p01-layer"
-          style={{ scale: heroScale, opacity: heroDim, filter: heroBlur }}
+          style={{ scale: heroScale, opacity: heroDim, filter: TOUCH ? undefined : heroBlur }}
         >
-          <PlayerOne active={inView && (stacked || phase === "hero")} />
+          <PlayerOne active={inView && (stacked || phase === "hero")} live={stacked || heroLive} />
         </motion.div>
         <motion.div
           className="about-layer"
           style={{ clipPath: clip, opacity: aboutOpacity }}
         >
-          <AboutLayer p={story} active={inView && (stacked || phase === "about")} />
+          <AboutLayer p={story} active={inView && (stacked || phase === "about")} live={stacked || aboutLive} />
         </motion.div>
       </div>
     </section>
