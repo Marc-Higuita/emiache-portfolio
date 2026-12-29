@@ -127,7 +127,7 @@ export function Wardrobe() {
       <div ref={track} className="ward2-track">
       <div className="ward2-sticky">
       <motion.div style={{ opacity: reduced ? 1 : headO }}>
-        <SectionHead n="06" kicker={WARDROBE.kicker} title={{ en: 'My Wardrobe', es: 'Mi clóset' }} className="ward2-head" />
+        <SectionHead n="04" kicker={WARDROBE.kicker} title={{ en: 'My Wardrobe', es: 'Mi clóset' }} className="ward2-head" />
       </motion.div>
       {reduced ? (
         <p className="sec-body ward2-body">{t(WARDROBE.body)}</p>

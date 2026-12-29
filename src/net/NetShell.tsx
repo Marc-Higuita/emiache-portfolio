@@ -48,7 +48,7 @@ export function NetShell({ hidden }: { hidden?: boolean }) {
   const menuRef = useRef<HTMLDivElement>(null)
   const slug = pathname.match(/\/play\/([^/]+)/)?.[1]
   const file = FILES.find((f) => f.slug === slug)
-  const sec = SECTIONS.find((s) => s.id === (file ? 'files' : here))
+  const sec = SECTIONS.find((s) => s.id === (file ? 'world' : here))
 
   useEffect(() => setMenu(false), [pathname])
   useEffect(() => {

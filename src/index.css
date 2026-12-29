@@ -9,13 +9,13 @@
  */
 :root,
 [data-theme='blue'] {
-  --paper: #f4f4f1;
-  --paper-2: #e8e8e3;
-  --ink: #111114;
-  --brand: #1f2bff;
-  --brand-2: #3a44ff;
-  --pop: #d7ff3a;
-  --deep: #0d0f2e;
+  --paper: #f1efe9;
+  --paper-2: #e4e1d8;
+  --ink: #161614;
+  --brand: #1b1b19;
+  --brand-2: #2e2d2a;
+  --pop: #e8431a;
+  --deep: #161614;
 }
 [data-theme='purple'] {
   --paper: #f6f3ff;

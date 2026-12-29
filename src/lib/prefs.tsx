@@ -2,7 +2,7 @@ import { play as playSfx, type Sfx } from '../net/sound'
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 
 export const THEMES = [
-  { id: 'blue', swatch: '#1F2BFF', accent: '#D7FF3A' },
+  { id: 'blue', swatch: '#1B1B19', accent: '#E8431A' },
   { id: 'purple', swatch: '#5B21D6', accent: '#FF8A1F' },
   { id: 'white', swatch: '#F4F4F1', accent: '#1F2BFF' },
   { id: 'night', swatch: '#16161A', accent: '#FF2E4D' },

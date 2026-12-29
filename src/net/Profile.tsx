@@ -157,8 +157,8 @@ function PlayerOne({ active, live = true }: { active: boolean; live?: boolean })
           <Suspense fallback={null}>
             <GridScan
               className="p01-scan"
-              linesColor={mode === "wire" ? "#d7ff3a" : "#5560ff"}
-              scanColor="#d7ff3a"
+              linesColor={mode === "3d" ? "#b9b5aa" : "#5a5852"}
+              scanColor="#e8431a"
               cells={9}
               depth={3.2}
               depthFade={0.55}
@@ -176,7 +176,7 @@ function PlayerOne({ active, live = true }: { active: boolean; live?: boolean })
         {mode === "ascii" && (
           <AsciiField
             className="p01-asciibg"
-            color="#d7ff3a"
+            color="#e6e2d8"
             opacity={0.22}
             reduced={reduced}
           />

@@ -23,7 +23,7 @@ export function FileFrame() {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || document.querySelector('[role="dialog"]')) return
       sfx('close')
-      nav(href('/#files'))
+      nav(href('/#world'))
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -35,7 +35,7 @@ export function FileFrame() {
     sessionStorage.setItem('emiache-os-start', '1')
   }, [slug, sfx])
   if (!slug) return <NotFound />
-  const back = '/#files'
+  const back = '/#world'
   return (
     <div className="fileframe">
       <div className="ff-bar">
@@ -49,7 +49,7 @@ export function FileFrame() {
           </span>
         </LLink>
         <span className="px ff-path">
-          <img src={icon('carpeta')} alt="" /> {t({ en: 'C:\\EMIACHE\\My Creative Files\\', es: 'C:\\EMIACHE\\Mis archivos creativos\\' })}{f?.file ?? slug}
+          <img src={icon('carpeta')} alt="" /> {t({ en: 'C:\\EMIACHE\\My Creative World\\', es: 'C:\\EMIACHE\\Mi mundo creativo\\' })}{f?.file ?? slug}
         </span>
       </div>
       <div className="ff-page">

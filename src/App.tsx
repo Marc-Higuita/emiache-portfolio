@@ -54,7 +54,7 @@ export default function App() {
                 <Route
                   key={prefix + '/play'}
                   path={prefix + '/play'}
-                  element={<GalleryLink to="files" />}
+                  element={<GalleryLink to="world" />}
                 />,
                 // retired experiences: the old bottle page and the old wardrobe page
                 <Route key={prefix + '/tc'} path={prefix + '/play/tres-cordilleras'} element={<GalleryLink to="stickers" />} />,

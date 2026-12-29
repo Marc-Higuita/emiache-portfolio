@@ -84,7 +84,7 @@ export const PLAY: PlayProject[] = [
 
 export const SOCIALS = [
   { name: 'Instagram', url: '' },
-  { name: 'Behance', url: '' },
+  { name: 'Behance', url: 'https://www.behance.net/emiliopez' },
   { name: 'LinkedIn', url: 'https://www.linkedin.com/in/marco-emilio-higuita/' },
   { name: 'Sketchfab', url: 'https://sketchfab.com/3d-models/medallo-glitch-i-graffi-byte-6f5ed394dd7b471fbdc4404d46e1b354' },
 ]

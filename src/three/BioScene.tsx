@@ -68,9 +68,9 @@ export default function BioScene({ beat, active, reduced }: { beat: number; acti
   return (
     <Canvas frameloop={active ? 'always' : 'never'} dpr={canvasDpr(1.6)} camera={{ fov: 32, position: [0.3, 1.1, 3.6] }} gl={canvasGl({ alpha: true, antialias: true })} aria-hidden="true">
       <ambientLight intensity={1.0} />
-      <hemisphereLight args={['#fff8ee', '#2b2f6e', 1.1]} />
+      <hemisphereLight args={['#fff8ee', '#3a3834', 1.1]} />
       <directionalLight position={[-3, 3, 2]} intensity={2.2} />
-      <directionalLight position={[3, 2, -1]} intensity={1.2} color="#d7ff3a" />
+      <directionalLight position={[3, 2, -1]} intensity={1.2} color="#ffd9c4" />
       <Suspense fallback={null}>
         <Chair beat={beat} reduced={reduced} />
       </Suspense>

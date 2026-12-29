@@ -177,10 +177,8 @@ export const CLOSING = {
 /** Network sections, in scroll order. */
 export const SECTIONS: { id: string; label: L; icon: string }[] = [
   { id: 'profile', label: { en: 'My Profile', es: 'Mi perfil' }, icon: 'perfil' },
-  { id: 'inventory', label: { en: 'Creative Inventory', es: 'Inventario creativo' }, icon: 'memory-card' },
-  { id: 'world', label: { en: 'Creative World', es: 'Mundo creativo' }, icon: 'foto' },
+  { id: 'world', label: { en: 'My Creative World', es: 'Mi mundo creativo' }, icon: 'foto' },
   { id: 'stickers', label: { en: 'Sticker Playground', es: 'Zona de stickers' }, icon: 'botella' },
-  { id: 'files', label: { en: 'My Creative Files', es: 'Mis archivos creativos' }, icon: 'carpeta' },
   { id: 'wardrobe', label: { en: 'My Wardrobe', es: 'Mi clóset' }, icon: 'camiseta' },
   { id: 'message', label: { en: 'Send a Message', es: 'Enviar un mensaje' }, icon: 'chat' },
 ]

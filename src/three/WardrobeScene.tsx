@@ -139,10 +139,10 @@ export default function WardrobeScene({ active, reduced, ctl, look, onLook }: Pr
       <Cam ctl={ctl} />
       <hemisphereLight args={['#ffffff', '#c9ccd6', 1.4]} />
       <directionalLight position={[2, 4, 3]} intensity={1.8} />
-      <directionalLight position={[-3, 2, -2]} intensity={0.8} color="#d7ff3a" />
+      <directionalLight position={[-3, 2, -2]} intensity={0.8} color="#ffe6d2" />
       <Environment resolution={64}>
         <Lightformer intensity={2} position={[0, 4, 4]} scale={[6, 2, 1]} />
-        <Lightformer intensity={1} position={[-4, 1, 2]} scale={[2, 5, 1]} color="#c9d2ff" />
+        <Lightformer intensity={1} position={[-4, 1, 2]} scale={[2, 5, 1]} color="#e6e2d8" />
       </Environment>
       <Suspense fallback={null}>
         <Rack ctl={ctl} reduced={reduced} />

@@ -275,7 +275,7 @@ export function Stickers() {
   return (
     <section id="stickers" ref={wrap} className="net-sec paint">
       <div className="paint-dots" aria-hidden="true" />
-      <SectionHead n="04" kicker={{ en: 'EMIACHE PAINT · STICKER STUDIO', es: 'EMIACHE PAINT · ESTUDIO DE STICKERS' }} title={{ en: 'Sticker Playground', es: 'Zona de stickers' }} className="paint-head">
+      <SectionHead n="03" kicker={{ en: 'EMIACHE PAINT · STICKER STUDIO', es: 'EMIACHE PAINT · ESTUDIO DE STICKERS' }} title={{ en: 'Sticker Playground', es: 'Zona de stickers' }} className="paint-head">
         <p className="sec-body">{t(PHRASES[0])}</p>
       </SectionHead>
 

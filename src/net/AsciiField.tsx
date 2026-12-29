@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react'
 const RAMP = ' .:-=+*#%@'
 
 /** Living ASCII background: a slow interference pattern drawn at ~15 fps, paused off-screen. */
-export function AsciiField({ color = '#d7ff3a', opacity = 0.32, cell = 14, reduced = false, className = '' }: { color?: string; opacity?: number; cell?: number; reduced?: boolean; className?: string }) {
+export function AsciiField({ color = '#e6e2d8', opacity = 0.32, cell = 14, reduced = false, className = '' }: { color?: string; opacity?: number; cell?: number; reduced?: boolean; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const c = ref.current!

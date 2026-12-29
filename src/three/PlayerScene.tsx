@@ -69,7 +69,7 @@ vec4 comp(vec2 uv){
   w = enc(w);
   vec4 c = mix(a, w, m);
   float edge = exp(-abs(d) * 260.) * step(.02, mixW) * step(mixW, .98);
-  c.rgb += edge * vec3(.84, 1., .23) * 1.4;
+  c.rgb += edge * vec3(.91, .26, .10) * 1.4;
   c.a = max(c.a, edge * .9);
   return c;
 }
@@ -89,13 +89,13 @@ void main(){
   float g = smoothstep(.15, .55, texture2D(tGlyphs, vec2((k + cu.x)/n, 1.-cu.y)).r);
   float on = step(.08, s.a);
   vec3 col = mix(cLo, cHi, smoothstep(.1,.6,lum));
-  vec3 back = vec3(.03,.05,.32);
-  float a = on * max(g, .38);
+  vec3 back = vec3(.21,.20,.18);
+  float a = on * max(g, .8);
   vec4 ascii = vec4(mix(back, col, g) * a, a);
   float edge = smoothstep(mixA-.08, mixA, r) - smoothstep(mixA, mixA+.02, r);
   float m = step(r, mixA);
   vec4 outc = mix(base, ascii, m);
-  outc.rgb += edge*on*vec3(.85,1.,.25);
+  outc.rgb += edge*on*vec3(.91,.26,.10);
   outc.a = max(outc.a, edge*on);
   gl_FragColor = outc;
 }`
@@ -122,8 +122,8 @@ function RenderPipeline({ mode, reduced }: { mode: RenderMode; reduced: boolean 
           mixW: { value: 0 },
           n: { value: GLYPHS.length },
           time: { value: 0 },
-          cLo: { value: new THREE.Color('#8fa0ff') },
-          cHi: { value: new THREE.Color('#e9ff8a') },
+          cLo: { value: new THREE.Color('#c9c4b8') },
+          cHi: { value: new THREE.Color('#f4f1ea') },
         },
       }),
     [target, wireT, atlas],
@@ -136,7 +136,7 @@ function RenderPipeline({ mode, reduced }: { mode: RenderMode; reduced: boolean 
     return s
   }, [mat])
   const ortho = useMemo(() => new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), [])
-  const wire = useMemo(() => new THREE.MeshBasicMaterial({ color: '#d7ff3a', wireframe: true }), [])
+  const wire = useMemo(() => new THREE.MeshBasicMaterial({ color: '#e6e2d8', wireframe: true }), [])
   const amount = useRef(0)
   const wAmt = useRef(0)
 
@@ -319,9 +319,9 @@ function Platform() {
     c.width = c.height = 256
     const g = c.getContext('2d')!
     const r = g.createRadialGradient(128, 128, 10, 128, 128, 128)
-    r.addColorStop(0, 'rgba(215,255,58,0.95)')
-    r.addColorStop(0.55, 'rgba(215,255,58,0.35)')
-    r.addColorStop(1, 'rgba(215,255,58,0)')
+    r.addColorStop(0, 'rgba(60,54,44,0.95)')
+    r.addColorStop(0.55, 'rgba(60,54,44,0.35)')
+    r.addColorStop(1, 'rgba(60,54,44,0)')
     g.fillStyle = r
     g.fillRect(0, 0, 256, 256)
     return new THREE.CanvasTexture(c)
@@ -338,7 +338,7 @@ function Platform() {
       </mesh>
       <mesh ref={ring}>
         <ringGeometry args={[0.39, 0.405, 64, 1, 0, Math.PI * 1.6]} />
-        <meshBasicMaterial color="#d7ff3a" transparent opacity={0.9} toneMapped={false} />
+        <meshBasicMaterial color="#e8431a" transparent opacity={0.9} toneMapped={false} />
       </mesh>
     </group>
   )
@@ -367,9 +367,9 @@ export default function PlayerScene(props: Props) {
       aria-label="EMIACHE · Player 01"
     >
       <Fit />
-      <hemisphereLight args={['#fff6e8', '#3240c8', 1.7]} />
+      <hemisphereLight args={['#fff6e8', '#6b675e', 1.7]} />
       <directionalLight position={[2.5, 4, 3.5]} intensity={2.2} />
-      <directionalLight position={[-3, 1.5, -2]} intensity={1.4} color="#d7ff3a" />
+      <directionalLight position={[-3, 1.5, -2]} intensity={1.4} color="#ffe6d2" />
       <Player {...props} />
       <Platform />
       <RenderPipeline mode={props.mode} reduced={props.reduced} />

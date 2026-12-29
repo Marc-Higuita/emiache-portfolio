@@ -98,7 +98,7 @@ export function Connections() {
   const bodyO = useTransform(p, [0.75, 0.9], [0, 1])
   return (
     <section id="message" ref={ref} className="net-sec conn conn2">
-      <AsciiField className="conn-ascii" color="#d7ff3a" opacity={0.05} cell={16} reduced={reduced} />
+      <AsciiField className="conn-ascii" color="#e6e2d8" opacity={0.05} cell={16} reduced={reduced} />
       <div className="conn2-term crt-g">
         <div className="win-title">
           <img className="ico" src={icon('terminal')} alt="" />
@@ -113,7 +113,7 @@ export function Connections() {
           <ScrollAscii p={p} reduced={reduced} />
           <div className="conn2-main">
             <p className="px sec-kicker">
-              <span className="sec-n">07</span> {t({ en: 'External Connections', es: 'Conexiones externas' })}
+              <span className="sec-n">05</span> {t({ en: 'External Connections', es: 'Conexiones externas' })}
             </p>
             <p className="mono conn2-cmd">C:\EMIACHE&gt; connect --new-idea</p>
             <h2 className="conn-title conn2-title game" aria-label={title}>

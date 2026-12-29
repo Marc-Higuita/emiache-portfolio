@@ -301,7 +301,7 @@ const BottlePlayground = forwardRef<PlaygroundApi, Props>(function BottlePlaygro
       <Environment resolution={64}>
         <Lightformer form="rect" intensity={3} position={[0, 4, 4]} scale={[8, 3, 1]} />
         <Lightformer form="rect" intensity={2} position={[-5, 1, 2]} scale={[2, 6, 1]} />
-        <Lightformer form="rect" intensity={1.2} color="#d7ff3a" position={[5, 0, 1]} scale={[2, 6, 1]} />
+        <Lightformer form="rect" intensity={1.2} color="#ffe6d2" position={[5, 0, 1]} scale={[2, 6, 1]} />
       </Environment>
       <Suspense fallback={null}>
         <Rig ref={ref} {...props} />
