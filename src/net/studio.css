@@ -213,7 +213,7 @@
 /* nothing drawn over the studio may catch the click meant for the lamp or the bear */
 .intro-says, .intro-name, .intro-chair, .intro-warm, .intro .grain, .stu-type { pointer-events: none; }
 /* a deeper red under the inverted letters keeps the cyan bright */
-.intro-warm::after, .ward2-heat::after { content: ''; position: absolute; inset: 0; background: rgb(214 104 96); mix-blend-mode: multiply; }
+.ward2-heat::after { content: ''; position: absolute; inset: 0; background: rgb(214 104 96); mix-blend-mode: multiply; }
 .say-body { font-weight: 600; }
 /* the Spanish line is longer */
 :lang(es) .stu-over { font-size: min(6vw, 14svh); }
@@ -236,3 +236,22 @@
 .bye-say .burn { z-index: -1; -webkit-mask: linear-gradient(transparent, #000 22svh); mask: linear-gradient(transparent, #000 22svh); }
 .bye-hot .bye-body { margin: 0 1.8vw; max-width: none; padding: 6svh 0 clamp(36px, 7svh, 72px); color: #fff; mix-blend-mode: difference; font: 400 clamp(22px, 2.95vw, 62px)/1 'EMI Wide', var(--font-display); letter-spacing: -0.05em; }
 @media (max-width: 1100px) and (orientation: portrait) { .bye-hot .bye-body { margin-inline: 5vw; font-size: clamp(22px, 5vw, 48px); } }
+.stu-fact { display: block; animation: fact 0.7s var(--ease-os); }
+@keyframes fact { from { opacity: 0; filter: blur(8px); transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .stu-fact { animation: none; } }
+/* every thought of the chair crosses the big name and the burnt texture */
+.intro-warm .burn { background: var(--os-pink); }
+.intro-warm .burn::before { opacity: 0.84; filter: brightness(1.12); }
+.say-big { width: min(33vw, 680px); bottom: 14svh; }
+.say-big .say-body { font: 400 clamp(24px, 2.55vw, 50px)/0.98 'EMI Wide', var(--font-display); letter-spacing: -0.055em; }
+.say-big strong { font-size: 1.22em; letter-spacing: -0.06em; }
+.say-list { width: min(35vw, 720px); bottom: 15svh; }
+.say-list .say-body { font: 600 clamp(20px, 1.8vw, 33px)/1.12 var(--font-ui); }
+.say-list strong { font-size: 1.36em; line-height: 0.95; letter-spacing: -0.055em; }
+@media (max-width: 1100px) and (orientation: portrait) {
+  .say-big, .say-list { width: auto; bottom: 7svh; }
+  .say-big .say-body { font-size: clamp(25px, 6.2vw, 58px); }
+  .say-list .say-body { font-size: clamp(18px, 2.9vw, 30px); }
+  .say-list strong { font-size: 1.15em; }
+  .door-foot { bottom: 34svh; }
+}

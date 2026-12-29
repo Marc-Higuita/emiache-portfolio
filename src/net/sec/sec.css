@@ -350,3 +350,4 @@
 .ward2 .ward2-chip.on, .ward2 .key.on, .ward2 .ward2-chip:hover, .ward2 .key:hover { background: #fff; color: #000; }
 @media (hover: hover) { .ward2 .ward2-chip:hover, .ward2 .key:hover { transform: translateY(-3px); } }
 .ward2 .ward2-tip { color: #fff; font: 600 13px/1.3 var(--font-ui); text-transform: none; }
+.world4-head > .burn::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 40%, rgb(3 8 50 / 0.72)); }

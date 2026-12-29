@@ -142,13 +142,26 @@ function Hero({ reduced, children }: { reduced: boolean; children?: ReactNode })
           </span>
         ))}
       </h1>
-      {HERO.caps.map((c, k) => (
-        <p key={k} className={`stu-cap c${k + 1}`}>
-          {t(c)}
-        </p>
-      ))}
+      <Facts />
     </div>
   )
+}
+
+/** The small facts around the figure; two spots take turns so the picture stays clear. */
+function Facts() {
+  const t = useT()
+  const [n, setN] = useState(0)
+  useEffect(() => {
+    const id = setInterval(() => setN((v) => v + 1), 3800)
+    return () => clearInterval(id)
+  }, [])
+  return HERO.caps.map((set, k) => (
+    <p key={k} className={`stu-cap c${k + 1}`}>
+      <span key={n % set.length} className="stu-fact">
+        {t(set[n % set.length])}
+      </span>
+    </p>
+  ))
 }
 
 /** One thought of the introduction. Each leaves while the next is already arriving. */
@@ -163,7 +176,7 @@ function Moment({ i, p }: { i: number; p?: MotionValue<number> }) {
   const y = useTransform(src, [from - 0.035, from + 0.02, from + STEP - 0.05, from + STEP - 0.005], [40, 0, 0, last ? 0 : -40])
   const v = useTransform(o, (x) => (x < 0.01 ? 'hidden' : 'visible'))
   return (
-    <motion.div className={'say' + (m.head && m.head[lang].length > 40 ? ' say-long' : '')} style={p ? { opacity: o, y, visibility: v } : undefined}>
+    <motion.div className={'say' + (m.head && m.head[lang].length > 40 ? ' say-long' : '') + (m.head ? '' : m.body[lang].length > 8 ? ' say-list' : ' say-big')} style={p ? { opacity: o, y, visibility: v } : undefined}>
       {m.head && (
         <p className="say-head">
           {m.head[lang].split('|')[0]} <i className="slant">{m.head[lang].split('|')[1]}</i>
@@ -231,7 +244,7 @@ export function StudioSection() {
       <span id="about-me" className="intro-anchor" />
       <div className="intro-pin">
         <motion.div className="intro-warm" style={{ ['--rise' as string]: warm }} aria-hidden="true">
-          {chair && <Heat light={0.3} />}
+          <div className="burn" />
         </motion.div>
         <motion.div
           className="intro-hero"
