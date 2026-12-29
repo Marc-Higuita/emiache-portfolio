@@ -36,17 +36,17 @@ function letters(text: string, w: number, h: number, track: number) {
   return cv
 }
 
-/** The end of the word dissolves: a copy that lost its detail takes over from the sharp one. */
-function soften(cv: HTMLCanvasElement) {
+/** One side dissolves, from `a` to `b` of the width: a copy that lost its detail takes over from the sharp one. */
+function soften(cv: HTMLCanvasElement, a = 0.5, b = 1) {
   const { width: w, height: h } = cv
   const tiny = sheet(w / 26, h / 26)
   const tc = tiny.getContext('2d')!
   tc.imageSmoothingQuality = 'high'
   tc.drawImage(cv, 0, 0, tiny.width, tiny.height)
-  const fade = (c: CanvasRenderingContext2D, a: number, b: number) => {
-    const g = c.createLinearGradient(w * 0.5, 0, w, 0)
-    g.addColorStop(0, `rgb(0 0 0 / ${a})`)
-    g.addColorStop(1, `rgb(0 0 0 / ${b})`)
+  const fade = (c: CanvasRenderingContext2D, near: number, far: number) => {
+    const g = c.createLinearGradient(w * a, 0, w * b, 0)
+    g.addColorStop(0, `rgb(0 0 0 / ${near})`)
+    g.addColorStop(1, `rgb(0 0 0 / ${far})`)
     c.globalCompositeOperation = 'destination-in'
     c.fillStyle = g
     c.fillRect(0, 0, w, h)
@@ -62,6 +62,32 @@ function soften(cv: HTMLCanvasElement) {
   fade(c, 1, 0.12)
   c.globalCompositeOperation = 'lighter'
   c.drawImage(blur, 0, 0)
+  return cv
+}
+
+/** The counter, with air around it for the blur, and its feet running down softly. */
+function figure(text: string, w: number, h: number) {
+  const cv = sheet(w * 1.12, h * 1.3)
+  const c = cv.getContext('2d')!
+  c.drawImage(letters(text, w, h, 6), w * 0.04, h * 0.06)
+  soften(cv, 0.3, 0.95)
+  const low = sheet(cv.width / 22, cv.height / 14)
+  const lc = low.getContext('2d')!
+  lc.imageSmoothingQuality = 'high'
+  lc.drawImage(cv, 0, 0, low.width, low.height)
+  const run = sheet(cv.width, cv.height)
+  const rc = run.getContext('2d')!
+  rc.imageSmoothingQuality = 'high'
+  rc.drawImage(low, 0, low.height * 0.3, low.width, low.height * 0.6, 0, cv.height * 0.34, cv.width, cv.height * 0.66)
+  const g = rc.createLinearGradient(0, cv.height * 0.4, 0, cv.height)
+  g.addColorStop(0, 'rgb(0 0 0 / 0)')
+  g.addColorStop(0.6, 'rgb(0 0 0 / 0.65)')
+  g.addColorStop(1, 'rgb(0 0 0 / 0)')
+  rc.globalCompositeOperation = 'destination-in'
+  rc.fillStyle = g
+  rc.fillRect(0, 0, cv.width, cv.height)
+  c.setTransform(1, 0, 0, 1, 0, 0)
+  c.drawImage(run, 0, 0)
   return cv
 }
 
@@ -169,9 +195,12 @@ export function Curtain({ go, calm = false, quiet = false }: { go?: () => number
       fc.drawImage(im, 0, 0, f.width, f.height)
       fc.globalCompositeOperation = 'destination-in'
       fc.drawImage(flat, 0, 0)
-      return (swimmers[0] = f)
+      // air around it, so the blurred tail has where to fade
+      const roomy = sheet(f.width * 1.16, f.height * 1.16)
+      roomy.getContext('2d')!.drawImage(f, f.width * 0.15, f.height * 0.08)
+      return (swimmers[0] = soften(roomy, 0.62, 0.06))
     }
-    const count = (n: number) => (digits[n] ??= letters(String(n).padStart(3, '0'), el.width * (el.width > el.height ? 0.4 : 0.85), el.height * (el.width > el.height ? 0.36 : 0.2), 6))
+    const count = (n: number) => (digits[n] ??= figure(String(n).padStart(3, '0'), el.width * (el.width > el.height ? 0.4 : 0.85), el.height * (el.width > el.height ? 0.36 : 0.2)))
     const page = (k: number, t: number) => {
       const [w, h] = [el.width, el.height]
       const i = (first + k) % TONES.length
@@ -198,31 +227,22 @@ export function Curtain({ go, calm = false, quiet = false }: { go?: () => number
         m.drawImage(a, 0, y, a.width, tall, w * 0.0175 + dx, Math.round(top) + y, a.width, tall)
       }
       if (!quiet) {
-      // the new number runs down like paint, column by column, and squeezes the old one out
-      const [was, now] = [count(pour.from), count(pour.to)]
-      const [left, y0] = [Math.round(w * 0.9825 - now.width), Math.round(h * 0.9 - now.height)]
-      const step = Math.max(2, Math.round(now.width / 260))
-      for (let x = 0; x < now.width; x += step) {
-        const lag = 0.5 + 0.28 * Math.sin((x / now.width) * 21) + 0.22 * Math.sin((x / now.width) * 52 + 1)
-        const q = Math.min(1, Math.max(0, pour.t * 1.7 - lag * 0.7))
-        const line = Math.round(now.height * q * q * (3 - 2 * q))
-        const wide = Math.min(step, now.width - x)
-        // the lower part of every column runs down in drops of its own length
-        const u = x / now.width
-        const run = Math.max(0, 0.55 * Math.sin(u * 47 + 0.6 * Math.sin(t * 0.9)) + 0.45 * Math.sin(u * 91 + 2))
-        const drop = still ? 0 : now.height * (0.05 + 0.34 * run * run * (0.75 + 0.25 * Math.sin(t * 1.3 + u * 20)))
-        const sag = still ? 0 : Math.sin(u * 17 + t * 2) * now.height * 0.02
-        const cut = Math.round(now.height * 0.7)
-        const put = (im: HTMLCanvasElement, a: number, b: number) => {
-          if (b <= a) return
-          const at = (y: number) => y0 + sag + y + (y > cut ? ((y - cut) / (now.height - cut)) * drop : 0)
-          const mid = Math.min(b, Math.max(a, cut))
-          if (mid > a) m.drawImage(im, x, a, wide, mid - a, left + x, at(a), wide, at(mid) - at(a))
-          if (b > mid) m.drawImage(im, x, mid, wide, b - mid, left + x, at(mid), wide, at(b) - at(mid))
+      // one number melts into the next: both ripple, more the closer they are to the change
+      const q = pour.t * pour.t * (3 - 2 * pour.t)
+      const loose = Math.sin(q * Math.PI)
+      m.globalCompositeOperation = 'lighter'
+      for (const [im, a] of [[count(pour.from), 1 - q], [count(pour.to), q]] as const) {
+        if (a < 0.01) continue
+        m.globalAlpha = a
+        const [x0, y0, slices] = [Math.round(w * 0.995 - im.width), Math.round(h * 0.965 - im.height), 90]
+        for (let j = 0; j < slices; j++) {
+          const y = Math.round((j * im.height) / slices)
+          const tall = Math.round(((j + 1) * im.height) / slices) - y
+          const dx = still ? 0 : (Math.sin(j * 0.11 + t * 4) * 0.012 + Math.sin(j * 0.27 - t * 6) * 0.004) * im.width * (1 + loose * 1.6)
+          m.drawImage(im, 0, y, im.width, tall, x0 + dx, y0 + y, im.width, tall)
         }
-        put(now, 0, line)
-        put(was, line, now.height)
       }
+      m.globalAlpha = 1
       }
       // pour the liquid into everything written so far
       m.globalCompositeOperation = 'source-in'
@@ -289,12 +309,13 @@ export function Curtain({ go, calm = false, quiet = false }: { go?: () => number
       const f = swimmer()
       const mid = h * (0.56 + 0.05 * Math.sin(t * 4))
       const cut = 5
+      c.globalAlpha = 0.6 // the word and the colour of the page show through it
       for (let sx = 0; sx < f.width; sx += cut) {
         const back = 1 - sx / f.width // the head barely moves, the tail whips
         const dy = Math.sin(back * 5.4 + t * 15) * h * 0.075 * back * back + Math.sin(back * 3 + t * 15) * h * 0.012
         c.drawImage(f, sx, 0, cut, f.height, Math.round(x) - f.width + sx, mid - f.height / 2 + dy, cut, f.height)
       }
-      c.globalCompositeOperation = 'source-over'
+      c.globalAlpha = 1
     }
     const loop = (now: number) => {
       draw(now)

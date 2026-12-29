@@ -33,7 +33,11 @@ ${HEAT_GLSL}void main(){
   float asp = R.x/R.y; vec2 u = vec2(v.x*asp, v.y);
   float g = h(gl_FragCoord.xy+fract(T*7.)*91.);
   vec2 m = vec2(M.x*asp, M.y); float near = E*exp(-dot(u-m,u-m)*(F>.5?9.:5.));
-  if(F<.5){ float x = heat(u*1.15); x = (L>.2 ? .5+x*.46 : x+L)+near*.2; // bright fields never go dark, text sits on them
+  if(F<.5){ float x = heat(u*1.15); x = (L>.2 ? .43+x*.45 : x+L)+near*.2; // bright fields stay warm, text sits on them
+    if(L>.2){ // wide, blurred pools of red, with a darker heart
+      vec2 z = u*vec2(.95,1.25)+vec2(T*.03,-T*.022);
+      float pool = n(z+n(z*.8+4.)*1.3)*.72+n(z*1.9+11.)*.28;
+      x -= smoothstep(.4,.82,pool)*.66; }
     o = vec4(pal(x)+(g-.5)*.17, 1.); return; }
   vec2 q = v;
   q.x += W*(sin(v.y*8.+T*.9+v.x*3.)*.012+sin(v.y*19.-T*.6)*.004);

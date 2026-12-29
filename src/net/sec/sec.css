@@ -350,3 +350,12 @@
 .ward2 .ward2-chip.on, .ward2 .key.on, .ward2 .ward2-chip:hover, .ward2 .key:hover { background: #fff; color: #000; }
 @media (hover: hover) { .ward2 .ward2-chip:hover, .ward2 .key:hover { transform: translateY(-3px); } }
 .ward2 .ward2-tip { color: #fff; font: 600 13px/1.3 var(--font-ui); text-transform: none; }
+
+/* round 9: the orange cools down into the first project */
+.world4 { background: #0a2fb4; }
+.world4-head { padding-bottom: clamp(110px, 20svh, 210px); background: linear-gradient(transparent 36%, rgb(122 16 20 / 0.75) 58%, rgb(38 14 70 / 0.94) 76%, #0a2fb4 98%), radial-gradient(60% 130% at 92% 0%, #f7801c, transparent 70%), radial-gradient(46% 90% at 34% 60%, #ee5a12, transparent 72%), radial-gradient(60% 130% at 0% 0%, #8e1206, transparent 75%), #d8340c; }
+.proj:first-child .proj-haze { -webkit-mask: linear-gradient(transparent, #000 46%); mask: linear-gradient(transparent, #000 46%); }
+@media (min-width: 761px) {
+  .proj:first-child .proj-img { -webkit-mask: linear-gradient(90deg, #000 86%, transparent), linear-gradient(transparent, #000 9%); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, #000 86%, transparent), linear-gradient(transparent, #000 9%); mask-composite: intersect; }
+}
+.proj:first-child .proj-txt::before { -webkit-mask: linear-gradient(transparent, #000 60%); mask: linear-gradient(transparent, #000 60%); }

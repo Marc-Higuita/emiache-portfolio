@@ -263,3 +263,18 @@
 .stu-over.stu-veil { mix-blend-mode: normal; opacity: calc(var(--wo, 1) * 0.5); text-shadow: none; }
 /* small text keeps one clear tone, the liquid is for the big words */
 .say-list .say-body, .say-head + .say-body { background: none; color: #fff; }
+
+/* round 9: the facts where the user drew them */
+@media (min-width: 1101px), (orientation: landscape) {
+  .stu-cap.c5, .stu.dark .stu-cap.c5 { left: auto; right: 4vw; top: 9.4svh; color: #fff; text-align: right; }
+  .stu-cap.c2 { top: auto; bottom: 2.4svh; }
+  .stu-cap.c4 { left: 12.6vw; top: auto; bottom: 2.4svh; }
+}
+/* the list of trades speaks in one voice: one family, one size */
+.say-list { width: min(41vw, 840px); }
+.say-list .say-body { font: 400 clamp(20px, 1.92vw, 38px)/1.06 'EMI Wide', var(--font-display); letter-spacing: -0.045em; }
+.say-list strong { font: inherit; letter-spacing: inherit; }
+@media (max-width: 1100px) and (orientation: portrait) {
+  .say-list { width: auto; }
+  .say-list .say-body { font-size: clamp(17px, 2.9vw, 30px); }
+}
