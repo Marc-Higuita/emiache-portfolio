@@ -90,7 +90,7 @@
   .stu-cap.c1 { left: 5vw; }
   .stu-cap.c2 { display: none; }
   .stu-cap.c3 { right: 5vw; }
-  .stu-lamp { translate: 62% -52%; scale: 0.72; }
+  .stu-lamp { left: calc(50% + 1vw) !important; translate: -50% -138%; scale: 1.2; }
   .intro-chair { top: 4svh; bottom: 26svh; }
   .say, .say:nth-child(even) { left: 7vw; right: 7vw; width: auto; bottom: 7svh; }
   .say-body { font-size: clamp(20px, 3.1vw, 32px); }
@@ -98,6 +98,7 @@
   .name-type { height: 44svh; }
 }
 @media (max-width: 520px) {
+  .stu-lamp { translate: -50% -90%; scale: 1; }
   .stu, .door { --tall: 32svh; }
 }
 
@@ -217,3 +218,10 @@
 /* the Spanish line is longer */
 :lang(es) .stu-over { font-size: min(6vw, 14svh); }
 @media (max-width: 1100px) and (orientation: portrait) { :lang(es) .stu-over { font-size: 5.6vw; } }
+/* round 6 */
+.stu-tip { position: absolute; left: 54%; bottom: 103%; white-space: nowrap; color: #fff; font: 400 clamp(11px, 0.9vw, 16px)/1 'EMI Wide', var(--font-ui); letter-spacing: -0.02em; text-shadow: 0 0 0.8em rgb(20 24 30 / 0.55); }
+@media (max-width: 1100px) and (orientation: portrait) { .stu-tip { font-size: 13px; } }
+.bye-hot { position: relative; isolation: isolate; background: var(--os-pink); }
+.bye-hot > .heat { z-index: -1; -webkit-mask: linear-gradient(transparent, #000 26svh); mask: linear-gradient(transparent, #000 26svh); }
+.bye-hot .bye-top { background: none; }
+.bye-hot .bye-body { margin-block: 0; padding: 2svh 0 clamp(36px, 8svh, 80px); color: var(--os-ink); font-weight: 600; }

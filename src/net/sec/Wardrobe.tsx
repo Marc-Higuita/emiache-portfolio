@@ -144,20 +144,12 @@ export function Wardrobe() {
 
       <div className={'ward2-stage' + (zoom ? ' zoomed' : '') + (arrived ? ' arrived' : '')}>
         {/* editorial type that changes as the rack is explored */}
+        <motion.div className="ward2-hot" aria-hidden="true" style={{ opacity: reduced ? 1 : stageO, ['--len' as string]: GARMENT_TITLE[i].length }}>
+          <motion.div key={GARMENTS[i]} initial={reduced ? false : { y: '18%', opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.6, ease: [0.2, 0.9, 0.1, 1] }}>
+            <Heat lines={[GARMENT_TITLE[i].toUpperCase()]} light={0.12} melt={0.07} from={0.5} wave={1} />
+          </motion.div>
+        </motion.div>
         <motion.div className="ward2-type" aria-hidden="true" style={{ opacity: reduced ? 1 : stageO }}>
-          <AnimatePresence mode="popLayout">
-            <motion.p
-              key={GARMENTS[i]}
-              className="ward2-big"
-              style={{ ['--len' as string]: GARMENT_TITLE[i].length }}
-              initial={reduced ? false : { y: '40%', opacity: 0, skewX: -8 }}
-              animate={{ y: 0, opacity: 1, skewX: 0 }}
-              exit={{ y: '-30%', opacity: 0 }}
-              transition={{ duration: 0.55, ease: [0.2, 0.9, 0.1, 1] }}
-            >
-              {GARMENT_TITLE[i]}
-            </motion.p>
-          </AnimatePresence>
           <AnimatePresence mode="wait">
             <motion.p key={phrase} className="ward2-phrase" initial={reduced ? false : { opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} transition={{ duration: 0.35 }}>
               {phrase}

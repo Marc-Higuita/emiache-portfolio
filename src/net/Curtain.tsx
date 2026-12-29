@@ -1,38 +1,79 @@
 import { useEffect, useRef } from 'react'
 import { useReducedMotion } from '../lib/prefs'
 
-/** Each fish drags the next pair of colours behind it. */
-const PAIRS: [bg: string, ink: string][] = [
-  ['#ff5410', '#0d0807'],
-  ['#1626ff', '#ffd51f'],
-  ['#d7ff3e', '#0d0807'],
-  ['#ff4fa0', '#1a0a5e'],
-  ['#0d0807', '#ff5410'],
-  ['#c6a4ff', '#e0210a'],
+/** Each fish drags the next heat behind it: base, three glows, and the body of the fish. */
+const HEATS = [
+  ['#d62408', '#ff5a10', '#8e0d03', '#f2400c', '#36d6f5'],
+  ['#0a3bd2', '#13a6ff', '#07157e', '#0f63f0', '#ffb42a'],
+  ['#4a0503', '#d62408', '#150202', '#8e0d03', '#ff6a18'],
 ]
-
+const INK = '#0d0503'
 const TYPE = "'EMI Wide', sans-serif"
 
-/** EMIACHE stretched to the whole box, once per colour. */
-function word(w: number, h: number, ink: string) {
+const sheet = (w: number, h: number) => {
   const cv = document.createElement('canvas')
   cv.width = Math.max(1, Math.round(w))
   cv.height = Math.max(1, Math.round(h))
+  return cv
+}
+
+/** White letters stretched to a box. They are laid over the heat as a difference, so they take its opposite colour. */
+function letters(text: string, w: number, h: number, track: number) {
+  const cv = sheet(w, h)
   const c = cv.getContext('2d')!
   c.font = `200px ${TYPE}`
-  const at = [...'EMIACHE'].map((_, i) => c.measureText('EMIACHE'.slice(0, i)).width - i * 9)
-  const m = c.measureText('EMIACHE')
-  c.setTransform(cv.width / (m.width - 54), 0, 0, cv.height / m.actualBoundingBoxAscent, 0, cv.height)
-  c.fillStyle = ink
-  ;[...'EMIACHE'].forEach((l, i) => c.fillText(l, at[i], 0))
+  const at = [...text].map((_, i) => c.measureText(text.slice(0, i)).width - i * track)
+  const m = c.measureText(text)
+  c.setTransform(cv.width / (m.width - (text.length - 1) * track), 0, 0, cv.height / m.actualBoundingBoxAscent, 0, cv.height)
+  c.fillStyle = '#fff'
+  ;[...text].forEach((l, i) => c.fillText(l, at[i], 0))
+  return cv
+}
+
+/** The end of the word dissolves: a copy that lost its detail takes over from the sharp one. */
+function soften(cv: HTMLCanvasElement) {
+  const { width: w, height: h } = cv
+  const tiny = sheet(w / 26, h / 26)
+  const tc = tiny.getContext('2d')!
+  tc.imageSmoothingQuality = 'high'
+  tc.drawImage(cv, 0, 0, tiny.width, tiny.height)
+  const fade = (c: CanvasRenderingContext2D, a: number, b: number) => {
+    const g = c.createLinearGradient(w * 0.5, 0, w, 0)
+    g.addColorStop(0, `rgb(0 0 0 / ${a})`)
+    g.addColorStop(1, `rgb(0 0 0 / ${b})`)
+    c.globalCompositeOperation = 'destination-in'
+    c.fillStyle = g
+    c.fillRect(0, 0, w, h)
+    c.globalCompositeOperation = 'source-over'
+  }
+  const blur = sheet(w, h)
+  const bc = blur.getContext('2d')!
+  bc.imageSmoothingQuality = 'high'
+  bc.drawImage(tiny, 0, 0, w, h)
+  fade(bc, 0, 1)
+  const c = cv.getContext('2d')!
+  c.setTransform(1, 0, 0, 1, 0, 0)
+  fade(c, 1, 0.12)
+  c.globalCompositeOperation = 'lighter'
+  c.drawImage(blur, 0, 0)
+  return cv
+}
+
+function noise() {
+  const cv = sheet(180, 180)
+  const c = cv.getContext('2d')!
+  const d = c.createImageData(180, 180)
+  for (let i = 0; i < d.data.length; i += 4) {
+    d.data[i] = d.data[i + 1] = d.data[i + 2] = Math.random() * 255
+    d.data[i + 3] = 46
+  }
+  c.putImageData(d, 0, 0)
   return cv
 }
 
 /** A checkerboard fish, facing right, flat: the swimming comes later, slice by slice. */
 function fish(size: number, bg: string, ink: string) {
-  const cv = document.createElement('canvas')
-  cv.width = Math.round(size)
-  cv.height = Math.round(size * 0.56)
+  const cv = sheet(size, size * 0.56)
   const c = cv.getContext('2d')!
   c.scale(size / 1000, size / 1000)
   c.lineJoin = c.lineCap = 'round'
@@ -87,47 +128,71 @@ export function Curtain({ go, calm = false }: { go?: () => number; /** the front
     const el = ref.current!
     const c = el.getContext('2d')!
     const born = performance.now()
-    const first = calm ? 0 : Math.floor(Math.random() * PAIRS.length)
+    const first = calm ? 0 : Math.floor(Math.random() * HEATS.length)
     let full = 0 // when a calm curtain got to 100
-    const pair = (k: number) => PAIRS[(first + k) % PAIRS.length]
     let raf = 0
-    let made: { word: HTMLCanvasElement; fish: HTMLCanvasElement }[] = []
+    let name: HTMLCanvasElement | undefined
+    let swimmers: HTMLCanvasElement[] = []
+    let digits: Record<string, HTMLCanvasElement> = {}
+    const grain = c.createPattern(noise(), 'repeat')!
+    // the counter pours each number over the last one, and only then looks at the next
+    const pour = { from: 0, to: 0, t: 0 }
     const lay = () => {
       const k = Math.min(devicePixelRatio, 1.5)
       el.width = Math.max(2, el.clientWidth * k)
       el.height = Math.max(2, el.clientHeight * k)
-      made = []
+      name = undefined
+      swimmers = []
+      digits = {}
     }
-    const art = (k: number) => {
-      const i = (first + k) % PAIRS.length
-      const [w, h] = [el.width, el.height]
-      return (made[i] ??= { word: word(w * 0.965, h * (w > h ? 0.5 : 0.34), PAIRS[i][1]), fish: fish(Math.min(w * 0.62, h * 0.8), PAIRS[i][0], PAIRS[i][1]) })
+    const swimmer = (k: number) => {
+      const i = (first + k) % HEATS.length
+      return (swimmers[i] ??= fish(Math.min(el.width * 0.62, el.height * 0.8), HEATS[i][4], INK))
     }
-    const page = (k: number, n: number, t: number) => {
+    const count = (n: number) => (digits[n] ??= letters(String(n).padStart(3, '0'), el.width * (el.width > el.height ? 0.4 : 0.85), el.height * (el.width > el.height ? 0.36 : 0.2), 6))
+    const page = (k: number, t: number) => {
       const [w, h] = [el.width, el.height]
-      const [bg, ink] = pair(k)
-      c.fillStyle = bg
+      const [base, ...glows] = HEATS[(first + k) % HEATS.length].slice(0, 4)
+      c.fillStyle = base
       c.fillRect(0, 0, w, h)
-      const { word: a } = art(k)
+      const r = Math.max(w, h) * 0.55
+      glows.forEach((g, i) => {
+        const x = w * (0.5 + 0.48 * Math.sin(t * (0.5 + i * 0.17) + i * 2.3))
+        const y = h * (0.5 + 0.5 * Math.cos(t * (0.4 + i * 0.13) + i * 1.7))
+        const f = c.createRadialGradient(x, y, 0, x, y, r)
+        f.addColorStop(0, g)
+        f.addColorStop(1, g + '00')
+        c.fillStyle = f
+        c.fillRect(0, 0, w, h)
+      })
+      c.globalCompositeOperation = 'difference'
+      const a = (name ??= soften(letters('EMIACHE', w * 0.965, h * (w > h ? 0.5 : 0.34), 9)))
       const [top, rows] = [h * (w > h ? 0.045 : 0.1), 140]
       for (let i = 0; i < rows; i++) {
-        const y = (i * a.height) / rows
+        const y = Math.round((i * a.height) / rows)
+        const tall = Math.round(((i + 1) * a.height) / rows) - y
         const dx = still ? 0 : Math.sin(i * 0.072 + t * 5) * w * 0.009 + Math.sin(i * 0.2 - t * 8) * w * 0.003
-        c.drawImage(a, 0, y, a.width, a.height / rows + 1, w * 0.0175 + dx, top + y, a.width, a.height / rows + 1)
+        c.drawImage(a, 0, y, a.width, tall, w * 0.0175 + dx, Math.round(top) + y, a.width, tall)
       }
-      // the counter: every digit breathes on its own
-      const box = w > h ? h * 0.36 : h * 0.2
-      const cell = w > h ? w * 0.135 : w * 0.29
-      c.fillStyle = ink
-      c.font = `200px ${TYPE}`
-      ;[...String(n).padStart(3, '0')].forEach((d, i) => {
-        const m = c.measureText(d)
-        const tall = box * (still ? 1 : 0.87 + 0.13 * Math.sin(t * 9 + i * 1.9 + n * 0.12))
-        c.setTransform((cell * 0.93) / m.width, 0, 0, tall / m.actualBoundingBoxAscent, w * 0.9825 - cell * (3 - i), h * 0.955)
-        c.fillText(d, 0, 0)
-      })
-      c.setTransform(1, 0, 0, 1, 0, 0)
+      // the new number runs down like paint, column by column, and squeezes the old one out
+      const [was, now] = [count(pour.from), count(pour.to)]
+      const [left, y0] = [Math.round(w * 0.9825 - now.width), Math.round(h * 0.955 - now.height)]
+      const step = Math.max(3, Math.round(now.width / 150))
+      for (let x = 0; x < now.width; x += step) {
+        const lag = 0.5 + 0.28 * Math.sin(x / step / 7) + 0.22 * Math.sin(x / step / 2.9 + 1)
+        const m = Math.min(1, Math.max(0, pour.t * 1.7 - lag * 0.7))
+        const sag = still ? 0 : Math.sin(x / step / 9 + t * 3) * now.height * 0.018
+        const line = Math.round(now.height * m * m * (3 - 2 * m))
+        const wide = Math.min(step, now.width - x)
+        if (line > 0) c.drawImage(now, x, 0, wide, now.height, left + x, y0 + sag, wide, line)
+        if (line < now.height) c.drawImage(was, x, 0, wide, was.height, left + x, y0 + line + sag, wide, now.height - line)
+      }
+      c.globalCompositeOperation = 'overlay'
+      c.fillStyle = grain
+      c.fillRect(0, 0, w, h)
+      c.globalCompositeOperation = 'source-over'
     }
+    let before = 0
     const draw = (now: number) => {
       const t = (now - born) / 1000
       const p = Math.min(1, ask.current ? ask.current() : 0.99 * (1 - Math.exp(-t / 1.1)))
@@ -135,15 +200,24 @@ export function Curtain({ go, calm = false }: { go?: () => number; /** the front
       const [w, h] = [el.width, el.height]
       if (still) {
         if (calm && p < 1) raf = requestAnimationFrame(loop)
-        return page(0, n, 0)
+        pour.from = pour.to = n
+        return page(0, 0)
+      }
+      pour.t = Math.min(1, pour.t + Math.min(0.12, t - before) / 0.34)
+      before = t
+      if (pour.t >= 1 && n !== pour.to) {
+        delete digits[pour.from]
+        pour.from = pour.to
+        pour.to = n
+        pour.t = 0
       }
       // two fish for one load; on a long wait they keep coming
       if (p >= 1 && !full) full = t
       const swim = calm ? p + (full ? (t - full) * 0.3 : 0) : Math.max(p * 2, ask.current && p < 0.99 ? 0 : t * 1.25)
       const k = Math.floor(swim)
-      const long = art(k + 1).fish.width
+      const long = swimmer(k + 1).width
       const x = -long * 0.35 + (swim - k) * (w + long * 0.75) // nose
-      page(k, n, t)
+      page(k, t)
       const edge = x - long * 0.55
       c.save()
       c.beginPath()
@@ -154,9 +228,9 @@ export function Curtain({ go, calm = false }: { go?: () => number; /** the front
       }
       c.lineTo(-2, h)
       c.clip()
-      page(k + 1, n, t)
+      page(k + 1, t)
       c.restore()
-      const f = art(k + 1).fish
+      const f = swimmer(k + 1)
       const mid = h * (0.56 + 0.05 * Math.sin(t * 4))
       const cut = 5
       for (let sx = 0; sx < f.width; sx += cut) {
@@ -176,7 +250,10 @@ export function Curtain({ go, calm = false }: { go?: () => number; /** the front
     })
     ro.observe(el)
     raf = requestAnimationFrame(loop)
-    document.fonts.load(`200px ${TYPE}`, 'EMIACHE0123456789').then(() => (made = []), () => {})
+    document.fonts.load(`200px ${TYPE}`, 'EMIACHE0123456789').then(() => {
+      name = undefined
+      digits = {}
+    }, () => {})
     return () => {
       cancelAnimationFrame(raf)
       ro.disconnect()

@@ -27,9 +27,10 @@ export function Connections() {
   ]
   return (
     <section id="message" ref={ref} className="net-sec bye">
+      <div className="bye-hot">
+      <Heat light={0.28} />
       <div className="bye-top">
         <h2 className="sr-only">{t(CLOSING.title)}</h2>
-        <Heat light={0.28} />
         <motion.div ref={type} className="bye-type" style={reduced ? undefined : { x: inA }}>
           <Heat lines={t(CLOSING.lines).split('|')} ink={[0.03, 0.02, 0.02]} same melt={0.045} from={0.46} down wave={0.9} />
         </motion.div>
@@ -40,6 +41,7 @@ export function Connections() {
         </div>
       </div>
       <p className="bye-body">{t(CLOSING.body)}</p>
+      </div>
       <ul className="bye-links">
         {links.map((l) => (
           <li key={l.name}>

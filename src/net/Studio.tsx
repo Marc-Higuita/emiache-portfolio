@@ -128,6 +128,9 @@ function Hero({ reduced, children }: { reduced: boolean; children?: ReactNode })
           }}
         >
           <i className="stu-cone" />
+          <span className="stu-tip" aria-hidden="true">
+            {dark ? t({ en: 'Tap to switch off', es: 'Toca para apagar' }) : t({ en: 'Tap to switch on', es: 'Toca para encender' })}
+          </span>
           <img src="/studio/lamp.webp" alt="" draggable={false} />
         </button>
       </div>
