@@ -106,10 +106,9 @@ export function World() {
         <div className="grain" aria-hidden="true" />
         <h2 className="sr-only">{t({ en: 'Selected projects', es: 'Proyectos selectos' })}</h2>
         <div className="world4-melt">
-          <Heat lines={t({ en: 'SELECTED|PROJECTS', es: 'PROYECTOS|SELECTOS' }).split('|')} light={0.16} melt={0.07} from={0.5} wave={1} />
+          <Heat lines={t({ en: 'SELECTED|PROJECTS', es: 'PROYECTOS|SELECTOS' }).split('|')} light={0.16} melt={0.05} from={0.5} wave={1} />
         </div>
         <div className="world4-bar">
-          <p>{t({ en: 'My Creative World', es: 'Mi mundo creativo' })}</p>
           <div className="world4-filter" role="group" aria-label={t({ en: 'Filter projects', es: 'Filtrar proyectos' })}>
             {GROUPS.map((g) => (
               <button
