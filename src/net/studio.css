@@ -212,4 +212,8 @@
 /* nothing drawn over the studio may catch the click meant for the lamp or the bear */
 .intro-says, .intro-name, .intro-chair, .intro-warm, .intro .grain, .stu-type { pointer-events: none; }
 /* a deeper red under the inverted letters keeps the cyan bright */
-.intro-warm canvas, .ward2-heat canvas, canvas.ward2-heat { filter: brightness(0.74) saturate(1.25); }
+.intro-warm::after, .ward2-heat::after { content: ''; position: absolute; inset: 0; background: rgb(214 104 96); mix-blend-mode: multiply; }
+.say-body { font-weight: 600; }
+/* the Spanish line is longer */
+:lang(es) .stu-over { font-size: min(6vw, 14svh); }
+@media (max-width: 1100px) and (orientation: portrait) { :lang(es) .stu-over { font-size: 5.6vw; } }
