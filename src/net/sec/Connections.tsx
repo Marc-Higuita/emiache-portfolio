@@ -29,7 +29,7 @@ export function Connections() {
         <h2 className="sr-only">{t(CLOSING.title)}</h2>
         <Heat light={0.28} />
         <motion.div className="bye-type" style={reduced ? undefined : { x: inA }}>
-          <Heat lines={t(CLOSING.lines).split('|')} ink={[0.03, 0.02, 0.02]} same melt={0.055} from={0.4} down wave={0.9} />
+          <Heat lines={t(CLOSING.lines).split('|')} ink={[0.03, 0.02, 0.02]} same melt={0.045} from={0.46} down wave={0.9} />
         </motion.div>
         <motion.div className="bye-bear" style={{ aspectRatio: `${LAYERS.bear.pw} / ${LAYERS.bear.ph}`, ...(reduced ? {} : { y: up }) }}>
           <Frames urls={BEAR} still={0} index={(ms) => (reduced ? 0 : ms / 110)} width={LAYERS.bear.pw} height={LAYERS.bear.ph} />

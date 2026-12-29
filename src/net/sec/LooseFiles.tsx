@@ -21,6 +21,14 @@ const FOLDERS: { id: FolderId; label: L; slugs: string[] }[] = [
   { id: 'ilus', label: { en: 'Illustration', es: 'Ilustración' }, slugs: ['characters', 'tarot', 'trip-burger', 'leo-rutas'] },
 ]
 
+/** Taken off the site: at the user's request (paro-civico) or below the level of the rest. The pictures stay in public/work. */
+const OUT = new Set([
+  'nexos-illustration/paro-civico', 'nexos-illustration/ritos-de-un-amor', 'nexos-illustration/ali-layout', 'nexos-illustration/valle-de-hojala', 'nexos-illustration/ciudad-reflejos-1', 'nexos-illustration/ciudad-reflejos-2', 'nexos-illustration/chontaduro',
+  'characters/manuelito', 'characters/lardi', 'nexi/valentine', 'nexi/footballer', 'nexi/nexi-hearts',
+  'nexos-design/feria-libro', 'nexos-design/frutos-destierro', 'nexos-design/fanzine-241', 'nexos-design/carreras-geologia',
+  'leo-rutas/banner', 'leo-rutas/ruta-ciclismo', 'leo-rutas/ruta-running', 'leo-rutas/kit', 'leo-rutas/post-5', 'leo-rutas/bike-sticker', 'leo-rutas/runner-sticker', 'cycling/stickers-2', 'uwh/logo',
+])
+
 const base = (src: string) => src.split('/').pop()!.replace('.webp', '')
 
 type File = Item & { folder: FolderId; key: string }
@@ -28,22 +36,23 @@ const ALL: File[] = FOLDERS.flatMap((f) =>
   f.slugs.flatMap((slug) => {
     const w = WORK.find((x) => x.slug === slug)
     if (!w) return []
-    return w.images.map((img) => ({ id: `${slug}/${base(img.src)}`, key: base(img.src), folder: f.id, w, img, file: `${f.id}-${base(img.src)}.jpg`, status: 'EMIACHE' }))
+    return w.images.filter((img) => !OUT.has(`${slug}/${base(img.src)}`)).map((img) => ({ id: `${slug}/${base(img.src)}`, key: base(img.src), folder: f.id, w, img, file: `${f.id}-${base(img.src)}.jpg`, status: 'EMIACHE' }))
   }),
 )
 
 /** Files on the desktop, in the order they are dealt (left to right, top to bottom). */
 const PICK = [
-  'cycling/azzurra', 'characters/detective', 'nexos-design/muralismo', 'uwh/team', 'tarot/front', 'cycling/maglia-bianca', 'nexi/newspaper', 'uwh/daza', 'nexos-illustration/villancico',
-  'nexos-illustration/retro-chimba-ed242', 'uwh/sara', 'characters/dreamer', 'cycling/stage-7', 'nexos-illustration/el-futuro-poster', 'tarot/zainua', 'nexos-design/moda-70s', 'characters/ice-hero', 'cycling/rossa-maglia',
-  'nexi/footballer', 'nexos-design/peliculas', 'uwh/isa', 'trip-burger/flash-tattoo', 'characters/rap', 'nexos-illustration/chontaduro', 'uwh/jaguar-1', 'cycling/stage-3', 'tarot/marco-zainua',
-  'characters/peluquero', 'uwh/ximena', 'nexos-illustration/paro-civico', 'characters/scientist', 'cycling/maglia-rossa', 'nexos-design/sumak-kawsay', 'trip-burger/zodiac', 'nexi/valentine', 'nexos-illustration/colombia-1986-a',
+  'cycling/azzurra', 'characters/detective', 'nexos-design/muralismo', 'uwh/team', 'tarot/front', 'cycling/maglia-bianca', 'nexi/newspaper', 'nexos-illustration/villancico',
+  'nexos-illustration/retro-chimba-ed242', 'uwh/sara', 'characters/dreamer', 'cycling/stage-7', 'nexos-illustration/el-futuro-poster', 'characters/ice-hero', 'cycling/rossa-maglia', 'tarot/zainua',
+  'uwh/jaguar-5', 'nexos-design/peliculas', 'characters/parte-frontal', 'trip-burger/flash-tattoo', 'characters/rap', 'uwh/daza', 'nexos-design/gravedad', 'cycling/stage-3',
+  'tarot/marco-zainua', 'characters/peluquero', 'nexos-design/sumak-kawsay', 'characters/scientist', 'cycling/maglia-rossa', 'uwh/jaguar-1', 'trip-burger/zodiac', 'nexos-illustration/colombia-1986-a',
 ]
 const FILES = PICK.map((id) => ALL.find((f) => f.id === id)).filter((f): f is File => !!f)
 
 /** Pictures without a background: they lie on the desktop as cut-outs, not as cards. */
 const CUT = /^(characters\/(detective|dreamer|ice-hero|rap|peluquero|scientist)|nexi\/|uwh\/jaguar)/
 
+const COLS = 8
 type Spot = { x: number; y: number; h: number; r: number }
 const noise = (i: number, k: number) => {
   const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453
@@ -55,8 +64,8 @@ const scatter = (seed: number): Spot[] => {
   if (seed) order.sort((a, b) => noise(a, seed) - noise(b, seed))
   const out: Spot[] = []
   order.forEach((f, i) => {
-    const [c, r] = [i % 9, Math.floor(i / 9)]
-    out[f] = { x: 16 + c * 9.75 + (noise(i, seed + 1) - 0.5) * 5, y: 15 + r * 23.5 + (noise(i, seed + 2) - 0.5) * 9, h: 20 + noise(i, seed + 3) * 8, r: (noise(i, seed + 4) - 0.5) * 9 }
+    const [c, r] = [i % COLS, Math.floor(i / COLS)]
+    out[f] = { x: 16.5 + c * 11.1 + (noise(i, seed + 1) - 0.5) * 5, y: 15 + r * 23.5 + (noise(i, seed + 2) - 0.5) * 9, h: 20 + noise(i, seed + 3) * 8, r: (noise(i, seed + 4) - 0.5) * 9 }
   })
   return out
 }
@@ -81,7 +90,7 @@ export function LooseFiles() {
   const wasDrag = useRef(false)
 
   const spots = useMemo(() => {
-    const free = tidy ? inRows(FILES.length, 9, 19) : scatter(seed)
+    const free = tidy ? inRows(FILES.length, COLS, 19) : scatter(seed)
     if (!folder) return free
     const mine = FILES.filter((f) => f.folder === folder)
     const cols = Math.min(5, Math.ceil(mine.length / 2))

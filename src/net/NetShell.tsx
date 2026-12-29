@@ -6,11 +6,26 @@ import { usePrefs, useReducedMotion } from '../lib/prefs'
 import { SECTIONS, UIX } from './copy'
 import { Glyph } from './Glyph'
 
+/** Ink or paper letters for the bar, depending on what is passing underneath it. */
+function toneBelow(): 'ink' | 'paper' {
+  const el = document.elementsFromPoint(innerWidth / 2, 28).find((e) => !e.closest('.bar, .sheet, .ff-bar'))
+  if (!el || el.closest('.sheet')) return 'ink'
+  if (el.closest('.stu.dark, .proj, .recap')) return 'paper'
+  if (el.closest('.intro, .wcover, .ward2-outro, .bye-top')) return 'ink'
+  for (let e: Element | null = el; e; e = e.parentElement) {
+    const c = getComputedStyle(e).backgroundColor.match(/[\d.]+/g)?.map(Number)
+    if (!c || c.length < 3 || (c.length > 3 && c[3] < 0.5)) continue
+    return c[0] * 0.299 + c[1] * 0.587 + c[2] * 0.114 > 120 ? 'ink' : 'paper'
+  }
+  return 'ink'
+}
+
 /** Which section is on screen, and whether the bar should step aside (it hides going down, returns going up). */
 function useScrollState() {
   const [here, setHere] = useState('')
   const [away, setAway] = useState(false)
   const [top, setTop] = useState(true)
+  const [tone, setTone] = useState<'ink' | 'paper'>('ink')
   const { pathname } = useLocation()
   useEffect(() => {
     let last = scrollY
@@ -27,12 +42,18 @@ function useScrollState() {
         if (el && el.getBoundingClientRect().top <= innerHeight * 0.45) cur = s.id
       }
       setHere(cur)
+      setTone(toneBelow())
     }
     on()
+    // the lamp, a late page or a lazy picture can change what is underneath without any scrolling
+    const tick = setInterval(() => setTone(toneBelow()), 700)
     addEventListener('scroll', on, { passive: true })
-    return () => removeEventListener('scroll', on)
+    return () => {
+      removeEventListener('scroll', on)
+      clearInterval(tick)
+    }
   }, [pathname])
-  return { here, away, top }
+  return { here, away, top, tone }
 }
 
 export function NetShell() {
@@ -42,7 +63,7 @@ export function NetShell() {
   const other = useSwitchLangPath()
   const reduced = useReducedMotion()
   const { sound, toggleSound, sfx } = usePrefs()
-  const { here, away, top } = useScrollState()
+  const { here, away, top, tone } = useScrollState()
   const { pathname } = useLocation()
   const [menu, setMenu] = useState(false)
   const btn = useRef<HTMLButtonElement>(null)
@@ -78,7 +99,7 @@ export function NetShell() {
 
   return (
     <>
-      <header className={'bar' + (top && !inFile ? ' clear' : '') + (away && !menu && !inFile ? ' away' : '') + (menu ? ' open' : '')}>
+      <header className={'bar' + (top && !inFile ? ' clear' : '') + (away && !menu && !inFile ? ' away' : '') + (menu ? ' open' : ' on-' + tone)}>
         <Link
           className="bar-brand"
           to={href('/')}

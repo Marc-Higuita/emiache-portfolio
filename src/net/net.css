@@ -305,10 +305,9 @@
 }
 
 /* project file frame */
-.fileframe { padding-top: 44px; background: var(--os-paper); }
+.fileframe { background: var(--os-paper); }
 .ff-bar { position: sticky; top: 44px; z-index: 40; display: flex; align-items: center; gap: 14px; padding: 8px clamp(12px, 3vw, 32px); background: var(--os-chrome); box-shadow: var(--bevel-out); }
 .ff-path { display: inline-flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ff-path img { width: 14px; image-rendering: pixelated; }
 .ff-head { margin: clamp(20px, 4vh, 40px) clamp(12px, 4vw, 56px); }
 .ff-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: clamp(20px, 4vw, 56px); background: #fff; box-shadow: var(--bevel-in); margin-top: 4px; padding: clamp(18px, 3vw, 40px); }
 .ff-type, .ff-tags { margin: 0; color: var(--os-desk); }
@@ -440,7 +439,10 @@
 @keyframes deskfloat { from { margin-top: -4px; } to { margin-top: 4px; } }
 
 /* round 5: clearer back button (keycap + label, ESC also works) */
-.ff-bar { padding-block: 10px; }
+/* the way back floats over the project, with no strip behind it */
+.ff-bar { top: 60px; z-index: 61; height: 0; padding-block: 0; align-items: start; background: none; box-shadow: none; }
+.ff-path, .ff-back-t small { display: none; }
+.ff-back .ff-key { width: 30px; height: 30px; }
 .ff-back { display: inline-flex; align-items: center; gap: 12px; padding: 6px 18px 6px 6px; border-radius: 999px; text-decoration: none; color: var(--os-ink, #141312);
   background: linear-gradient(180deg, #f2efe5 0%, var(--os-lime) 55%, #d3d0c8 100%); box-shadow: 0 0 0 2px #141312, 4px 4px 0 #141312; transition: transform .15s, box-shadow .15s; flex: none; }
 .ff-back:hover { transform: translate(-2px, -2px); box-shadow: 0 0 0 2px #141312, 6px 6px 0 #141312; }

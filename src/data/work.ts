@@ -73,8 +73,8 @@ export const WORK: WorkProject[] = [
     role: { en: 'Illustration & layout', es: 'Ilustración y diagramación' },
     tools: ['Procreate', 'Photoshop', 'InDesign'],
     summary: {
-      en: 'Covers, posters, comics and double-page spreads for the newspaper: Retro Chimba, Colombia 1986, Manifiesto sincopado, Paro Cívico and more.',
-      es: 'Portadas, pósters, cómics y páginas dobles para el periódico: Retro Chimba, Colombia 1986, Manifiesto sincopado, Paro Cívico y más.',
+      en: 'Covers, posters, comics and double-page spreads for the newspaper: Retro Chimba, Colombia 1986, Manifiesto sincopado and more.',
+      es: 'Portadas, pósters, cómics y páginas dobles para el periódico: Retro Chimba, Colombia 1986, Manifiesto sincopado y más.',
     },
   }),
   p({

@@ -30,7 +30,8 @@ void main(){
   float asp = R.x/R.y; vec2 u = vec2(v.x*asp, v.y);
   float g = h(gl_FragCoord.xy+fract(T*7.)*91.);
   vec2 m = vec2(M.x*asp, M.y); float near = E*exp(-dot(u-m,u-m)*(F>.5?9.:5.));
-  if(F<.5){ float x = heat(u*1.15)+L+near*.28; o = vec4(pal(x)+(g-.5)*.17, 1.); return; }
+  if(F<.5){ float x = heat(u*1.15); x = (L>.2 ? .5+x*.46 : x+L)+near*.2; // bright fields never go dark, text sits on them
+    o = vec4(pal(x)+(g-.5)*.17, 1.); return; }
   vec2 q = v;
   q.x += W*(sin(v.y*8.+T*.9+v.x*3.)*.012+sin(v.y*19.-T*.6)*.004);
   q.x += near*sin(v.y*26.+T*3.)*.012;
