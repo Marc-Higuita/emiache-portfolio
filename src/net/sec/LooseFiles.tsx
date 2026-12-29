@@ -1,0 +1,208 @@
+import { useCallback, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPE } from 'react'
+import { createPortal } from 'react-dom'
+import { useInView } from 'framer-motion'
+import { WORK } from '../../data/work'
+import { TOUCH } from '../../lib/gpu'
+import { useT, type L } from '../../lib/i18n'
+import { usePrefs, useReducedMotion } from '../../lib/prefs'
+import { icon } from '../Window'
+import { Viewer, type Item } from './Viewer'
+
+/**
+ * A computer screen covered in loose files. They can be dragged around, a folder
+ * gathers its own files in rows, and the bar below shuffles or tidies everything.
+ */
+type FolderId = 'giro' | 'hockey' | 'nexos' | 'ilus'
+const FOLDERS: { id: FolderId; label: L; slugs: string[] }[] = [
+  { id: 'giro', label: { en: 'Giro', es: 'Giro' }, slugs: ['cycling'] },
+  { id: 'hockey', label: { en: 'Hockey', es: 'Hockey' }, slugs: ['uwh'] },
+  { id: 'nexos', label: { en: 'Nexos', es: 'Nexos' }, slugs: ['nexos-design', 'nexos-illustration', 'nexi'] },
+  { id: 'ilus', label: { en: 'Illustration', es: 'Ilustración' }, slugs: ['characters', 'tarot', 'trip-burger', 'leo-rutas'] },
+]
+
+const base = (src: string) => src.split('/').pop()!.replace('.webp', '')
+
+type File = Item & { folder: FolderId; key: string }
+const ALL: File[] = FOLDERS.flatMap((f) =>
+  f.slugs.flatMap((slug) => {
+    const w = WORK.find((x) => x.slug === slug)
+    if (!w) return []
+    return w.images.map((img) => ({ id: `${slug}/${base(img.src)}`, key: base(img.src), folder: f.id, w, img, file: `${f.id}-${base(img.src)}.jpg`, status: 'EMIACHE' }))
+  }),
+)
+
+/** Files on the desktop, in the order they are dealt (left to right, top to bottom). */
+const PICK = [
+  'cycling/azzurra', 'characters/detective', 'nexos-design/muralismo', 'uwh/team', 'tarot/front', 'cycling/maglia-bianca', 'nexi/newspaper', 'uwh/daza', 'nexos-illustration/villancico',
+  'nexos-illustration/retro-chimba-ed242', 'uwh/sara', 'characters/dreamer', 'cycling/stage-7', 'nexos-illustration/el-futuro-poster', 'tarot/zainua', 'nexos-design/moda-70s', 'characters/ice-hero', 'cycling/rossa-maglia',
+  'nexi/footballer', 'nexos-design/peliculas', 'uwh/isa', 'trip-burger/flash-tattoo', 'characters/rap', 'nexos-illustration/chontaduro', 'uwh/jaguar-1', 'cycling/stage-3', 'tarot/marco-zainua',
+  'characters/peluquero', 'uwh/ximena', 'nexos-illustration/paro-civico', 'characters/scientist', 'cycling/maglia-rossa', 'nexos-design/sumak-kawsay', 'trip-burger/zodiac', 'nexi/valentine', 'nexos-illustration/colombia-1986-a',
+]
+const FILES = PICK.map((id) => ALL.find((f) => f.id === id)).filter((f): f is File => !!f)
+
+/** Pictures without a background: they lie on the desktop as cut-outs, not as cards. */
+const CUT = /^(characters\/(detective|dreamer|ice-hero|rap|peluquero|scientist)|nexi\/|uwh\/jaguar)/
+
+type Spot = { x: number; y: number; h: number; r: number }
+const noise = (i: number, k: number) => {
+  const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453
+  return s - Math.floor(s)
+}
+/** Centres and heights, in % of the screen. */
+const scatter = (seed: number): Spot[] => {
+  const order = FILES.map((_, i) => i)
+  if (seed) order.sort((a, b) => noise(a, seed) - noise(b, seed))
+  const out: Spot[] = []
+  order.forEach((f, i) => {
+    const [c, r] = [i % 9, Math.floor(i / 9)]
+    out[f] = { x: 16 + c * 9.75 + (noise(i, seed + 1) - 0.5) * 5, y: 15 + r * 23.5 + (noise(i, seed + 2) - 0.5) * 9, h: 20 + noise(i, seed + 3) * 8, r: (noise(i, seed + 4) - 0.5) * 9 }
+  })
+  return out
+}
+const inRows = (n: number, cols: number, h: number): Spot[] => {
+  const rows = Math.ceil(n / cols)
+  return Array.from({ length: n }, (_, i) => ({ x: 55 + ((i % cols) - (cols - 1) / 2) * (82 / cols), y: 50 + (Math.floor(i / cols) - (rows - 1) / 2) * (96 / Math.max(rows, 2)), h, r: 0 }))
+}
+
+export function LooseFiles() {
+  const t = useT()
+  const { sfx } = usePrefs()
+  const reduced = useReducedMotion()
+  const box = useRef<HTMLUListElement>(null)
+  const dealt = useInView(box, { once: true, margin: '0px 0px -30% 0px' }) || reduced
+  const [seed, setSeed] = useState(0)
+  const [tidy, setTidy] = useState(false)
+  const [folder, setFolder] = useState<FolderId | null>(null)
+  const [moved, setMoved] = useState<Record<string, { x: number; y: number }>>({})
+  const [top, setTop] = useState<string[]>([])
+  const [view, setView] = useState<{ list: Item[]; at: number } | null>(null)
+  const drag = useRef<{ id: string; px: number; py: number; x: number; y: number; far: boolean } | null>(null)
+  const wasDrag = useRef(false)
+
+  const spots = useMemo(() => {
+    const free = tidy ? inRows(FILES.length, 9, 19) : scatter(seed)
+    if (!folder) return free
+    const mine = FILES.filter((f) => f.folder === folder)
+    const cols = Math.min(5, Math.ceil(mine.length / 2))
+    const rows = inRows(mine.length, cols, Math.min(36, 84 / Math.ceil(mine.length / cols)))
+    let k = 0
+    return FILES.map((f, i) => (f.folder === folder ? rows[k++] : free[i]))
+  }, [seed, tidy, folder])
+
+  const reset = () => setMoved({})
+  const open = (f: File) => {
+    const list = ALL.filter((x) => x.folder === f.folder)
+    sfx('open')
+    setView({ list, at: list.findIndex((x) => x.id === f.id) })
+  }
+  const close = useCallback(() => setView(null), [])
+  const move = useCallback((at: number) => setView((v) => v && { ...v, at }), [])
+
+  const down = (f: File, s: Spot) => (e: RPE<HTMLButtonElement>) => {
+    wasDrag.current = false
+    if (e.pointerType !== 'mouse' || e.button !== 0) return
+    e.currentTarget.setPointerCapture(e.pointerId)
+    const at = moved[f.id] ?? s
+    drag.current = { id: f.id, px: e.clientX, py: e.clientY, x: at.x, y: at.y, far: false }
+    setTop((o) => [...o.filter((k) => k !== f.id), f.id])
+  }
+  const go = (e: RPE<HTMLButtonElement>) => {
+    const d = drag.current
+    if (!d || !box.current) return
+    const [dx, dy] = [e.clientX - d.px, e.clientY - d.py]
+    if (!d.far && Math.hypot(dx, dy) < 5) return
+    d.far = wasDrag.current = true
+    const r = box.current.getBoundingClientRect()
+    const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
+    setMoved((m) => ({ ...m, [d.id]: { x: clamp(d.x + (dx / r.width) * 100, 3, 97), y: clamp(d.y + (dy / r.height) * 100, 5, 95) } }))
+  }
+  const up = () => (drag.current = null)
+
+  return (
+    <div className="recap">
+      <header className="recap-head">
+        <h3 className="recap-title">{t({ en: 'Loose files', es: 'Archivos sueltos' })}</h3>
+        <p className="recap-body">
+          {t({
+            en: "Giro d'Italia Women, the U24 underwater hockey team, Nexos and illustration. Open a folder or a file to see it in full." + (TOUCH ? '' : ' You can also drag them around.'),
+            es: "Giro d'Italia Women, la selección sub-24 de hockey subacuático, Nexos e ilustración. Abre una carpeta o un archivo para verlo completo." + (TOUCH ? '' : ' También los puedes arrastrar.'),
+          })}
+        </p>
+      </header>
+      <div className="mon">
+        <div className={'mon-screen' + (folder ? ' focus' : '')}>
+          <ul className="mon-folders">
+            {FOLDERS.map((f) => (
+              <li key={f.id}>
+                <button
+                  type="button"
+                  aria-pressed={folder === f.id}
+                  onClick={() => {
+                    sfx('select')
+                    reset()
+                    setFolder(folder === f.id ? null : f.id)
+                  }}
+                >
+                  <img src={icon('carpeta')} alt="" />
+                  <span>{t(f.label)}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <ul className={'mon-files' + (dealt ? ' dealt' : '')} ref={box}>
+            {FILES.map((f, i) => {
+              const s = { ...spots[i], ...moved[f.id] }
+              const off = !!folder && f.folder !== folder
+              const style = { '--x': dealt ? s.x : 50, '--y': dealt ? s.y : 50, '--h': s.h, '--r': `${dealt ? s.r : 0}deg`, '--i': i, zIndex: folder && !off ? 60 : top.indexOf(f.id) + 1 } as CSSProperties
+              return (
+                <li key={f.id} className={'mon-file' + (CUT.test(f.id) ? ' cut' : '') + (off ? ' off' : '') + (moved[f.id] ? ' held' : '')} style={style}>
+                  <button
+                    type="button"
+                    disabled={off}
+                    aria-label={`${t({ en: 'Open', es: 'Abrir' })} ${f.file}`}
+                    onPointerDown={down(f, spots[i])}
+                    onPointerMove={go}
+                    onPointerUp={up}
+                    onPointerCancel={up}
+                    onClick={() => !wasDrag.current && open(f)}
+                  >
+                    <img src={f.img.thumb} width={f.img.w} height={f.img.h} alt="" draggable={false} loading="lazy" />
+                    <span>{f.file}</span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+        <div className="mon-bar">
+          <button
+            type="button"
+            onClick={() => {
+              sfx('select')
+              reset()
+              setFolder(null)
+              setTidy(false)
+              setSeed((v) => v + 1)
+            }}
+          >
+            {t({ en: 'Shuffle', es: 'Desordenar' })}
+          </button>
+          <img src="/brand/symbol.svg" alt="" />
+          <button
+            type="button"
+            aria-pressed={tidy}
+            onClick={() => {
+              sfx('select')
+              reset()
+              setFolder(null)
+              setTidy(true)
+            }}
+          >
+            {t({ en: 'Tidy up', es: 'Ordenar' })}
+          </button>
+        </div>
+      </div>
+      {createPortal(<Viewer list={view?.list ?? ALL} at={view ? view.at : null} onClose={close} onMove={move} />, document.body)}
+    </div>
+  )
+}

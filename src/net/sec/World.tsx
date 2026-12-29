@@ -1,186 +1,153 @@
-import { useCallback, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
+import { useCallback, useEffect, useRef, useState, type PointerEvent as RPE } from 'react'
 import { Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
-import { PROJECTS, type Project } from '../../data/projects'
-import { WORK } from '../../data/work'
+import { AnimatePresence, motion, useInView } from 'framer-motion'
+import { FRAMES, GROUPS, PROJECTS, type Project } from '../../data/projects'
 import { TOUCH } from '../../lib/gpu'
 import { useHref, useT, type L } from '../../lib/i18n'
 import { usePrefs, useReducedMotion } from '../../lib/prefs'
 import { Glyph } from '../Glyph'
-import { icon } from '../Window'
-import { pop, SectionHead } from './shared'
-import { Viewer, type Item } from './Viewer'
+import { LooseFiles } from './LooseFiles'
 
 const CTA: Record<Project['cta'], L> = {
   behance: { en: 'View on Behance', es: 'Ver en Behance' },
   site: { en: 'Visit site', es: 'Visitar sitio' },
 }
 
-function ProjectRow({ p, first }: { p: Project; first: boolean }) {
+const EASE = [0.2, 0.9, 0.1, 1] as const
+
+/** One checkerboard row: picture on one side, words on the other, swapping sides every row. */
+function ProjectRow({ p, i }: { p: Project; i: number }) {
   const t = useT()
   const href = useHref()
   const reduced = useReducedMotion()
+  const ref = useRef<HTMLLIElement>(null)
+  const seen = useInView(ref, { once: true, margin: '200px 0px' })
+  const centred = useInView(ref, { margin: '-35% 0px -35% 0px' })
+  const [frame, setFrame] = useState(0)
+  const flip = i % 2 === 1
+
+  // No mouse to scrub with: the frames turn by themselves while the row is in the middle of the screen.
+  useEffect(() => {
+    if (!TOUCH || reduced) return
+    if (!centred) return setFrame(0)
+    const id = setInterval(() => setFrame((f) => (f + 1) % FRAMES.length), 1500)
+    return () => clearInterval(id)
+  }, [centred, reduced])
+
+  const scrub = (e: RPE<HTMLElement>) => {
+    if (e.pointerType !== 'mouse') return
+    const r = e.currentTarget.getBoundingClientRect()
+    setFrame(Math.min(FRAMES.length - 1, Math.max(0, Math.floor(((e.clientX - r.left) / r.width) * FRAMES.length))))
+  }
+  const slide = (from: number) =>
+    reduced ? {} : { initial: { x: from, opacity: 0 }, whileInView: { x: 0, opacity: 1 }, viewport: { once: true, margin: '0px 0px -12% 0px' }, transition: { duration: 0.8, ease: EASE } }
+
   return (
-    <motion.li className="proj" {...pop(reduced)}>
+    <motion.li ref={ref} layout={reduced ? false : 'position'} className={'proj' + (flip ? ' flip' : '')} exit={{ opacity: 0 }} transition={{ duration: 0.45, ease: EASE }}>
       {/* Same destination as the button, so the picture stays out of the tab order. */}
-      <a className="proj-img" href={p.href} target="_blank" rel="noreferrer" tabIndex={-1}>
-        <img
-          src={`/covers/${p.id}.webp`}
-          srcSet={`/covers/${p.id}-sm.webp 800w, /covers/${p.id}.webp 1600w`}
-          sizes="(max-width: 900px) 100vw, 58vw"
-          width={1600}
-          height={1200}
-          alt={t(p.alt)}
-          loading={first ? 'eager' : 'lazy'}
-        />
-      </a>
-      <div className="proj-txt">
-        <p className="proj-kind">{t(p.kind)}</p>
-        <h3 className="proj-title">{p.title}</h3>
-        <p className="proj-body">{t(p.body)}</p>
-        <div className="proj-cta">
-          <a className="gel" href={p.href} target="_blank" rel="noreferrer">
-            {t(CTA[p.cta])} <Glyph name="ext" size={12} />
-            <span className="sr-only">: {p.title}</span>
-          </a>
-          {p.play && (
-            <Link className="proj-more" to={href(`/play/${p.play}`)}>
-              {t({ en: 'Read the case', es: 'Ver el caso' })}
-              <span className="sr-only">: {p.title}</span>
-            </Link>
-          )}
+      <motion.a {...slide(flip ? 90 : -90)} className="proj-img" href={p.href} target="_blank" rel="noreferrer" tabIndex={-1} data-tag={t(CTA[p.cta])} onPointerMove={scrub} onPointerLeave={() => setFrame(0)}>
+        {FRAMES.map((n, k) =>
+          k === 0 || seen ? (
+            <img
+              key={n}
+              className={k === frame ? 'on' : ''}
+              src={`/covers/${p.id}-${n}.webp`}
+              srcSet={`/covers/${p.id}-${n}-sm.webp 800w, /covers/${p.id}-${n}.webp 1600w`}
+              sizes="(max-width: 760px) 84vw, 50vw"
+              width={1600}
+              height={1000}
+              alt={k === 0 ? t(p.alt) : ''}
+              loading="lazy"
+              draggable={false}
+            />
+          ) : null,
+        )}
+        <span className="proj-ticks" aria-hidden="true">
+          {FRAMES.map((n, k) => (
+            <i key={n} className={k === frame ? 'on' : ''} />
+          ))}
+        </span>
+      </motion.a>
+      <motion.div {...slide(flip ? -50 : 50)} className="proj-txt">
+        <div>
+          <h3 className="proj-title">{p.title}</h3>
+          <p className="proj-kind">{t(p.kind)}</p>
         </div>
-      </div>
+        <div className="proj-foot">
+          <p className="proj-body">{t(p.body)}</p>
+          <div className="proj-cta">
+            <a className="gel" href={p.href} target="_blank" rel="noreferrer">
+              {t(CTA[p.cta])} <Glyph name="ext" size={12} />
+              <span className="sr-only">: {p.title}</span>
+            </a>
+            {p.play && (
+              <Link className="proj-more" to={href(`/play/${p.play}`)}>
+                {t({ en: 'Read the case', es: 'Ver el caso' })}
+                <span className="sr-only">: {p.title}</span>
+              </Link>
+            )}
+          </div>
+        </div>
+      </motion.div>
     </motion.li>
   )
 }
 
-/* ───────── recap: loose files on a computer screen ───────── */
-
-/** Die-cut stickers belong to the Sticker Playground, not here. */
-const CUTOUT = /\/(jaguar-\d|stickers-\d)\.webp$/
-
-const FOLDERS: { id: string; prefix: string; label: L; slugs: string[] }[] = [
-  { id: 'giro', prefix: 'giro', label: { en: 'Giro', es: 'Giro' }, slugs: ['cycling'] },
-  { id: 'hockey', prefix: 'hockey', label: { en: 'Underwater hockey', es: 'Hockey subacuático' }, slugs: ['uwh'] },
-  { id: 'nexos', prefix: 'nexos', label: { en: 'Nexos', es: 'Nexos' }, slugs: ['nexos-design', 'nexos-illustration'] },
-]
-
-const base = (src: string) => src.split('/').pop()!.replace('.webp', '')
-
-const ITEMS: Item[] = FOLDERS.flatMap((f) =>
-  WORK.filter((w) => f.slugs.includes(w.slug)).flatMap((w) =>
-    w.images
-      .filter((img) => !CUTOUT.test(img.src))
-      .map((img) => ({ id: `${f.id}/${base(img.src)}`, w, img, file: `${f.prefix}-${base(img.src)}.jpg`, status: 'EMIACHE' })),
-  ),
-)
-
-/** What lies on the desktop: id, left %, top %, height (% of the screen). */
-const LOOSE: [string, number, number, number][] = [
-  ['giro/azzurra', 14, 7, 33],
-  ['hockey/team', 32, 5, 25],
-  ['nexos/muralismo', 52, 8, 31],
-  ['giro/maglia-bianca', 69, 5, 28],
-  ['hockey/daza', 84, 9, 31],
-  ['nexos/retro-chimba-ed242', 25, 36, 30],
-  ['giro/stage-7', 41, 39, 26],
-  ['hockey/sara', 57, 45, 28],
-  ['nexos/moda-70s', 74, 40, 27],
-  ['giro/rossa-maglia', 88, 46, 27],
-  ['nexos/peliculas', 13, 62, 26],
-  ['hockey/isa', 33, 69, 22],
-  ['giro/stage-3', 48, 72, 20],
-  ['nexos/sumak-kawsay', 67, 71, 21],
-  ['hockey/roster', 81, 73, 19],
-]
-
-function Desktop() {
+export function World() {
   const t = useT()
   const { sfx } = usePrefs()
-  const reduced = useReducedMotion()
-  const screen = useRef<HTMLUListElement>(null)
-  const moved = useRef(false)
-  const [at, setAt] = useState<number | null>(null)
-  const [top, setTop] = useState<string[]>([])
-  const close = useCallback(() => setAt(null), [])
-  const open = (i: number) => {
-    if (i < 0) return
-    sfx('open')
-    setAt(i)
-  }
-  return (
-    <div className="recap">
-      <header className="recap-head">
-        <h3 className="recap-title">{t({ en: 'Loose files', es: 'Archivos sueltos' })}</h3>
-        <p className="recap-body">
-          {t({
-            en: "A quick recap of the Giro d'Italia Women, the U24 women's underwater hockey team and Nexos. Open any file to see it in full.",
-            es: "Un recap rápido del Giro d'Italia Women, la selección femenina sub-24 de hockey subacuático y Nexos. Abre cualquier archivo para verlo completo.",
-          })}
-        </p>
-      </header>
-      <motion.div className="mon" {...pop(reduced)}>
-        <div className="mon-screen">
-          <ul className="mon-folders">
-            {FOLDERS.map((f) => (
-              <li key={f.id}>
-                <button type="button" onClick={() => open(ITEMS.findIndex((x) => x.id.startsWith(f.id + '/')))}>
-                  <img src={icon('carpeta')} alt="" />
-                  <span>{t(f.label)}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-          <ul className="mon-files" ref={screen}>
-            {LOOSE.map(([id, x, y, h]) => {
-              const i = ITEMS.findIndex((it) => it.id === id)
-              const it = ITEMS[i]
-              if (!it) return null
-              return (
-                <motion.li
-                  key={id}
-                  className="mon-file"
-                  style={{ left: `${x}%`, top: `${y}%`, height: `${h}%`, zIndex: top.indexOf(id) + 1 }}
-                  drag={!TOUCH}
-                  dragConstraints={screen}
-                  dragMomentum={false}
-                  dragElastic={0}
-                  onPointerDown={() => {
-                    moved.current = false
-                    setTop((o) => [...o.filter((k) => k !== id), id])
-                  }}
-                  onDragStart={() => (moved.current = true)}
-                >
-                  <button type="button" onClick={() => !moved.current && open(i)}>
-                    <img src={it.img.thumb} width={it.img.w} height={it.img.h} alt="" draggable={false} loading="lazy" />
-                    <span>{it.file}</span>
-                  </button>
-                </motion.li>
-              )
-            })}
-          </ul>
-        </div>
-        <div className="mon-bar" aria-hidden="true">
-          <img src="/brand/symbol.svg" alt="" />
-        </div>
-      </motion.div>
-      {createPortal(<Viewer list={ITEMS} at={at} onClose={close} onMove={setAt} />, document.body)}
-    </div>
-  )
-}
+  const [group, setGroup] = useState<(typeof GROUPS)[number]['id']>('all')
+  const tag = useRef<HTMLDivElement>(null)
+  const shown = PROJECTS.filter((p) => group === 'all' || p.group === group)
 
-export function World() {
+  /** A label that rides with the mouse while it is over a picture. */
+  const follow = useCallback((e: RPE<HTMLElement>) => {
+    const el = tag.current
+    if (!el || e.pointerType !== 'mouse') return
+    const over = (e.target as HTMLElement).closest<HTMLElement>('[data-tag]')
+    el.classList.toggle('on', !!over)
+    if (!over) return
+    el.firstChild!.textContent = over.dataset.tag!
+    el.classList.toggle('back', e.clientX > innerWidth - 200)
+    el.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`
+  }, [])
+
   return (
     <section id="world" className="net-sec world4">
-      <SectionHead n="02" kicker={{ en: 'My Creative World', es: 'Mi mundo creativo' }} title={{ en: 'Selected projects', es: 'Proyectos seleccionados' }} />
-      <ol className="proj-list">
-        {PROJECTS.map((p, i) => (
-          <ProjectRow key={p.id} p={p} first={i === 0} />
-        ))}
+      <header className="world4-head">
+        <h2 className="world4-title" style={{ ['--fs' as string]: t({ en: '10.4vw', es: '7.7vw' }) }}>
+          <span>{t({ en: 'Selected', es: 'Proyectos' })}</span> <span>{t({ en: 'projects', es: 'seleccionados' })}</span>
+        </h2>
+        <div className="world4-bar">
+          <p>{t({ en: 'My Creative World', es: 'Mi mundo creativo' })}</p>
+          <div className="world4-filter" role="group" aria-label={t({ en: 'Filter projects', es: 'Filtrar proyectos' })}>
+            {GROUPS.map((g) => (
+              <button
+                key={g.id}
+                type="button"
+                aria-pressed={group === g.id}
+                onClick={() => {
+                  sfx('select')
+                  setGroup(g.id)
+                }}
+              >
+                {t(g.label)}
+              </button>
+            ))}
+          </div>
+        </div>
+      </header>
+      <ol className="proj-list" onPointerMove={follow} onPointerLeave={() => tag.current?.classList.remove('on')}>
+        <AnimatePresence initial={false} mode="popLayout">
+          {shown.map((p, i) => (
+            <ProjectRow key={p.id} p={p} i={i} />
+          ))}
+        </AnimatePresence>
       </ol>
-      <Desktop />
+      <div ref={tag} className="proj-tag" aria-hidden="true">
+        <span />
+      </div>
+      <LooseFiles />
     </section>
   )
 }

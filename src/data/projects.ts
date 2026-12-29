@@ -10,16 +10,28 @@ export type Project = {
   /** Where the main button goes. */
   href: string
   cta: 'behance' | 'site'
+  group: 'uiux' | 'brand' | 'play'
   /** Case page inside this site, when there is one. */
   play?: string
   alt: L
 }
+
+/** Frames per project: /covers/<id>-1..3.webp, the first one is the cover. */
+export const FRAMES = [1, 2, 3]
+
+export const GROUPS: { id: Project['group'] | 'all'; label: L }[] = [
+  { id: 'all', label: { en: 'All', es: 'Todos' } },
+  { id: 'uiux', label: { en: 'UI/UX', es: 'UI/UX' } },
+  { id: 'brand', label: { en: 'Brand', es: 'Marca' } },
+  { id: 'play', label: { en: 'VR and games', es: 'VR y juegos' } },
+]
 
 const short = (slug: string) => FILES.find((f) => f.slug === slug)!.short
 
 export const PROJECTS: Project[] = [
   {
     id: 'sergio',
+    group: 'uiux',
     title: 'Sergio Higuita',
     kind: { en: 'UI/UX · Web portfolio', es: 'UI/UX · Portafolio web' },
     body: {
@@ -32,6 +44,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: 'pelotonsync',
+    group: 'uiux',
     title: 'PelotonSync',
     kind: { en: 'UI/UX · App prototype', es: 'UI/UX · Prototipo de app' },
     body: short('pelotonsync'),
@@ -42,6 +55,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: 'abraxas',
+    group: 'uiux',
     title: 'Museo Abraxas',
     kind: { en: 'UI/UX · Digital museum', es: 'UI/UX · Museo digital' },
     body: short('abraxas'),
@@ -52,6 +66,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: 'hapax',
+    group: 'brand',
     title: '2HAPAX',
     kind: { en: 'Visual universe', es: 'Universo visual' },
     body: {
@@ -64,6 +79,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: 'barro',
+    group: 'play',
     title: 'Barro Ancestral',
     kind: { en: 'Virtual reality · 3D', es: 'Realidad virtual · 3D' },
     body: short('barro-ancestral'),
@@ -74,6 +90,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: 'lauduque',
+    group: 'brand',
     title: 'LauDuque',
     kind: { en: 'Brand identity', es: 'Identidad de marca' },
     body: {
@@ -86,6 +103,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: 'nova',
+    group: 'brand',
     title: 'NOVA',
     kind: { en: 'Brand and campaigns', es: 'Marca y campañas' },
     body: {
@@ -98,6 +116,7 @@ export const PROJECTS: Project[] = [
   },
   {
     id: 'comuni',
+    group: 'play',
     title: 'Comuni',
     kind: { en: 'Card game', es: 'Juego de cartas' },
     body: short('comuni'),
