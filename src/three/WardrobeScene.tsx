@@ -34,7 +34,12 @@ export type WardCtl = {
 function Rack({ ctl, reduced }: { ctl: React.MutableRefObject<WardCtl>; reduced: boolean }) {
   const { scene, animations } = useGLTF(RACK)
   const mixer = useMemo(() => new THREE.AnimationMixer(scene), [scene])
-  const actions = useMemo(() => animations.map((a) => mixer.clipAction(a)), [animations, mixer])
+  // only the turn of each clip is used: its scale (the shirt growing out of nothing) stays out, garments are always full size
+  const actions = useMemo(
+    () => animations.map((a) => mixer.clipAction(new THREE.AnimationClip(a.name, a.duration, a.tracks.filter((k) => !k.name.endsWith('.scale'))))),
+    [animations, mixer],
+  )
+  const shirts = useMemo(() => animations.map((a) => scene.getObjectByName(a.tracks[0].name.split('.')[0])), [animations, scene])
   const phase = useRef(FRONT)
   useEffect(() => {
     actions.forEach((a) => {
@@ -45,14 +50,19 @@ function Rack({ ctl, reduced }: { ctl: React.MutableRefObject<WardCtl>; reduced:
       mixer.stopAllAction()
     }
   }, [actions, mixer])
-  useFrame((state, dt) => {
+  useFrame((_, dt) => {
     const c = ctl.current
-    const sway = reduced || c.busy ? 0 : Math.sin(state.clock.elapsedTime * 0.6) * 0.35
-    phase.current = THREE.MathUtils.damp(phase.current, c.phase + sway, 6, dt)
-    const p = THREE.MathUtils.clamp(phase.current, 0.05, 4.95)
+    // still on the hanger: it only turns when somebody turns it
+    phase.current = reduced ? c.phase : THREE.MathUtils.damp(phase.current, c.phase, 6, dt)
+    const p = THREE.MathUtils.clamp(phase.current, 0.5, 4.5)
     const t = c.i * 5 + p
     actions.forEach((a) => (a.time = t))
     mixer.update(0)
+    shirts.forEach((o, k) => {
+      if (!o) return
+      o.visible = k === c.i
+      o.scale.setScalar(1)
+    })
   })
   return <primitive object={scene} />
 }

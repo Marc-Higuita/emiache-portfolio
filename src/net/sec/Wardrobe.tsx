@@ -179,7 +179,7 @@ export function Wardrobe() {
           onPointerMove={(e) => {
             const d = drag.current
             if (!d || e.pointerType !== 'mouse') return
-            ctl.current.phase = Math.max(0.1, Math.min(4.9, d.phase + ((e.clientX - d.x) / 260) * 1.75))
+            ctl.current.phase = Math.max(0.5, Math.min(4.5, d.phase + ((e.clientX - d.x) / 260) * 1.75))
           }}
           onPointerUp={(e) => {
             const d = drag.current

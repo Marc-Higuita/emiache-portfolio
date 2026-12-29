@@ -1,18 +1,18 @@
 import { useEffect, useRef } from 'react'
 import { useReducedMotion } from '../lib/prefs'
 
-/** Smooth heat behind: base and three glows. Each fish drags the other one after it. */
-const HEATS = [
-  ['#d62408', '#ff6a14', '#8e0d03', '#f2400c'],
-  ['#0a3bd2', '#13a6ff', '#07157e', '#0f63f0'],
+/** Calm duotones, top to bottom, and one slow glow: cold grey into red, then red into the dark. */
+const TONES: { stops: [number, string][]; glow: string; at: number }[] = [
+  { stops: [[0, '#a3b0bb'], [0.3, '#5d6878'], [0.5, '#4a3a4a'], [0.64, '#c81e10'], [0.8, '#f2330a'], [1, '#ff7d14']], glow: '#ffb02c', at: 1.08 },
+  { stops: [[0, '#f0532a'], [0.4, '#e0350f'], [0.6, '#8e1a08'], [0.76, '#230805'], [1, '#080404']], glow: '#ff7a3a', at: 0.12 },
 ]
-/** The liquid lives inside the letters, in the opposite colour of the page. */
+/** The liquid lives inside the letters, fire over the cold part of the page and cold over the rest. */
 const LIQUID = ['/studio/liquid-cold.webp', '/studio/liquid-hot.webp'].map((src) => {
   const im = new Image()
   im.src = src
   return im
 })
-const FLAT = ['#35cdf8', '#ffae2c']
+const FLAT = ['#c4e2f2', '#ffae2c']
 const INK = '#0d0503'
 const TYPE = "'EMI Wide', sans-serif"
 
@@ -71,7 +71,7 @@ function noise() {
   const d = c.createImageData(180, 180)
   for (let i = 0; i < d.data.length; i += 4) {
     d.data[i] = d.data[i + 1] = d.data[i + 2] = Math.random() * 255
-    d.data[i + 3] = 46
+    d.data[i + 3] = 74
   }
   c.putImageData(d, 0, 0)
   return cv
@@ -174,19 +174,19 @@ export function Curtain({ go, calm = false, quiet = false }: { go?: () => number
     const count = (n: number) => (digits[n] ??= letters(String(n).padStart(3, '0'), el.width * (el.width > el.height ? 0.4 : 0.85), el.height * (el.width > el.height ? 0.36 : 0.2), 6))
     const page = (k: number, t: number) => {
       const [w, h] = [el.width, el.height]
-      const i = (first + k) % HEATS.length
-      const [base, ...glows] = HEATS[i]
-      c.fillStyle = base
+      const i = (first + k) % TONES.length
+      const tone = TONES[i]
+      const sky = c.createLinearGradient(0, 0, w * 0.06, h)
+      const breathe = still ? 0 : Math.sin(t * 0.7) * 0.025
+      tone.stops.forEach(([y, col]) => sky.addColorStop(y === 0 || y === 1 ? y : y + breathe, col))
+      c.fillStyle = sky
       c.fillRect(0, 0, w, h)
-      glows.forEach((g, j) => {
-        const x = w * (0.5 + 0.48 * Math.sin(t * (0.5 + j * 0.17) + j * 2.3))
-        const y = h * (0.5 + 0.5 * Math.cos(t * (0.4 + j * 0.13) + j * 1.7))
-        const f = c.createRadialGradient(x, y, 0, x, y, Math.max(w, h) * 0.55)
-        f.addColorStop(0, g)
-        f.addColorStop(1, g + '00')
-        c.fillStyle = f
-        c.fillRect(0, 0, w, h)
-      })
+      const gx = w * (0.5 + (still ? 0 : 0.3 * Math.sin(t * 0.45)))
+      const halo = c.createRadialGradient(gx, h * tone.at, 0, gx, h * tone.at, Math.max(w, h) * 0.5)
+      halo.addColorStop(0, tone.glow + 'b0')
+      halo.addColorStop(1, tone.glow + '00')
+      c.fillStyle = halo
+      c.fillRect(0, 0, w, h)
       m.globalCompositeOperation = 'source-over'
       m.clearRect(0, 0, w, h)
       const a = (name ??= soften(letters('EMIACHE', w * 0.965, h * (w > h ? 0.5 : 0.34), 9)))
@@ -226,14 +226,22 @@ export function Curtain({ go, calm = false, quiet = false }: { go?: () => number
       }
       // pour the liquid into everything written so far
       m.globalCompositeOperation = 'source-in'
-      const im = LIQUID[i]
-      m.fillStyle = FLAT[i]
-      if (!im.naturalWidth) m.fillRect(0, 0, w, h)
-      else {
-        const s = Math.max((w * 1.2) / im.naturalWidth, (h * 1.2) / im.naturalHeight)
-        const [bw, bh] = [im.naturalWidth * s, im.naturalHeight * s]
-        m.drawImage(im, (w - bw) / 2 + (still ? 0 : Math.sin(t * 0.8) * w * 0.08), (h - bh) / 2 + (still ? 0 : Math.cos(t * 0.65) * h * 0.08), bw, bh)
-      }
+      const split = h * (w > h ? 0.545 : 0.56)
+      ;[1 - i, i].forEach((of, part) => {
+        const im = LIQUID[of]
+        m.save()
+        m.beginPath()
+        m.rect(0, part ? split : 0, w, part ? h - split : split)
+        m.clip()
+        m.fillStyle = FLAT[of]
+        if (!im.naturalWidth) m.fillRect(0, 0, w, h)
+        else {
+          const s = Math.max((w * 1.2) / im.naturalWidth, (h * 1.2) / im.naturalHeight)
+          const [bw, bh] = [im.naturalWidth * s, im.naturalHeight * s]
+          m.drawImage(im, (w - bw) / 2 + (still ? 0 : Math.sin(t * 0.8) * w * 0.08), (h - bh) / 2 + (still ? 0 : Math.cos(t * 0.65) * h * 0.08), bw, bh)
+        }
+        m.restore()
+      })
       c.drawImage(ink, 0, 0)
       c.globalCompositeOperation = 'overlay'
       c.fillStyle = grain
