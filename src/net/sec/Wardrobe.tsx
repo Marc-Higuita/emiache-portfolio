@@ -3,6 +3,7 @@ import { lazyPage } from '../../lib/lazyPage'
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from 'framer-motion'
 import { useLang, useT } from '../../lib/i18n'
 import { usePrefs, useReducedMotion } from '../../lib/prefs'
+import { Heat } from '../../components/Heat'
 import { SceneSlot } from '../../components/SceneSlot'
 import { BACK, FRONT, GARMENTS, GARMENT_TITLE, LOOKS, type WardCtl } from '../../three/WardrobeScene'
 import { WARDROBE } from '../copy'
@@ -48,6 +49,8 @@ function Outro() {
   const endO = useTransform(p, [0.9, 1], [0, 1])
   return (
     <div ref={ref} className="ward2-outro" aria-label={`${WARDROBE.outroTitle[lang].join(' ')} ${t(WARDROBE.outro)} ${t(WARDROBE.outroEnd)}`}>
+      {/* the same heat, inverted: the blue of the cover takes over */}
+      <Heat light={0.26} className="ward2-cold" />
       <h3 className="ward2-otitle game" aria-hidden="true">
         <motion.span className="pix" style={{ ...(reduced ? {} : { x: xl }), backgroundImage: PIX(0) }}>{WARDROBE.outroTitle[lang][0]}</motion.span>
         <motion.span className="pix r" style={{ ...(reduced ? {} : { x: xr }), backgroundImage: PIX(5) }}>{WARDROBE.outroTitle[lang][1]}</motion.span>
@@ -130,6 +133,8 @@ export function Wardrobe() {
       <WardrobeCover />
       <div ref={track} className="ward2-track">
       <div className="ward2-sticky">
+      <Heat light={0.24} className="ward2-heat" />
+      <div className="grain" aria-hidden="true" />
       {reduced ? (
         <p className="sec-body ward2-body">{t(WARDROBE.body)}</p>
       ) : (
@@ -196,7 +201,7 @@ export function Wardrobe() {
           }}
           onDoubleClick={() => inspect(!zoom)}
         >
-          <SceneSlot fallback={<img className="ward2-poster" src="/os/poses/pixel/yeah.png" alt="" />}>
+          <SceneSlot fallback={<img className="ward2-poster" src="/studio/look-10.webp" alt="" />}>
             <WardrobeScene active={near} reduced={reduced} ctl={ctl} look={jump} onLook={setLook} />
           </SceneSlot>
         </div>

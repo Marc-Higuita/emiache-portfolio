@@ -12,5 +12,5 @@ const seq = (name: string, n: number) => Array.from({ length: n }, (_, i) => `/s
 export const HEAD = seq('head', 17)
 /** One wave of the bear, loops. */
 export const BEAR = seq('bear', 20)
-/** The outfit, one full turn, loops. */
-export const LOOK = seq('look', 24)
+/** The outfit following the mouse: first frame to one side, middle one to the front, last to the other side. */
+export const LOOK = seq('look', 21)

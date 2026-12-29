@@ -49,6 +49,10 @@ const PICK = [
 ]
 const FILES = PICK.map((id) => ALL.find((f) => f.id === id)).filter((f): f is File => !!f)
 
+/** Two posters keep their place: one big in the middle, one small in the corner. */
+const BIG = 'nexos-illustration/retro-chimba-ed242'
+const SMALL = 'nexos-illustration/el-futuro-poster'
+
 /** Pictures without a background: they lie on the desktop as cut-outs, not as cards. */
 const CUT = /^(characters\/(detective|dreamer|ice-hero|rap|peluquero|scientist)|nexi\/|uwh\/jaguar)/
 
@@ -60,13 +64,16 @@ const noise = (i: number, k: number) => {
 }
 /** Centres and heights, in % of the screen. */
 const scatter = (seed: number): Spot[] => {
-  const order = FILES.map((_, i) => i)
+  const order = FILES.map((_, i) => i).filter((i) => FILES[i].id !== BIG && FILES[i].id !== SMALL)
   if (seed) order.sort((a, b) => noise(a, seed) - noise(b, seed))
   const out: Spot[] = []
   order.forEach((f, i) => {
-    const [c, r] = [i % COLS, Math.floor(i / COLS)]
-    out[f] = { x: 16.5 + c * 11.1 + (noise(i, seed + 1) - 0.5) * 5, y: 15 + r * 23.5 + (noise(i, seed + 2) - 0.5) * 9, h: 20 + noise(i, seed + 3) * 8, r: (noise(i, seed + 4) - 0.5) * 9 }
+    // three columns on each side of the big poster
+    const [c, r] = [i % 6, Math.floor(i / 6)]
+    out[f] = { x: (c < 3 ? 14.5 + c * 9.6 : 49.6 + c * 8.9) + (noise(i, seed + 1) - 0.5) * 3.4, y: 12.5 + r * 18.6 + (noise(i, seed + 2) - 0.5) * 7, h: 18 + noise(i, seed + 3) * 6, r: (noise(i, seed + 4) - 0.5) * 11 }
   })
+  out[FILES.findIndex((f) => f.id === BIG)] = { x: 55, y: 50, h: 93, r: -1.4 }
+  out[FILES.findIndex((f) => f.id === SMALL)] = { x: 94.5, y: 91.5, h: 11, r: 3 }
   return out
 }
 const inRows = (n: number, cols: number, h: number): Spot[] => {
@@ -167,7 +174,7 @@ export function LooseFiles() {
               const off = !!folder && f.folder !== folder
               const style = { '--x': dealt ? s.x : 50, '--y': dealt ? s.y : 50, '--h': s.h, '--r': `${dealt ? s.r : 0}deg`, '--i': i, zIndex: folder && !off ? 60 : top.indexOf(f.id) + 1 } as CSSProperties
               return (
-                <li key={f.id} className={'mon-file' + (CUT.test(f.id) ? ' cut' : '') + (off ? ' off' : '') + (moved[f.id] ? ' held' : '')} style={style}>
+                <li key={f.id} className={'mon-file' + (CUT.test(f.id) ? ' cut' : '') + (f.id === BIG ? ' big' : '') + (off ? ' off' : '') + (moved[f.id] ? ' held' : '')} style={style}>
                   <button
                     type="button"
                     disabled={off}

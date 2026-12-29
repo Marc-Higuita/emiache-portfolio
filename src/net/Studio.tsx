@@ -29,6 +29,7 @@ function Hero({ reduced, children }: { reduced: boolean; children?: ReactNode })
   const root = useRef<HTMLDivElement>(null)
   const me = useRef<HTMLDivElement>(null)
   const [dark, setDark] = useState(false)
+  const [lit, setLit] = useState(false) // the glow is only fetched the first time somebody goes near the lamp
   // where the visitor is looking: 0 = far left, 1 = over by the bear
   const aim = useRef(1)
   const head = useRef(1)
@@ -90,6 +91,8 @@ function Hero({ reduced, children }: { reduced: boolean; children?: ReactNode })
           style={place(LAYERS.base)}
           draggable={false}
         />
+        {/* the paint on the sofa glows once the red light is on */}
+        {lit && <img className="stu-glow" src="/studio/glow.webp" alt="" style={place(LAYERS.base)} draggable={false} />}
       </div>
       <div className="stu-type stu-behind" aria-hidden="true">
         <Heat lines={['EMIACHE']} melt={0.09} from={0.5} />
@@ -115,12 +118,16 @@ function Hero({ reduced, children }: { reduced: boolean; children?: ReactNode })
           className="stu-lamp"
           style={place(LAYERS.lamp)}
           aria-pressed={dark}
-          aria-label={t({ en: 'Turn the studio lights off', es: 'Apagar las luces del estudio' })}
+          aria-label={t({ en: 'Switch the red light on', es: 'Encender la luz roja' })}
+          onPointerEnter={() => setLit(true)}
+          onFocus={() => setLit(true)}
           onClick={() => {
+            setLit(true)
             setDark((d) => !d)
-            sfx('select')
+            sfx('confirm')
           }}
         >
+          <i className="stu-cone" />
           <img src="/studio/lamp.webp" alt="" draggable={false} />
         </button>
       </div>
@@ -203,7 +210,7 @@ export function StudioSection() {
         <div id="about-me" className="intro-about">
           <Name />
           <div className="intro-chair">
-            <SceneSlot fallback={<img className="intro-poster" src="/os/poses/pixel/yeah.png" alt="" />}>
+            <SceneSlot>
               <ChairScene progress={p} active reduced />
             </SceneSlot>
           </div>
@@ -233,7 +240,7 @@ export function StudioSection() {
           <Name />
         </motion.div>
         <motion.div className="intro-chair" style={{ opacity: chairO, y: chairY }}>
-          <SceneSlot enabled={chair} fallback={<img className="intro-poster" src="/os/poses/pixel/yeah.png" alt="" />}>
+          <SceneSlot enabled={chair}>
             <ChairScene progress={p} active={chair} reduced={false} />
           </SceneSlot>
         </motion.div>

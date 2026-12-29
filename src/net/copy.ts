@@ -15,11 +15,11 @@ export const BIO: L = {
 export const HERO = {
   /** Two lines over the picture: heavy wide words, then the slanted one. */
   front: { en: [['Interactive', 'designer'], ['& digital', 'artist']], es: [['Diseñador', 'interactivo'], ['y artista', 'digital']] } as Record<'en' | 'es', [string, string][]>,
-  /** Small print around the figure. */
+  /** Small facts around the figure, from what the user told about themself: Vans, checkerboard, fashion, series. */
   caps: [
-    { en: 'Marco Emilio\nHiguita', es: 'Marco Emilio\nHiguita' },
-    { en: 'Illustration\nBranding\n3D, motion, UI', es: 'Ilustración\nBranding\n3D, motion, UI' },
-    { en: 'Move around.\nTry the lamp.', es: 'Muévete por ahí.\nPrueba la lámpara.' },
+    { en: 'Soft spot for Vans\nand checkerboards', es: 'Debilidad por los Vans\ny los cuadros' },
+    { en: 'Fashion counts\nas design', es: 'La moda también\nes diseño' },
+    { en: 'One more episode\nand that’s it', es: 'Un capítulo más\ny ya' },
   ] as L[],
 }
 

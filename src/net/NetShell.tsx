@@ -8,10 +8,11 @@ import { Glyph } from './Glyph'
 
 /** Ink or paper letters for the bar, depending on what is passing underneath it. */
 function toneBelow(): 'ink' | 'paper' {
-  const el = document.elementsFromPoint(innerWidth / 2, 28).find((e) => !e.closest('.bar, .sheet, .ff-bar'))
+  const pile = document.elementsFromPoint(innerWidth / 2, 28)
+  const el = pile.find((e) => !e.closest('.bar, .sheet, .ff-bar'))
   if (!el || el.closest('.sheet')) return 'ink'
-  if (el.closest('.stu.dark, .proj, .recap')) return 'paper'
-  if (el.closest('.intro, .wcover, .ward2-outro, .bye-top')) return 'ink'
+  if (el.closest('.proj, .recap, .film') || pile.some((e) => e.closest('.stu.dark'))) return 'paper'
+  if (el.closest('.intro, .ward2, .bye-top')) return 'ink'
   for (let e: Element | null = el; e; e = e.parentElement) {
     const c = getComputedStyle(e).backgroundColor.match(/[\d.]+/g)?.map(Number)
     if (!c || c.length < 3 || (c.length > 3 && c[3] < 0.5)) continue

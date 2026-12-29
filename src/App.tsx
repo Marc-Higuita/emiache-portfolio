@@ -33,7 +33,7 @@ export default function App() {
         <NetShell />
         <PageLoader />
         <main>
-          <Suspense fallback={<div className="min-h-dvh grid place-items-center font-mono text-sm opacity-60">LOADING...</div>}>
+          <Suspense fallback={<div className="pwait" />}>
             <Routes>
               {['', '/es'].flatMap((prefix) => [
                 <Route
@@ -57,7 +57,7 @@ export default function App() {
                   element={<GalleryLink to="world" />}
                 />,
                 // retired experiences: the old bottle page and the old wardrobe page
-                <Route key={prefix + '/tc'} path={prefix + '/play/tres-cordilleras'} element={<GalleryLink to="stickers" />} />,
+                <Route key={prefix + '/tc'} path={prefix + '/play/tres-cordilleras'} element={<GalleryLink to="world" />} />,
                 <Route key={prefix + '/nx'} path={prefix + '/play/nexos-fc'} element={<GalleryLink to="wardrobe" />} />,
                 <Route
                   key={prefix + '/stop'}

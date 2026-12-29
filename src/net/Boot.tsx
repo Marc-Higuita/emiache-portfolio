@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import { Heat } from '../components/Heat'
 import { useT } from '../lib/i18n'
 import { usePrefs, useReducedMotion } from '../lib/prefs'
+import { TOUCH } from '../lib/gpu'
 import { Glyph } from './Glyph'
 import './studio.css'
 
@@ -85,6 +86,7 @@ export function Boot({ onDone }: { onDone: () => void }) {
             enter()
           }}
         >
+          {done && <small className="door-hint">{TOUCH ? t({ en: 'Tap to enter', es: 'Entra con un toque' }) : t({ en: 'Click to enter', es: 'Entra con un clic' })}</small>}
           {done ? t({ en: 'Come in', es: 'Entrar' }) : `${Math.round(p * 100)}%`}
         </button>
         <button

@@ -5,6 +5,7 @@ import { GROUPS, PROJECTS, type Project } from '../../data/projects'
 import { useHref, useT, type L } from '../../lib/i18n'
 import { usePrefs, useReducedMotion } from '../../lib/prefs'
 import { Glyph } from '../Glyph'
+import { Flow } from '../../components/Flow'
 import { LooseFiles } from './LooseFiles'
 
 const CTA: Record<Project['cta'], L> = {
@@ -45,7 +46,7 @@ function ProjectRow({ p, i }: { p: Project; i: number }) {
         />
       </motion.a>
       <motion.div {...slide(flip ? -50 : 50)} className="proj-txt">
-        <img className="proj-haze" src={`/covers/${p.id}-blur.webp`} alt="" loading="lazy" />
+        <Flow className="proj-haze" src={`/covers/${p.id}-blur.webp`} seed={i + 1} />
         <h3 className="proj-title">
           {p.title} <span className="slant">{t(p.kind)}</span>
         </h3>
