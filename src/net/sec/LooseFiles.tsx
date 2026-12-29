@@ -71,7 +71,7 @@ const scatter = (seed: number): Spot[] => {
     const [c, r] = [i % 6, Math.floor(i / 6)]
     out[f] = { x: (c < 3 ? 14.5 + c * 9.6 : 49.6 + c * 8.9) + (noise(i, seed + 1) - 0.5) * 3.4, y: 12.5 + r * 18.6 + (noise(i, seed + 2) - 0.5) * 7, h: 18 + noise(i, seed + 3) * 6, r: (noise(i, seed + 4) - 0.5) * 11 }
   })
-  out[FILES.findIndex((f) => f.id === BIG)] = { x: 55, y: 50, h: 93, r: -1.4 }
+  out[FILES.findIndex((f) => f.id === BIG)] = { x: 55, y: 50, h: 76, r: -1.4 }
   out[FILES.findIndex((f) => f.id === SMALL)] = { x: 94.5, y: 91.5, h: 11, r: 3 }
   return out
 }

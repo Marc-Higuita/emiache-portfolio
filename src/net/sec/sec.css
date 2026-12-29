@@ -153,7 +153,7 @@
 .world4 { z-index: 3; margin-top: -10vh; padding-inline: 0; border-radius: 28px 28px 0 0; background: var(--os-paper); color: var(--os-ink); }
 .world4-head { padding: 0 clamp(16px, 2.2vw, 36px); }
 .world4-title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; margin: 0; font: 400 8.6vw/0.84 'EMI Wide', var(--font-display); letter-spacing: -0.055em; text-transform: uppercase; }
-.world4-title .slant { font-size: 1.12em; line-height: 0.75; letter-spacing: -0.02em; color: var(--os-pink); rotate: -2deg; }
+.world4-title .slant { color: var(--os-pink); }
 .world4-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px; margin: clamp(18px, 3vh, 32px) 0 clamp(18px, 2.6vh, 28px); font: 600 15px/1.3 var(--font-ui); }
 .world4-bar p { margin: 0; }
 .world4-filter { display: flex; flex-wrap: wrap; gap: 4px clamp(14px, 1.8vw, 28px); }
@@ -172,7 +172,7 @@
 .proj-txt { position: relative; z-index: 0; overflow: hidden; color: #fff; display: flex; flex-direction: column; justify-content: space-between; gap: 28px; padding: clamp(18px, 1.8vw, 32px);}
 .proj-txt::before { content: ''; position: absolute; inset: 0; z-index: -1; background: rgb(12 9 8 / 0.22); transition: opacity 0.5s; }
 .proj-title { margin: 0; font: 400 clamp(28px, 3.3vw, 64px)/0.9 'EMI Wide', var(--font-display); letter-spacing: -0.055em; text-transform: uppercase; text-wrap: balance; }
-.proj-title span { display: block; margin-top: 0.3em; font-size: 0.8em; line-height: 1; rotate: -1.5deg; transform-origin: 0 50%; }
+.proj-title span { display: block; margin-top: 0.5em; font-size: 0.42em; line-height: 1; letter-spacing: -0.03em; text-transform: none; }
 .proj-foot { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 20px 32px; }
 .proj-body { flex: 1 1 260px; margin: 0; max-width: 42ch; font: 400 16px/1.5 var(--font-ui); text-wrap: pretty; }
 .proj-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; }
@@ -299,3 +299,23 @@
 }
 @media (max-width: 1100px) { .ward2-line { font-size: clamp(24px, 5vw, 46px); } }
 @media (max-width: 640px) { .ward2-line { font-size: clamp(22px, 6.4vw, 30px); } }
+
+/* round 5 */
+.proj { position: relative; isolation: isolate; overflow: hidden; }
+.proj-haze { filter: saturate(1.45) brightness(1.12); }
+.proj-img { background: none; -webkit-mask: linear-gradient(90deg, #000 86%, transparent); mask: linear-gradient(90deg, #000 86%, transparent); }
+.proj.flip .proj-img { -webkit-mask: linear-gradient(270deg, #000 86%, transparent); mask: linear-gradient(270deg, #000 86%, transparent); }
+.proj-txt::before { background: linear-gradient(90deg, transparent, rgb(12 9 8 / 0.34) 60%); }
+.proj.flip .proj-txt::before { background: linear-gradient(270deg, transparent, rgb(12 9 8 / 0.34) 60%); }
+@media (max-width: 760px) {
+  .proj .proj-img, .proj.flip .proj-img { -webkit-mask: linear-gradient(#000 86%, transparent); mask: linear-gradient(#000 86%, transparent); }
+  .proj .proj-txt::before, .proj.flip .proj-txt::before { background: linear-gradient(transparent, rgb(12 9 8 / 0.34) 50%); }
+}
+/* the runway climbs over the pinned cover, and the blue over the pinned rack */
+.ward2:not(.still) .ward2-track { position: relative; z-index: 1; height: 480vh; margin-top: -100svh; }
+.ward2:not(.still) .ward2-outro { z-index: 2; margin-top: -70svh; }
+.ward2-lines { mix-blend-mode: difference; }
+.ward2-line, .ward2-line.r { color: #fff; }
+.ward2-melt { position: relative; height: min(58svh, 36vw); margin: 0 -1vw 5svh; }
+.ward2-outro .ward2-story { color: #fff; }
+.ward2-outro .ward2-soon { color: #fff; font-family: 'EMI Wide', var(--font-ui); letter-spacing: -0.02em; }

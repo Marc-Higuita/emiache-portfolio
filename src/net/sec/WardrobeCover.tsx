@@ -20,6 +20,8 @@ export function WardrobeCover() {
   const y1 = useTransform(p, [0.1, 0.9], ['10svh', '-10svh'])
   const x2 = useTransform(p, [0.15, 0.85], ['7vw', '-7vw'])
   const scale = useTransform(p, [0.1, 0.9], [0.94, 1.12])
+  // the runway climbs over the cover while it is still pinned
+  const gone = useTransform(p, [0.5, 0.68], [1, 0])
   // the first frame looks to one side, the middle one to the front, the last to the other side: never the back
   const front = (LOOK.length - 1) / 2
   const frame = (ms: number) => {
@@ -40,13 +42,13 @@ export function WardrobeCover() {
       <div className="wcover-pin">
         <div className="grain" aria-hidden="true" />
         <h2 className="sr-only">{t({ en: 'My Wardrobe', es: 'Mi clóset' })}</h2>
-        <motion.div className="stu-type wcover-a" style={reduced ? undefined : { y: y1 }} aria-hidden="true">
+        <motion.div className="stu-type wcover-a" style={reduced ? undefined : { y: y1, opacity: gone }} aria-hidden="true">
           <Heat lines={t({ en: 'MY|WARDROBE', es: 'MI|CLÓSET' }).split('|')} ink={[0.03, 0.02, 0.02]} melt={0.05} from={0.5} />
         </motion.div>
-        <motion.div className="wcover-fig" style={{ aspectRatio: `${LAYERS.stand.pw} / ${LAYERS.stand.ph}`, ...(reduced ? {} : { scale }) }}>
+        <motion.div className="wcover-fig" style={{ aspectRatio: `${LAYERS.stand.pw} / ${LAYERS.stand.ph}`, ...(reduced ? {} : { scale, opacity: gone }) }}>
           <Frames urls={LOOK} still={front} index={frame} width={LAYERS.stand.pw} height={LAYERS.stand.ph} />
         </motion.div>
-        <motion.p className="stu-type wcover-b" style={reduced ? undefined : { x: x2 }}>
+        <motion.p className="stu-type wcover-b" style={reduced ? undefined : { x: x2, opacity: gone }}>
           <FitLine>{t(WARDROBE.title)}</FitLine>
         </motion.p>
         <p className="wcover-note">{t(WARDROBE.kicker)}</p>

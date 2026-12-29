@@ -76,7 +76,7 @@ function fish(size: number, bg: string, ink: string) {
  * The loading screen of the whole site. `go` is asked on every frame for the progress, 0 to 1;
  * without it the number creeps towards 99 for as long as the wait lasts.
  */
-export function Curtain({ go }: { go?: () => number }) {
+export function Curtain({ go, calm = false }: { go?: () => number; /** the front door: once loaded the fish keep passing, slowly, until somebody comes in */ calm?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null)
   const ask = useRef(go)
   useEffect(() => {
@@ -87,7 +87,8 @@ export function Curtain({ go }: { go?: () => number }) {
     const el = ref.current!
     const c = el.getContext('2d')!
     const born = performance.now()
-    const first = Math.floor(Math.random() * PAIRS.length)
+    const first = calm ? 0 : Math.floor(Math.random() * PAIRS.length)
+    let full = 0 // when a calm curtain got to 100
     const pair = (k: number) => PAIRS[(first + k) % PAIRS.length]
     let raf = 0
     let made: { word: HTMLCanvasElement; fish: HTMLCanvasElement }[] = []
@@ -132,9 +133,13 @@ export function Curtain({ go }: { go?: () => number }) {
       const p = Math.min(1, ask.current ? ask.current() : 0.99 * (1 - Math.exp(-t / 1.1)))
       const n = Math.round(p * 100)
       const [w, h] = [el.width, el.height]
-      if (still) return page(0, n, 0)
+      if (still) {
+        if (calm && p < 1) raf = requestAnimationFrame(loop)
+        return page(0, n, 0)
+      }
       // two fish for one load; on a long wait they keep coming
-      const swim = Math.max(p * 2, ask.current && p < 0.99 ? 0 : t * 1.25)
+      if (p >= 1 && !full) full = t
+      const swim = calm ? p + (full ? (t - full) * 0.3 : 0) : Math.max(p * 2, ask.current && p < 0.99 ? 0 : t * 1.25)
       const k = Math.floor(swim)
       const long = art(k + 1).fish.width
       const x = -long * 0.35 + (swim - k) * (w + long * 0.75) // nose
@@ -176,6 +181,6 @@ export function Curtain({ go }: { go?: () => number }) {
       cancelAnimationFrame(raf)
       ro.disconnect()
     }
-  }, [still])
+  }, [still, calm])
   return <canvas ref={ref} className="curtain" aria-hidden="true" />
 }

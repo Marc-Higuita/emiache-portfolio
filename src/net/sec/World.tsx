@@ -32,6 +32,8 @@ function ProjectRow({ p, i }: { p: Project; i: number }) {
       exit={{ opacity: 0 }}
       transition={{ duration: 0.45, ease: EASE }}
     >
+      {/* the colours of the cover run under the whole row, the picture fades into them */}
+      <Flow className="proj-haze" src={`/covers/${p.id}-blur.webp`} seed={i + 1} />
       {/* Same destination as the button, so the picture stays out of the tab order. */}
       <motion.a {...slide(flip ? 90 : -90)} className="proj-img" href={p.href} target="_blank" rel="noreferrer" tabIndex={-1} data-tag={t(CTA[p.cta])}>
         <img
@@ -46,7 +48,6 @@ function ProjectRow({ p, i }: { p: Project; i: number }) {
         />
       </motion.a>
       <motion.div {...slide(flip ? -50 : 50)} className="proj-txt">
-        <Flow className="proj-haze" src={`/covers/${p.id}-blur.webp`} seed={i + 1} />
         <h3 className="proj-title">
           {p.title} <span className="slant">{t(p.kind)}</span>
         </h3>

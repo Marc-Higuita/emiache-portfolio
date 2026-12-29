@@ -145,7 +145,7 @@ function Through({ lines, box }: { lines: string[]; box: React.RefObject<HTMLEle
 }
 
 /** Share of the canvas height the figure takes, where across it stands, and the room under the shoes. */
-const stand = (wide: number) => (wide > 1 ? [0.78, 0.75, 0.115] : [0.56, 0.62, 0.045])
+const stand = (wide: number) => (wide > 1 ? [0.85, 0.72, 0.05] : [0.56, 0.62, 0.045])
 
 function Eye() {
   const { camera, size } = useThree()

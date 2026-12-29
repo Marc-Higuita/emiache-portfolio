@@ -6,7 +6,7 @@ import { CLOSING } from '../copy'
 
 /**
  * End credits over the user's own metro film (EMIACHE_Siete_Noches_Voz.blend with the graffiti of
- * EMIACHE_Verde.blend). The black bars open like a cinema screen; it only sounds if the site's sound is on.
+ * EMIACHE_Verde.blend). Widescreen, untouched, rising out of the links; it only sounds if the site's sound is on.
  */
 export function Film() {
   const t = useT()
@@ -15,9 +15,7 @@ export function Film() {
   const ref = useRef<HTMLElement>(null)
   const vid = useRef<HTMLVideoElement>(null)
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start end', 'end end'] })
-  const bar = useTransform(p, [0.25, 0.95], ['50%', '0%'])
-  const zoom = useTransform(p, [0.1, 1], [1.16, 1])
-  const rise = useTransform(p, [0.55, 1], ['40%', '0%'])
+  const zoom = useTransform(p, [0.1, 1], [1.08, 1])
 
   useEffect(() => {
     const v = vid.current!
@@ -41,27 +39,16 @@ export function Film() {
     <footer className="film" ref={ref}>
       <motion.div className="film-gate" style={reduced ? undefined : { scale: zoom }}>
         <video ref={vid} src="/studio/metro.mp4" poster="/studio/metro.webp" muted loop playsInline preload="none" tabIndex={-1} aria-hidden="true" />
-        <i className="film-leak" />
-        <i className="film-dust" />
-        <i className="film-grain" />
       </motion.div>
-      {!reduced && (
-        <>
-          <motion.i className="film-bar" style={{ height: bar }} />
-          <motion.i className="film-bar low" style={{ height: bar }} />
-        </>
-      )}
-      <motion.div className="film-txt" style={reduced ? undefined : { y: rise }}>
-        <p className="film-title">{title}!</p>
-        <p className="film-sub slant">{rest.join('! ')}</p>
-        <ul className="film-roll">
-          <li>{t({ en: 'Design', es: 'Diseño' })}</li>
-          <li>3D</li>
-          <li>{t({ en: 'Code', es: 'Código' })}</li>
-          <li>Marco Emilio Higuita</li>
-          <li>{new Date().getFullYear()}</li>
-        </ul>
-      </motion.div>
+      <p className="film-end">
+        {title}!<span>{rest.join('! ')}</span>
+      </p>
+      <ul className="film-roll">
+        <li>{t({ en: 'Design', es: 'Diseño' })}</li>
+        <li>3D</li>
+        <li>{t({ en: 'Code', es: 'Código' })}</li>
+        <li>{new Date().getFullYear()}</li>
+      </ul>
     </footer>
   )
 }

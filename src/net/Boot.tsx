@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import { Heat } from '../components/Heat'
 import { useT } from '../lib/i18n'
 import { usePrefs, useReducedMotion } from '../lib/prefs'
 import { TOUCH } from '../lib/gpu'
+import { Curtain } from './Curtain'
 import { Glyph } from './Glyph'
 import './studio.css'
 
@@ -25,13 +25,27 @@ function useEssentialLoad() {
   return Math.min(1, n / (ESSENTIAL.length + 1))
 }
 
-/** The door: the wall of the studio and the name filling with colour. It never opens by itself. */
+/** The door: the same curtain of the whole site, counting real files. It never opens by itself. */
 export function Boot({ onDone }: { onDone: () => void }) {
   const t = useT()
   const reduced = useReducedMotion()
   const { sound, setSound } = usePrefs()
   const p = useEssentialLoad()
-  const done = p >= 1
+  const [done, setDone] = useState(false)
+  const real = useRef(0)
+  const at = useRef({ p: 0, t: 0 })
+  useEffect(() => {
+    real.current = p
+  }, [p])
+  // files arrive in jumps, the number climbs evenly and never ahead of them
+  const go = useCallback(() => {
+    const now = performance.now()
+    const a = at.current
+    a.p = Math.min(real.current, a.p + (a.t ? Math.min(0.1, (now - a.t) / 900) : 0))
+    a.t = now
+    if (a.p >= 1) setDone(true)
+    return a.p
+  }, [])
   const [leaving, setLeaving] = useState(false)
 
   const enter = useCallback(() => {
@@ -63,17 +77,12 @@ export function Boot({ onDone }: { onDone: () => void }) {
       aria-modal="true"
       aria-label="EMIACHE"
       initial={false}
-      animate={leaving ? { opacity: 0 } : { opacity: 1 }}
-      transition={{ duration: reduced ? 0 : 0.8, ease: 'easeInOut' }}
+      animate={leaving ? (reduced ? { opacity: 0 } : { clipPath: 'inset(0 0 100% 0)' }) : { clipPath: 'inset(0 0 0% 0)' }}
+      transition={{ duration: reduced ? 0 : 0.7, ease: [0.7, 0, 0.2, 1] }}
       onClick={() => done && enter()}
       style={{ cursor: done ? 'pointer' : 'progress' }}
     >
-      <div className="stu-type stu-behind door-type" style={{ ['--p' as string]: p }} aria-hidden="true">
-        <Heat lines={['EMIACHE']} ink={[0.73, 0.77, 0.81]} melt={0.02} />
-        <div className="door-fill">
-          <Heat lines={['EMIACHE']} melt={0.09} from={0.5} />
-        </div>
-      </div>
+      <Curtain go={go} calm />
       <div className="sr-only" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(p * 100)} aria-label={t({ en: 'Loading', es: 'Cargando' })} />
       <div className="door-foot">
         <button
@@ -86,8 +95,7 @@ export function Boot({ onDone }: { onDone: () => void }) {
             enter()
           }}
         >
-          {done && <small className="door-hint">{TOUCH ? t({ en: 'Tap to enter', es: 'Entra con un toque' }) : t({ en: 'Click to enter', es: 'Entra con un clic' })}</small>}
-          {done ? t({ en: 'Come in', es: 'Entrar' }) : `${Math.round(p * 100)}%`}
+          {done && (TOUCH ? t({ en: 'Tap to enter', es: 'Toca para entrar' }) : t({ en: 'Click to enter', es: 'Clic para entrar' }))}
         </button>
         <button
           type="button"

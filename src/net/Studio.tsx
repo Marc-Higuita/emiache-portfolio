@@ -201,7 +201,7 @@ export function StudioSection() {
   const chairO = useTransform(p, [0.155, 0.235], [0, 1])
   const chairY = useTransform(p, [0.14, 0.27], ['16svh', '0svh'])
   // the heat climbs the wall from the floor, slowly, while he talks
-  const warm = useTransform(p, [0.2, 0.62], ['130%', '-45%'])
+  const warm = useTransform(p, [0.12, 0.36], ['130%', '-45%'])
 
   if (reduced)
     return (

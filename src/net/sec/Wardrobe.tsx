@@ -16,8 +16,6 @@ const WardrobeScene = lazyPage(() => import('../../three/WardrobeScene'))
 /** The user's own photos and product picks, baked as pixel duotones (never shown as is). */
 const LIFE = Array.from({ length: 13 }, (_, i) => `/ropa/life/l${String(i + 1).padStart(2, '0')}.webp`)
 
-/** Pictures seen through the letters, under a printed screen of lines. */
-const PIX = (k: number) => `repeating-linear-gradient(rgb(17 17 17 / 0.55) 0 2px, transparent 2px 6px), ${[0, 1, 2, 3, 4].map((i) => `url(${LIFE[k + i]})`).join(', ')}`
 
 /** A word of the closing text: lights up with the scroll, and dims again when scrolling back up. */
 function OutroWord({ w, p, a, pic }: { w: string; p: MotionValue<number>; a: number; pic: string | null }) {
@@ -42,8 +40,6 @@ function Outro() {
   const reduced = useReducedMotion()
   const ref = useRef<HTMLDivElement>(null)
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start 80%', 'end 30%'] })
-  const xl = useTransform(p, [0, 0.22], ['-40%', '0%'])
-  const xr = useTransform(p, [0, 0.22], ['40%', '0%'])
   const words = t(WARDROBE.outro).split(' ')
   const n = words.length
   const endO = useTransform(p, [0.9, 1], [0, 1])
@@ -51,10 +47,9 @@ function Outro() {
     <div ref={ref} className="ward2-outro" aria-label={`${WARDROBE.outroTitle[lang].join(' ')} ${t(WARDROBE.outro)} ${t(WARDROBE.outroEnd)}`}>
       {/* the same heat, inverted: the blue of the cover takes over */}
       <Heat light={0.26} className="ward2-cold" />
-      <h3 className="ward2-otitle game" aria-hidden="true">
-        <motion.span className="pix" style={{ ...(reduced ? {} : { x: xl }), backgroundImage: PIX(0) }}>{WARDROBE.outroTitle[lang][0]}</motion.span>
-        <motion.span className="pix r" style={{ ...(reduced ? {} : { x: xr }), backgroundImage: PIX(5) }}>{WARDROBE.outroTitle[lang][1]}</motion.span>
-      </h3>
+      <div className="ward2-melt">
+        <Heat lines={WARDROBE.outroTitle[lang]} light={0.16} melt={0.07} from={0.55} wave={1} />
+      </div>
       <p className="ward2-story" aria-hidden="true">
         {words.map((w, k) => {
           const pic = k > 0 && k % 7 === 3 && k < n - 2 ? LIFE[Math.floor(k / 7) % LIFE.length] : null
@@ -98,7 +93,7 @@ export function Wardrobe() {
   const track = useRef<HTMLDivElement>(null)
   const { scrollYProgress: p } = useScroll({ target: track, offset: ['start start', 'end end'] })
   const lines = WARDROBE.body[lang].match(/[^.]+[.]+(\s|$)/g)?.map((x) => x.trim()) ?? [WARDROBE.body[lang]]
-  const END = 0.78
+  const END = 0.66
   const [arrived, setArrived] = useState(reduced)
   useMotionValueEvent(p, 'change', (v) => {
     if (reduced) return
