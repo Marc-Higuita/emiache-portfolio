@@ -41,7 +41,7 @@ export function Boot({ onDone }: { onDone: () => void }) {
   const go = useCallback(() => {
     const now = performance.now()
     const a = at.current
-    a.p = Math.min(real.current, a.p + (a.t ? Math.min(0.1, (now - a.t) / 2600) : 0))
+    a.p = Math.min(real.current, a.p + (a.t ? Math.min(0.06, (now - a.t) / 2600) : 0))
     a.t = now
     if (a.p >= 1) setDone(true)
     return a.p

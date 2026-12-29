@@ -17,29 +17,29 @@ export function PageLoader() {
   const reduced = useReducedMotion()
   const was = useRef(pathname)
   const from = useRef(0)
-  const shown = useRef(false)
+  const swum = useRef({ ms: 0, at: 0 })
   const [on, setOn] = useState(false)
   useEffect(() => {
     if (was.current === pathname) return
     was.current = pathname
     from.current = performance.now()
-    shown.current = false
+    swum.current = { ms: 0, at: 0 }
     setOn(true)
     const id = setInterval(() => {
       const ms = performance.now() - from.current
-      if (ms < (reduced ? 400 : TIME) || (pending() && ms < WAIT)) return
+      if (ms < WAIT && ((reduced ? ms < 400 : swum.current.ms < TIME) || pending())) return
       clearInterval(id)
       setOn(false)
     }, 40)
     return () => clearInterval(id)
   }, [pathname, reduced])
   const go = useCallback(() => {
-    // count from the first frame that is really on screen
-    if (!shown.current) {
-      shown.current = true
-      from.current = performance.now()
-    }
-    const p = (performance.now() - from.current) / (TIME * 0.92)
+    // only frames that are really drawn count, so a busy moment pauses the fish instead of skipping it
+    const s = swum.current
+    const now = performance.now()
+    s.ms += s.at ? Math.min(130, now - s.at) : 0
+    s.at = now
+    const p = s.ms / (TIME * 0.92)
     return pending() ? Math.min(0.99, p) : p
   }, [])
   return (
