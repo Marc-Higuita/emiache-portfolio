@@ -366,11 +366,11 @@
 .world4-bar { mix-blend-mode: normal; color: #fff; }
 .proj-list { overflow-x: clip; overflow-y: visible; }
 .proj:first-child { overflow: visible; }
-.proj-melt { position: absolute; z-index: -1; left: 0; top: 0; width: 58.7%; aspect-ratio: 16 / 12.6; translate: 0 -28.57%; overflow: hidden; pointer-events: none; --up: linear-gradient(transparent 1.5%, rgb(0 0 0 / 0.14) 9%, rgb(0 0 0 / 0.5) 19%, #000 28.5%); --side: linear-gradient(90deg, #000 56%, transparent); -webkit-mask: var(--up) no-repeat, var(--side) no-repeat; -webkit-mask-composite: source-in; mask: var(--up) no-repeat, var(--side) no-repeat; mask-composite: intersect; }
+.proj-melt { position: absolute; z-index: -1; left: 0; top: 0; width: 58.7%; aspect-ratio: 16 / 12.6; translate: 0 -28.57%; overflow: hidden; pointer-events: none; --up: linear-gradient(transparent 1.5%, rgb(0 0 0 / 0.14) 9%, rgb(0 0 0 / 0.5) 19%, #000 28.5%); --side: linear-gradient(90deg, #000 56%, transparent); -webkit-mask: var(--up); mask: var(--up); }
 /* the cover and its reflection, blurred together: no seam where one becomes the other */
-.proj-melt b { position: absolute; inset: 0 -6%; filter: blur(clamp(14px, 1.9vw, 34px)); }
-.proj-melt i { position: absolute; left: 0; right: 0; top: 28.5%; bottom: 0; background: var(--pic) 50% 0 / 100% auto no-repeat; }
-.proj-melt i:first-child { top: 0; bottom: 71.4%; transform: scaleY(-1); }
+.proj-melt b { position: absolute; inset: -4% -6% 0; padding: 0; -webkit-mask: var(--side); mask: var(--side); filter: blur(clamp(14px, 1.9vw, 34px)); }
+.proj-melt i { position: absolute; left: 0; right: 0; top: 31.3%; bottom: 0; background: var(--pic) 50% 0 / 100% auto no-repeat; }
+.proj-melt i:first-child { top: 0; bottom: 68.6%; transform: scaleY(-1); }
 @media (min-width: 761px) {
   .proj:first-child .proj-img { -webkit-mask: linear-gradient(90deg, #000 80%, transparent), linear-gradient(transparent, #000 7%); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, #000 80%, transparent), linear-gradient(transparent, #000 7%); mask-composite: intersect; }
 }
