@@ -5,6 +5,7 @@ import { GROUPS, PROJECTS, type Project } from '../../data/projects'
 import { useHref, useT, type L } from '../../lib/i18n'
 import { usePrefs, useReducedMotion } from '../../lib/prefs'
 import { Glyph } from '../Glyph'
+import { Heat } from '../../components/Heat'
 import { Flow } from '../../components/Flow'
 import { LooseFiles } from './LooseFiles'
 
@@ -34,6 +35,15 @@ function ProjectRow({ p, i }: { p: Project; i: number }) {
     >
       {/* the colours of the cover run under the whole row, the picture fades into them */}
       <Flow className="proj-haze" src={`/covers/${p.id}-blur.webp`} seed={i + 1} />
+      {/* the first cover spills its colours upwards, into the blue of the title */}
+      {i === 0 && (
+        <span className="proj-melt" aria-hidden="true" style={{ ['--pic' as string]: `url(/covers/${p.id}-sm.webp)` }}>
+          <b>
+            <i />
+            <i />
+          </b>
+        </span>
+      )}
       {/* Same destination as the button, so the picture stays out of the tab order. */}
       <motion.a {...slide(flip ? 90 : -90)} className="proj-img" href={p.href} target="_blank" rel="noreferrer" tabIndex={-1} data-tag={t(CTA[p.cta])}>
         <img
@@ -94,9 +104,10 @@ export function World() {
     <section id="world" className="net-sec world4">
       <header className="world4-head">
         <div className="grain" aria-hidden="true" />
-        <h2 className="world4-title">
-          <span>{t({ en: 'Selected', es: 'Proyectos' })}</span> <i className="slant">{t({ en: 'projects', es: 'selectos' })}</i>
-        </h2>
+        <h2 className="sr-only">{t({ en: 'Selected projects', es: 'Proyectos selectos' })}</h2>
+        <div className="world4-melt">
+          <Heat lines={t({ en: 'SELECTED|PROJECTS', es: 'PROYECTOS|SELECTOS' }).split('|')} light={0.16} melt={0.07} from={0.5} wave={1} />
+        </div>
         <div className="world4-bar">
           <p>{t({ en: 'My Creative World', es: 'Mi mundo creativo' })}</p>
           <div className="world4-filter" role="group" aria-label={t({ en: 'Filter projects', es: 'Filtrar proyectos' })}>

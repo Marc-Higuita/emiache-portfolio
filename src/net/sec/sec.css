@@ -353,17 +353,29 @@
 
 /* round 9: the first project has no edge of its own */
 .proj:first-child .proj-haze { -webkit-mask: linear-gradient(transparent, #000 46%); mask: linear-gradient(transparent, #000 46%); }
-@media (min-width: 761px) {
-  .proj:first-child .proj-img { -webkit-mask: linear-gradient(90deg, #000 86%, transparent), linear-gradient(transparent, #000 9%); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, #000 86%, transparent), linear-gradient(transparent, #000 9%); mask-composite: intersect; }
-}
 .proj:first-child .proj-txt::before { -webkit-mask: linear-gradient(transparent, #000 60%); mask: linear-gradient(transparent, #000 60%); }
 /* round 10: the photos are small posters, give them room */
 .ward2-outro .ward2-pic { height: 1em; width: 2em; vertical-align: -0.14em; }
 
-/* round 12: blue from the start; it rises softly out of the orange above, the letters keep the heat */
-.world4 { margin-top: -24svh; border-radius: 0; background: linear-gradient(transparent, #0a2fb4 22svh); scroll-margin-top: -20svh; }
-.world4-head { padding-top: calc(20svh + clamp(28px, 7svh, 72px)); padding-bottom: clamp(36px, 8svh, 90px); background: none; }
-.world4-head::before { content: ''; position: absolute; inset: 0; z-index: -2; background: radial-gradient(46% 70% at 90% 34%, #1286ff, transparent 72%), radial-gradient(40% 60% at 40% 74%, #0f55ea, transparent 74%), radial-gradient(50% 80% at 0% 40%, #0a1c9c, transparent 76%), linear-gradient(#0b3fd6 60%, #0a2fb4); -webkit-mask: linear-gradient(transparent, #000 20svh 82%, transparent); mask: linear-gradient(transparent, #000 20svh 82%, transparent); }
-.world4-head > .grain { -webkit-mask: linear-gradient(transparent, #000 20svh 62%, transparent); mask: linear-gradient(transparent, #000 20svh 62%, transparent); }
-.world4-title { mix-blend-mode: normal; color: transparent; background: radial-gradient(40% 90% at 18% 20%, #ffb23c, transparent 72%), radial-gradient(44% 90% at 62% 90%, #ff8a1e, transparent 74%), linear-gradient(100deg, #ff6a18, #f2400d 55%, #ff7a1c); -webkit-background-clip: text; background-clip: text; animation: none; }
+
+/* round 12: the panel is blue from its own edge down, and the first cover melts up into it */
+.world4 { background: #0a2fb4; }
+.world4-head { padding-bottom: clamp(130px, 25svh, 260px); background: radial-gradient(46% 70% at 92% 8%, #1286ff, transparent 72%), radial-gradient(40% 60% at 44% 62%, #0f55ea, transparent 74%), radial-gradient(50% 80% at 0% 20%, #0a1c9c, transparent 76%), linear-gradient(#0b3fd6 50%, #0a2fb4 92%); }
+.world4-head > .grain { -webkit-mask: linear-gradient(#000 60%, transparent); mask: linear-gradient(#000 60%, transparent); }
+.world4-melt { height: min(50svh, 29vw); margin: 0 -1vw; }
 .world4-bar { mix-blend-mode: normal; color: #fff; }
+.proj-list { overflow-x: clip; overflow-y: visible; }
+.proj:first-child { overflow: visible; }
+.proj-melt { position: absolute; z-index: -1; left: 0; top: 0; width: 58.7%; aspect-ratio: 16 / 12.6; translate: 0 -28.57%; overflow: hidden; pointer-events: none; --up: linear-gradient(transparent 1.5%, rgb(0 0 0 / 0.14) 9%, rgb(0 0 0 / 0.5) 19%, #000 28.5%); --side: linear-gradient(90deg, #000 56%, transparent); -webkit-mask: var(--up) no-repeat, var(--side) no-repeat; -webkit-mask-composite: source-in; mask: var(--up) no-repeat, var(--side) no-repeat; mask-composite: intersect; }
+/* the cover and its reflection, blurred together: no seam where one becomes the other */
+.proj-melt b { position: absolute; inset: 0 -6%; filter: blur(clamp(14px, 1.9vw, 34px)); }
+.proj-melt i { position: absolute; left: 0; right: 0; top: 28.5%; bottom: 0; background: var(--pic) 50% 0 / 100% auto no-repeat; }
+.proj-melt i:first-child { top: 0; bottom: 71.4%; transform: scaleY(-1); }
+@media (min-width: 761px) {
+  .proj:first-child .proj-img { -webkit-mask: linear-gradient(90deg, #000 80%, transparent), linear-gradient(transparent, #000 7%); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, #000 80%, transparent), linear-gradient(transparent, #000 7%); mask-composite: intersect; }
+}
+@media (max-width: 760px) {
+  .world4-melt { height: 34vw; }
+  .proj-melt { width: 100%; --side: linear-gradient(#000, #000); }
+  .proj:first-child .proj-img { -webkit-mask: linear-gradient(transparent, #000 5% 86%, transparent); mask: linear-gradient(transparent, #000 5% 86%, transparent); }
+}
