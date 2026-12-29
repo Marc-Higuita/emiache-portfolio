@@ -417,10 +417,9 @@
 @keyframes bio2-pop { from { scale: 0; } }
 
 /* ───────── curtain between pages ───────── */
-.pload { position: fixed; inset: 0; z-index: 95; overflow: hidden; background: var(--os-pink); color: #fff; }
-.pload-note { position: absolute; right: 5vw; bottom: 9svh; margin: 0; font-size: clamp(38px, 7vw, 130px); line-height: 1; rotate: -3deg; }
-@media (max-width: 1100px) and (orientation: portrait) { .pload-name { top: 28svh; height: 32svh; } .pload-note { bottom: 24svh; } }
-.pwait { min-height: 100dvh; background: var(--os-pink); }
+.pload { position: fixed; inset: 0; z-index: 95; overflow: hidden; }
+.pwait { height: 100dvh; }
+.curtain { display: block; width: 100%; height: 100%; }
 
 /* round 5: desktop icons loose over the hero, decoration only */
 .desk { display: none; }
@@ -467,8 +466,3 @@ span.win-btn { display: none; }
 .key:active { transform: none; }
 .key[aria-pressed='true'], .key.on { transform: none; background: var(--os-ink); color: #fff; box-shadow: none; }
 
-.pload { background: radial-gradient(90% 70% at 82% 18%, #ffb52b, transparent 70%), radial-gradient(80% 80% at 12% 88%, #e81f08, transparent 65%), radial-gradient(70% 60% at 60% 80%, #ff9a1f, transparent 70%), #f4530f; }
-.pload-name { position: absolute; z-index: 1; left: 0; top: 20svh; width: 100%; height: 50svh; overflow: visible; }
-.pload-note { z-index: 2; }
-.pload-name text { font: 400 352px 'EMI Wide', sans-serif; }
-@media (max-width: 1100px) and (orientation: portrait) { .pload-name { top: 28svh; height: 32svh; } }

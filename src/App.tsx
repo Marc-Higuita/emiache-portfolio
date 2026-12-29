@@ -6,6 +6,7 @@ import {
   useLocation,
 } from 'react-router-dom'
 import { NetShell } from './net/NetShell'
+import { Curtain } from './net/Curtain'
 import { PageLoader } from './net/PageLoader'
 import './net/net.css'
 import { LangProvider, useHref } from './lib/i18n'
@@ -33,7 +34,7 @@ export default function App() {
         <NetShell />
         <PageLoader />
         <main>
-          <Suspense fallback={<div className="pwait" />}>
+          <Suspense fallback={<div className="pwait"><Curtain /></div>}>
             <Routes>
               {['', '/es'].flatMap((prefix) => [
                 <Route

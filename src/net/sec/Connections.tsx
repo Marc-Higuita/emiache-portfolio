@@ -17,6 +17,7 @@ export function Connections() {
   const reduced = useReducedMotion()
   const { sfx } = usePrefs()
   const ref = useRef<HTMLElement>(null)
+  const type = useRef<HTMLDivElement>(null)
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start end', 'start start'] })
   const inA = useTransform(p, [0.2, 1], ['-9vw', '0vw'])
   const links = [
@@ -29,12 +30,12 @@ export function Connections() {
       <div className="bye-top">
         <h2 className="sr-only">{t(CLOSING.title)}</h2>
         <Heat light={0.28} />
-        <motion.div className="bye-type" style={reduced ? undefined : { x: inA }}>
+        <motion.div ref={type} className="bye-type" style={reduced ? undefined : { x: inA }}>
           <Heat lines={t(CLOSING.lines).split('|')} ink={[0.03, 0.02, 0.02]} same melt={0.045} from={0.46} down wave={0.9} />
         </motion.div>
         <div className="bye-crew">
           <SceneSlot>
-            <DanceScene active reduced={reduced} />
+            <DanceScene active reduced={reduced} lines={t(CLOSING.lines).split('|')} box={type} />
           </SceneSlot>
         </div>
       </div>

@@ -7,11 +7,8 @@ import { useReducedMotion } from '../lib/prefs'
 const VERT = `#version 300 es
 in vec2 p; out vec2 v; void main(){ v = p*.5+.5; gl_Position = vec4(p,0.,1.); }`
 
-const FRAG = `#version 300 es
-precision highp float;
-in vec2 v; out vec4 o;
-uniform vec2 R; uniform float T, F, W, B, L, E; uniform vec2 M; uniform vec2 D; uniform vec4 K; uniform sampler2D X;
-float h(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
+/** Noise, palette and field; needs a uniform float T for the time. */
+export const HEAT_GLSL = `float h(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
 float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y); }
 float fb(vec2 p){ return n(p)*.55+n(p*2.03+7.1)*.28+n(p*4.1+3.7)*.17; }
 vec3 pal(float x){
@@ -26,7 +23,13 @@ float heat(vec2 u){
   float a = fb(q*vec2(.7,2.4)+w*2.2+T*.03);
   float s = n(vec2(q.x*1.4+w.y*3., q.y*13.+w.x*4.));      // long exposure streaks
   return smoothstep(.2,.78,a)*.92 + (s-.5)*.13; }
-void main(){
+`
+
+const FRAG = `#version 300 es
+precision highp float;
+in vec2 v; out vec4 o;
+uniform vec2 R; uniform float T, F, W, B, L, E; uniform vec2 M; uniform vec2 D; uniform vec4 K; uniform sampler2D X;
+${HEAT_GLSL}void main(){
   float asp = R.x/R.y; vec2 u = vec2(v.x*asp, v.y);
   float g = h(gl_FragCoord.xy+fract(T*7.)*91.);
   vec2 m = vec2(M.x*asp, M.y); float near = E*exp(-dot(u-m,u-m)*(F>.5?9.:5.));
@@ -53,7 +56,7 @@ void main(){
 const PAD = 0.07 // room around the letters for the glow, as a share of the box height and width
 
 /** Letters into a canvas: every line stretched to the box, or all at one size. */
-function setType(cv: HTMLCanvasElement, lines: string[], font: string, track: number, same: boolean, w: number, h: number, colour = '#fff') {
+export function setType(cv: HTMLCanvasElement, lines: string[], font: string, track: number, same: boolean, w: number, h: number, colour = '#fff') {
   cv.width = w
   cv.height = h
   const c = cv.getContext('2d', { willReadFrequently: false })!
@@ -182,7 +185,7 @@ export function Heat({ lines, ink, font = "'EMI Wide'", track = -0.045, same = f
     const loop = (now: number) => {
       raf = 0
       if (!seen || dead) return
-      if (now - last > 30) {
+      if (now - last > 30 && !document.documentElement.dataset.hold) {
         last = now
         draw(now)
       }

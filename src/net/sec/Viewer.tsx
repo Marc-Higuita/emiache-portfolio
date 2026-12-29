@@ -33,9 +33,11 @@ export function Viewer({ list, at, onClose, onMove }: { list: Item[]; at: number
     }
     addEventListener('keydown', key)
     document.documentElement.style.overflow = 'hidden'
+    document.documentElement.dataset.hold = '1' // the moving colour behind waits, so the picture opens at once
     return () => {
       removeEventListener('keydown', key)
       document.documentElement.style.overflow = ''
+      delete document.documentElement.dataset.hold
       prev?.focus()
     }
   }, [at, onClose, onMove])

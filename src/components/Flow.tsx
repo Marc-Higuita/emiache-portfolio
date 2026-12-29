@@ -106,7 +106,7 @@ export function Flow({ src, seed = 0, className = '' }: { src: string; seed?: nu
     const loop = (now: number) => {
       raf = 0
       if (!seen || dead) return
-      if (now - last > 38) {
+      if (now - last > 38 && !document.documentElement.dataset.hold) {
         last = now
         draw(now)
       }

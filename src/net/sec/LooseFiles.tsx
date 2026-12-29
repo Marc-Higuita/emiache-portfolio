@@ -3,7 +3,6 @@ import { Heat } from '../../components/Heat'
 import { createPortal } from 'react-dom'
 import { useInView } from 'framer-motion'
 import { WORK } from '../../data/work'
-import { TOUCH } from '../../lib/gpu'
 import { useT, type L } from '../../lib/i18n'
 import { usePrefs, useReducedMotion } from '../../lib/prefs'
 import { icon } from '../Window'
@@ -140,12 +139,6 @@ export function LooseFiles() {
       <header className="recap-head">
         <h3 className="sr-only">{t({ en: 'Loose files', es: 'Archivos sueltos' })}</h3>
         <Heat className="recap-title" lines={[t({ en: 'LOOSE FILES', es: 'ARCHIVOS SUELTOS' })]} ink={[0.95, 0.09, 0.05]} melt={0.05} from={0} />
-        <p className="recap-body">
-          {t({
-            en: "Giro d'Italia Women, the U24 underwater hockey team, Nexos and illustration. Open a folder or a file to see it in full." + (TOUCH ? '' : ' You can also drag them around.'),
-            es: "Giro d'Italia Women, la selección sub-24 de hockey subacuático, Nexos e ilustración. Abre una carpeta o un archivo para verlo completo." + (TOUCH ? '' : ' También los puedes arrastrar.'),
-          })}
-        </p>
       </header>
       <div className="mon">
         <div className={'mon-screen' + (folder ? ' focus' : '')}>
