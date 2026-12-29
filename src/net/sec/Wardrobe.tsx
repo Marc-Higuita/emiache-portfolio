@@ -7,12 +7,16 @@ import { SceneSlot } from '../../components/SceneSlot'
 import { BACK, FRONT, GARMENTS, GARMENT_TITLE, LOOKS, type WardCtl } from '../../three/WardrobeScene'
 import { WARDROBE } from '../copy'
 import { Glyph } from '../Glyph'
-import { SectionHead, useNear } from './shared'
+import { useNear } from './shared'
+import { WardrobeCover } from './WardrobeCover'
 
 const WardrobeScene = lazyPage(() => import('../../three/WardrobeScene'))
 
 /** The user's own photos and product picks, baked as pixel duotones (never shown as is). */
 const LIFE = Array.from({ length: 13 }, (_, i) => `/ropa/life/l${String(i + 1).padStart(2, '0')}.webp`)
+
+/** Pictures seen through the letters, under a printed screen of lines. */
+const PIX = (k: number) => `repeating-linear-gradient(rgb(17 17 17 / 0.55) 0 2px, transparent 2px 6px), ${[0, 1, 2, 3, 4].map((i) => `url(${LIFE[k + i]})`).join(', ')}`
 
 /** A word of the closing text: lights up with the scroll, and dims again when scrolling back up. */
 function OutroWord({ w, p, a, pic }: { w: string; p: MotionValue<number>; a: number; pic: string | null }) {
@@ -45,8 +49,8 @@ function Outro() {
   return (
     <div ref={ref} className="ward2-outro" aria-label={`${WARDROBE.outroTitle[lang].join(' ')} ${t(WARDROBE.outro)} ${t(WARDROBE.outroEnd)}`}>
       <h3 className="ward2-otitle game" aria-hidden="true">
-        <motion.span style={reduced ? undefined : { x: xl }}>{WARDROBE.outroTitle[lang][0]}</motion.span>
-        <motion.span className="r" style={reduced ? undefined : { x: xr }}>{WARDROBE.outroTitle[lang][1]}</motion.span>
+        <motion.span className="pix" style={{ ...(reduced ? {} : { x: xl }), backgroundImage: PIX(0) }}>{WARDROBE.outroTitle[lang][0]}</motion.span>
+        <motion.span className="pix r" style={{ ...(reduced ? {} : { x: xr }), backgroundImage: PIX(5) }}>{WARDROBE.outroTitle[lang][1]}</motion.span>
       </h3>
       <p className="ward2-story" aria-hidden="true">
         {words.map((w, k) => {
@@ -98,7 +102,6 @@ export function Wardrobe() {
     ctl.current.intro = Math.min(1, Math.max(0, (v - 0.04) / (END - 0.04)))
     setArrived(v > END)
   })
-  const headO = useTransform(p, [0, 0.06], [1, 0])
   const stageO = useTransform(p, [END - 0.06, END + 0.04], [0, 1])
   const drag = useRef<{ x: number; phase: number; t: number } | null>(null)
 
@@ -124,11 +127,9 @@ export function Wardrobe() {
 
   return (
     <section id="wardrobe" ref={wrap} className={'net-sec ward2' + (reduced ? ' still' : '')}>
+      <WardrobeCover />
       <div ref={track} className="ward2-track">
       <div className="ward2-sticky">
-      <motion.div style={{ opacity: reduced ? 1 : headO }}>
-        <SectionHead n="04" kicker={WARDROBE.kicker} title={{ en: 'My Wardrobe', es: 'Mi clóset' }} className="ward2-head" />
-      </motion.div>
       {reduced ? (
         <p className="sec-body ward2-body">{t(WARDROBE.body)}</p>
       ) : (

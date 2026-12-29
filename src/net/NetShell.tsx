@@ -2,89 +2,87 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Link, useLocation } from 'react-router-dom'
 import { useHref, useLang, useSwitchLangPath, useT } from '../lib/i18n'
-import { usePrefs } from '../lib/prefs'
-import { FILES, SECTIONS, UIX } from './copy'
+import { usePrefs, useReducedMotion } from '../lib/prefs'
+import { SECTIONS, UIX } from './copy'
 import { Glyph } from './Glyph'
-import { icon, Window } from './Window'
 
-/** Which network section is on screen (by scroll), for the "You are here" indicator. */
-function useHere() {
-  const [here, setHere] = useState('profile')
+/** Which section is on screen, and whether the bar should step aside (it hides going down, returns going up). */
+function useScrollState() {
+  const [here, setHere] = useState('')
+  const [away, setAway] = useState(false)
+  const [top, setTop] = useState(true)
   const { pathname } = useLocation()
   useEffect(() => {
-    const els = SECTIONS.map((s) => document.getElementById(s.id)).filter(Boolean) as HTMLElement[]
-    if (!els.length) return
+    let last = scrollY
     const on = () => {
-      const mid = innerHeight * 0.45
-      let cur = els[0].id
-      for (const el of els) if (el.getBoundingClientRect().top <= mid) cur = el.id
+      const y = scrollY
+      setTop(y < innerHeight * 0.6)
+      if (Math.abs(y - last) > 6) {
+        setAway(y > last && y > innerHeight * 0.6)
+        last = y
+      }
+      let cur = ''
+      for (const s of SECTIONS) {
+        const el = document.getElementById(s.id)
+        if (el && el.getBoundingClientRect().top <= innerHeight * 0.45) cur = s.id
+      }
       setHere(cur)
     }
     on()
     addEventListener('scroll', on, { passive: true })
     return () => removeEventListener('scroll', on)
   }, [pathname])
-  return here
+  return { here, away, top }
 }
 
-function Clock() {
-  const [now, setNow] = useState(() => new Date())
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 15000)
-    return () => clearInterval(id)
-  }, [])
-  return <span className="clock">{now.toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' })}</span>
-}
-
-export function NetShell({ hidden }: { hidden?: boolean }) {
+export function NetShell() {
   const t = useT()
   const es = useLang() === 'es'
   const href = useHref()
   const other = useSwitchLangPath()
+  const reduced = useReducedMotion()
   const { sound, toggleSound, sfx } = usePrefs()
-  const here = useHere()
+  const { here, away, top } = useScrollState()
   const { pathname } = useLocation()
   const [menu, setMenu] = useState(false)
-  const menuRef = useRef<HTMLDivElement>(null)
-  const slug = pathname.match(/\/play\/([^/]+)/)?.[1]
-  const file = FILES.find((f) => f.slug === slug)
-  const sec = SECTIONS.find((s) => s.id === (file ? 'world' : here))
+  const btn = useRef<HTMLButtonElement>(null)
+  const inFile = /\/play\//.test(pathname)
 
   useEffect(() => setMenu(false), [pathname])
   useEffect(() => {
     if (!menu) return
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && setMenu(false)
-    const click = (e: MouseEvent) => {
-      if (!menuRef.current?.contains(e.target as Node) && !(e.target as Element).closest?.('.start')) setMenu(false)
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      setMenu(false)
+      btn.current?.focus()
     }
+    document.documentElement.style.overflow = 'hidden'
     addEventListener('keydown', key)
-    addEventListener('pointerdown', click)
     return () => {
+      document.documentElement.style.overflow = ''
       removeEventListener('keydown', key)
-      removeEventListener('pointerdown', click)
     }
   }, [menu])
 
   const go = (id: string) => href('/') + '#' + id
+  const lang = (
+    <span className="bar-lang" role="group" aria-label={t({ en: 'Language', es: 'Idioma' })}>
+      <Link to={es ? other : pathname} aria-current={!es} hrefLang="en">
+        English
+      </Link>
+      <Link to={es ? pathname : other} aria-current={es} hrefLang="es">
+        Español
+      </Link>
+    </span>
+  )
 
   return (
     <>
-      <header className="netbar">
-        <div className="where" aria-live="polite">
-          <Glyph name="fish" size={14} />
-          <span>{t(UIX.here)}:</span>
-          <b>{sec ? t(sec.label) : 'EMIACHE'}</b>
-          {file && (
-            <>
-              <Glyph name="right" size={9} />
-              <b>{file.file}</b>
-            </>
-          )}
-        </div>
+      <header className={'bar' + (top && !inFile ? ' clear' : '') + (away && !menu && !inFile ? ' away' : '') + (menu ? ' open' : '')}>
         <Link
-          className="brand"
+          className="bar-brand"
           to={href('/')}
-          aria-label="EMIACHE.NET"
+          aria-label="EMIACHE"
           onClick={() => {
             history.replaceState(null, '', location.pathname)
             window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -92,68 +90,52 @@ export function NetShell({ hidden }: { hidden?: boolean }) {
         >
           <img src="/brand/wordmark.svg" alt="emiache" />
         </Link>
-        <div className="right">
-          <button className="tog" aria-pressed={sound} onClick={() => { toggleSound(); if (!sound) setTimeout(() => sfx('confirm'), 0) }} title={sound ? t(UIX.soundOff) : t(UIX.soundOn)}>
-            <Glyph name={sound ? 'sound' : 'mute'} size={11} />
-            <span className="sr-only">{sound ? t(UIX.soundOff) : t(UIX.soundOn)}</span>
-            <span aria-hidden="true">{sound ? 'ON' : 'OFF'}</span>
+        <nav className="bar-nav" aria-label={t({ en: 'Sections', es: 'Secciones' })}>
+          {SECTIONS.map((s) => (
+            <Link key={s.id} to={go(s.id)} aria-current={here === s.id && !inFile ? 'location' : undefined}>
+              {t(s.label)}
+            </Link>
+          ))}
+        </nav>
+        <div className="bar-end">
+          <button
+            type="button"
+            className="bar-snd"
+            aria-pressed={sound}
+            aria-label={sound ? t(UIX.soundOff) : t(UIX.soundOn)}
+            onClick={() => {
+              toggleSound()
+              if (!sound) setTimeout(() => sfx('confirm'), 0)
+            }}
+          >
+            <Glyph name={sound ? 'sound' : 'mute'} size={14} />
           </button>
-          <span className="lang" role="group" aria-label={t({ en: 'Language', es: 'Idioma' })}>
-            <Link to={es ? other : pathname} aria-current={!es} hrefLang="en">ENGLISH</Link>
-            <Link to={es ? pathname : other} aria-current={es} hrefLang="es">ESPAÑOL</Link>
-          </span>
+          {lang}
+          <button ref={btn} type="button" className="bar-menu" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
+            {menu ? t({ en: 'Close', es: 'Cerrar' }) : t({ en: 'Menu', es: 'Menú' })}
+          </button>
         </div>
       </header>
-
       <AnimatePresence>
         {menu && (
           <motion.div
-            ref={menuRef}
-            className="startmenu"
-            initial={{ opacity: 0, scale: 0.9, y: 10 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 6 }}
-            transition={{ duration: 0.18, ease: [0.2, 0.9, 0.1, 1] }}
+            className="sheet"
+            initial={reduced ? { opacity: 0 } : { clipPath: 'inset(0 0 100% 0)' }}
+            animate={reduced ? { opacity: 1 } : { clipPath: 'inset(0 0 0% 0)' }}
+            exit={reduced ? { opacity: 0 } : { clipPath: 'inset(0 0 100% 0)' }}
+            transition={{ duration: 0.5, ease: [0.7, 0, 0.2, 1] }}
           >
-            <Window title="EMIACHE OS" icon={icon('pez')} onClose={() => setMenu(false)} closeLabel={t(UIX.close)}>
-              <div className="side" aria-hidden="true">
-                <span>EMIACHE</span>
-              </div>
-              <nav aria-label="EMIACHE Network">
-                <ul>
-                  {SECTIONS.map((s) => (
-                    <li key={s.id}>
-                      <a href={go(s.id)} onClick={() => setMenu(false)} aria-current={here === s.id && !file ? 'location' : undefined}>
-                        <img src={icon(s.icon, 'gel')} alt="" />
-                        {t(s.label)}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            </Window>
+            <nav aria-label={t({ en: 'Menu', es: 'Menú' })}>
+              {SECTIONS.map((s) => (
+                <Link key={s.id} to={go(s.id)} onClick={() => setMenu(false)}>
+                  {t(s.label)}
+                </Link>
+              ))}
+            </nav>
+            {lang}
           </motion.div>
         )}
       </AnimatePresence>
-
-      <div className={'taskbar' + (hidden ? ' hidden' : '')} role="navigation" aria-label={t({ en: 'Taskbar', es: 'Barra de tareas' })}>
-        <button className="gel start" aria-expanded={menu} onClick={() => { setMenu((m) => !m); sfx(menu ? 'close' : 'open') }}>
-          <span className="fishmark" aria-hidden="true">&gt;&lt;(((°&gt;</span> EMIACHE
-        </button>
-        <nav aria-label={t({ en: 'Sections', es: 'Secciones' })}>
-          {SECTIONS.map((s) => (
-            <a key={s.id} className="task" href={go(s.id)} aria-current={here === s.id && !file ? 'location' : undefined}>
-              <img src={icon(s.icon)} alt="" />
-              <span>{t(s.label)}</span>
-            </a>
-          ))}
-        </nav>
-        <div className="tray">
-          <span className="led" aria-hidden="true" />
-          <span className="sr-only">{t(UIX.guest)}</span>
-          <Clock />
-        </div>
-      </div>
     </>
   )
 }

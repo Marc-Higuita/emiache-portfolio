@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Boot } from '../net/Boot'
-import { ProfileSection } from '../net/Profile'
+import { StudioSection } from '../net/Studio'
 import { NetworkSections } from '../net/Sections'
 
 export default function Home() {
@@ -15,7 +15,7 @@ export default function Home() {
           }}
         />
       )}
-      <ProfileSection />
+      <StudioSection />
       <NetworkSections />
     </>
   )

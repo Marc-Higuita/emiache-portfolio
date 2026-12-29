@@ -10,40 +10,110 @@ export const BIO: L = {
   en: "Hey! I'm Marco Emilio Higuita, also known on the internet as EMIACHE. 5 ft tall, 10 ft of creativity. I'm an interactive designer, a digital artist and curious by nature, someone who enjoys mixing art, design and technology. My work goes from visual identities, illustrations and graphic pieces to art direction, animation, creative coding and building interactive and immersive experiences. I can even be a stylist now and then, because fashion is one of my great passions too. I like to experiment, find new ways of making, and make things that don't just look good but also make you feel something. My creativity comes in many formats and, luckily, none of them is final.",
 }
 
-/** profile.exe — name/handle/place; the rest of the card lives in heroCopy.ts. */
-export const PROFILE = {
-  name: 'Marco Higuita',
-  handle: '@emiache',
+
+/** Hero: the line that passes in front of the sofa ("|" splits it on two lines) and the small hint. */
+export const HERO = {
+  /** Two lines over the picture: heavy wide words, then the slanted one. */
+  front: { en: [['Interactive', 'designer'], ['& digital', 'artist']], es: [['Diseñador', 'interactivo'], ['y artista', 'digital']] } as Record<'en' | 'es', [string, string][]>,
+  /** Small print around the figure. */
+  caps: [
+    { en: 'Marco Emilio\nHiguita', es: 'Marco Emilio\nHiguita' },
+    { en: 'Illustration\nBranding\n3D, motion, UI', es: 'Ilustración\nBranding\n3D, motion, UI' },
+    { en: 'Move around.\nTry the lamp.', es: 'Muévete por ahí.\nPrueba la lámpara.' },
+  ] as L[],
 }
 
-export const WELCOME = {
-  title: { en: 'YOU’VE GOT INTERNET!', es: '¡TIENES INTERNET!' } as L,
-  body: {
-    es: 'Bienvenido a EMIACHE, mi pequeña e innecesariamente elaborada esquina de internet. Un espacio donde conviven mis proyectos, mis experimentos, mis obsesiones visuales y todas esas cosas que hago cuando mi cerebro decide no quedarse quieto. No necesitas crear una cuenta, recordar una contraseña ni aceptar una solicitud de amistad. Solo necesitas un poco de curiosidad.',
-    en: "Welcome to EMIACHE, my small and unnecessarily elaborate corner of the internet. A place where my projects, my experiments, my visual obsessions and all the things I make when my brain refuses to sit still live together. You don't need to create an account, remember a password or accept a friend request. You just need a little curiosity.",
-  } as L,
-  a: { en: 'Feel free to click around.', es: 'Siéntete libre de dar clic por ahí.' } as L,
-  b: { en: 'You’re connected. Have fun.', es: 'Estás conectado. Diviértete.' } as L,
-}
-
-export const BOOT_LINES: L[] = [
-  { en: 'Connecting to Marco’s brain...', es: 'Conectando con el cerebro de Marco...' },
-  { en: 'Initializing EMIACHE Network', es: 'Iniciando EMIACHE Network' },
-  { en: 'Loading creative files...', es: 'Cargando archivos creativos...' },
-  { en: 'Human detected', es: 'Humano detectado' },
-  { en: 'Connection established.', es: 'Conexión establecida.' },
+type Seg = [string, number?]
+/** The introduction, told in the chair. */
+export const MOMENTS: { head?: { es: string; en: string }; body: { es: Seg[]; en: Seg[] } }[] = [
+  {
+    head: { es: '5 ft de altura,|10 ft de creatividad.', en: '5 ft tall,|10 ft of creativity.' },
+    body: {
+      es: [['¡Hey! Soy Marco Emilio Higuita, también conocido en internet como EMIACHE.']],
+      en: [["Hey! I'm Marco Emilio Higuita, also known on the internet as EMIACHE."]],
+    },
+  },
+  { body: {
+      es: [
+        ["Soy "],
+        ["diseñador interactivo", 1],
+        [", "],
+        ["artista digital", 1],
+        [" y un "],
+        ["curioso por naturaleza", 1],
+        [" que disfruta mezclando arte, diseño y tecnología."],
+      ],
+      en: [
+        ["I'm an "],
+        ["interactive designer", 1],
+        [", a "],
+        ["digital artist", 1],
+        [" and "],
+        ["curious by nature", 1],
+        [", someone who enjoys mixing art, design and technology."],
+      ],
+    } },
+  { body: {
+      es: [
+        ["Mi trabajo va desde la creación de "],
+        ["identidades visuales", 1],
+        [", "],
+        ["ilustraciones", 1],
+        [" y "],
+        ["piezas gráficas", 1],
+        [" hasta la "],
+        ["dirección de arte", 1],
+        [", la "],
+        ["animación", 1],
+        [", la "],
+        ["programación creativa", 1],
+        [" y el desarrollo de "],
+        ["experiencias interactivas e inmersivas", 1],
+        [". Incluso puedo ser "],
+        ["estilista", 1],
+        [
+          " de vez en cuando, porque la moda también es una de mis grandes pasiones.",
+        ],
+      ],
+      en: [
+        ["My work goes from "],
+        ["visual identities", 1],
+        [", "],
+        ["illustrations", 1],
+        [" and "],
+        ["graphic pieces", 1],
+        [" to "],
+        ["art direction", 1],
+        [", "],
+        ["animation", 1],
+        [", "],
+        ["creative coding", 1],
+        [" and building "],
+        ["interactive and immersive experiences", 1],
+        [". I can even be a "],
+        ["stylist", 1],
+        [" now and then, because fashion is one of my great passions too."],
+      ],
+    } },
+  {
+    head: {
+      es: "Mi creatividad tiene muchos formatos y, por suerte, ninguno es definitivo.",
+      en: "My creativity comes in many formats and, luckily, none of them is final.",
+    },
+    body: {
+      es: [
+        [
+          "Me gusta experimentar, descubrir nuevas formas de crear y hacer cosas que no solo se vean bien, sino que también provoquen algo.",
+        ],
+      ],
+      en: [
+        [
+          "I like to experiment, find new ways of making, and make things that don't just look good but also make you feel something.",
+        ],
+      ],
+    },
+  },
 ]
-
-export const TOOLBOX = {
-  title: { es: 'MUCHAS HERRAMIENTAS. CERO GANAS DE HACER SIEMPRE LO MISMO.', en: 'MANY TOOLS. ZERO DESIRE TO ALWAYS DO THE SAME THING.' } as L,
-  kicker: { en: '8+ YEARS OF CLICKING THINGS.', es: '8+ AÑOS DANDO CLIC A COSAS.' } as L,
-  body: {
-    es: 'Llevo más de ocho años explorando el universo Adobe y descubriendo que siempre hay otra manera de hacer las cosas. Entre Photoshop, Illustrator, After Effects y el resto de la suite, he construido una caja de herramientas que se sigue expandiendo con Maya, Blender, Unity, TouchDesigner, programación frontend y programación visual. También me interesa todo lo que sucede fuera del software: la moda, las tendencias, la cultura de internet y las nuevas formas de expresión visual. Las herramientas se actualizan. Mi curiosidad también.',
-    en: "I've spent more than eight years exploring the Adobe universe and finding out there's always another way to do things. Between Photoshop, Illustrator, After Effects and the rest of the suite, I've built a toolbox that keeps growing with Maya, Blender, Unity, TouchDesigner, frontend development and visual programming. I'm also into everything that happens outside software: fashion, trends, internet culture and new forms of visual expression. Tools get updated. So does my curiosity.",
-  } as L,
-  installing: { en: 'Currently installing new skills...', es: 'Instalando nuevas habilidades...' } as L,
-  expandable: { en: 'Inventory expandable. Learning never stops.', es: 'Inventario ampliable. Aprender nunca se detiene.' } as L,
-}
 
 export type FileCopy = {
   slug: string
@@ -165,6 +235,8 @@ export const WARDROBE = {
 
 export const CLOSING = {
   title: { en: 'LET’S MAKE SOMETHING COOL.', es: 'HAGAMOS ALGO COOL.' } as L,
+  /** Same line stacked, its last word echoing down. */
+  lines: { en: 'Let’s make|something|cool.|cool.|cool.', es: 'Hagamos|algo|cool.|cool.|cool.' } as L,
   body: {
     es: '¿Tienes una idea extraña, un proyecto difícil de explicar o algo que todavía no sabes cómo hacer? Probablemente me interese.',
     en: "Got a strange idea, a project that's hard to explain or something you don't know how to make yet? I'm probably interested.",
@@ -174,13 +246,13 @@ export const CLOSING = {
   thanks: { es: '¡Lo lograste! Gracias por recorrer mi pequeño rincón de internet.', en: 'You made it! Thanks for exploring my little corner of the internet.' } as L,
 }
 
-/** Network sections, in scroll order. */
-export const SECTIONS: { id: string; label: L; icon: string }[] = [
-  { id: 'profile', label: { en: 'My Profile', es: 'Mi perfil' }, icon: 'perfil' },
-  { id: 'world', label: { en: 'My Creative World', es: 'Mi mundo creativo' }, icon: 'foto' },
-  { id: 'stickers', label: { en: 'Sticker Playground', es: 'Zona de stickers' }, icon: 'botella' },
-  { id: 'wardrobe', label: { en: 'My Wardrobe', es: 'Mi clóset' }, icon: 'camiseta' },
-  { id: 'message', label: { en: 'Send a Message', es: 'Enviar un mensaje' }, icon: 'chat' },
+/** Sections in scroll order: header links and the full-screen menu. */
+export const SECTIONS: { id: string; label: L }[] = [
+  { id: 'about-me', label: { en: 'About', es: 'Sobre mí' } },
+  { id: 'world', label: { en: 'Projects', es: 'Proyectos' } },
+  { id: 'loose', label: { en: 'Loose files', es: 'Archivos sueltos' } },
+  { id: 'wardrobe', label: { en: 'Wardrobe', es: 'Clóset' } },
+  { id: 'message', label: { en: 'Contact', es: 'Contacto' } },
 ]
 
 export const UIX = {

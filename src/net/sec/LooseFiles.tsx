@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPE } from 'react'
+import { Heat } from '../../components/Heat'
 import { createPortal } from 'react-dom'
 import { useInView } from 'framer-motion'
 import { WORK } from '../../data/work'
@@ -119,9 +120,10 @@ export function LooseFiles() {
   const up = () => (drag.current = null)
 
   return (
-    <div className="recap">
+    <div id="loose" className="recap">
       <header className="recap-head">
-        <h3 className="recap-title">{t({ en: 'Loose files', es: 'Archivos sueltos' })}</h3>
+        <h3 className="sr-only">{t({ en: 'Loose files', es: 'Archivos sueltos' })}</h3>
+        <Heat className="recap-title" lines={[t({ en: 'LOOSE FILES', es: 'ARCHIVOS SUELTOS' })]} ink={[0.95, 0.09, 0.05]} melt={0.05} from={0} />
         <p className="recap-body">
           {t({
             en: "Giro d'Italia Women, the U24 underwater hockey team, Nexos and illustration. Open a folder or a file to see it in full." + (TOUCH ? '' : ' You can also drag them around.'),
@@ -131,6 +133,7 @@ export function LooseFiles() {
       </header>
       <div className="mon">
         <div className={'mon-screen' + (folder ? ' focus' : '')}>
+          <Heat light={-0.3} className="mon-heat" />
           <ul className="mon-folders">
             {FOLDERS.map((f) => (
               <li key={f.id}>
