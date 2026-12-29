@@ -16,19 +16,14 @@ export const HERO = {
   /** Two lines over the picture: heavy wide words, then the slanted one. */
   front: { en: [['Interactive', 'designer'], ['& digital', 'artist']], es: [['Diseñador', 'interactivo'], ['y artista', 'digital']] } as Record<'en' | 'es', [string, string][]>,
   /** Small facts around the figure, from what the user told about themself: Vans, checkerboard, fashion, series. */
-  /** Each spot takes turns between its facts. */
   caps: [
-    [
-      { en: 'Soft spot for Vans\nand checkerboards', es: 'Debilidad por los Vans\ny los cuadros' },
-      { en: 'Nazarene fish', es: 'Pez de nazareno' },
-    ],
-    [{ en: 'Fashion counts\nas design', es: 'La moda también\nes diseño' }],
-    [
-      { en: 'Underground\nsounds better', es: 'Lo under\nsuena mejor' },
-      { en: 'Always looking\nfor sea and waves', es: 'Siempre buscando\nmar y olas' },
-      { en: 'One more episode\nand that’s it', es: 'Un capítulo más\ny ya' },
-    ],
-  ] as L[][],
+    { en: 'Soft spot for Vans\nand checkerboards', es: 'Debilidad por los Vans\ny los cuadros' },
+    { en: 'Fashion counts\nas design', es: 'La moda también\nes diseño' },
+    { en: 'One more episode\nand that’s it', es: 'Un capítulo más\ny ya' },
+    { en: 'Underground\nsounds better', es: 'Lo under\nsuena mejor' },
+    { en: 'Nazarene\nfish', es: 'Pez de\nnazareno' },
+    { en: 'Always looking\nfor sea and waves', es: 'Siempre buscando\nmar y olas' },
+  ] as L[],
 }
 
 type Seg = [string, number?]

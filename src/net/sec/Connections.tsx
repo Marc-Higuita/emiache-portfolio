@@ -41,7 +41,6 @@ export function Connections() {
         </div>
       </div>
       <div className="bye-say">
-        <div className="burn" aria-hidden="true" />
         <p className="bye-body">{t(CLOSING.body)}</p>
       </div>
       </div>

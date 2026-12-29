@@ -82,6 +82,8 @@ function Hero({ reduced, children }: { reduced: boolean; children?: ReactNode })
     <div ref={root} className={'stu' + (dark ? ' dark' : '')}>
       {children}
       <div className="stu-room" aria-hidden="true" />
+      {/* a group of its own: the headline stays white on the wall and only inverts over the things in the room */}
+      <div className="stu-set">
       <div className="stu-frame stu-back" aria-hidden="true">
         <img
           src="/studio/sofa.webp"
@@ -142,26 +144,22 @@ function Hero({ reduced, children }: { reduced: boolean; children?: ReactNode })
           </span>
         ))}
       </h1>
-      <Facts />
+      {/* a faint plain copy keeps the headline readable where the inversion lands on greys */}
+      <div className="stu-type stu-over stu-veil" aria-hidden="true">
+        {HERO.front[lang].map(([w, last], k) => (
+          <span key={k} className="ln">
+            {w} {last}
+          </span>
+        ))}
+      </div>
+      </div>
+      {HERO.caps.map((c, k) => (
+        <p key={k} className={`stu-cap c${k + 1}`}>
+          {t(c)}
+        </p>
+      ))}
     </div>
   )
-}
-
-/** The small facts around the figure; two spots take turns so the picture stays clear. */
-function Facts() {
-  const t = useT()
-  const [n, setN] = useState(0)
-  useEffect(() => {
-    const id = setInterval(() => setN((v) => v + 1), 3800)
-    return () => clearInterval(id)
-  }, [])
-  return HERO.caps.map((set, k) => (
-    <p key={k} className={`stu-cap c${k + 1}`}>
-      <span key={n % set.length} className="stu-fact">
-        {t(set[n % set.length])}
-      </span>
-    </p>
-  ))
 }
 
 /** One thought of the introduction. Each leaves while the next is already arriving. */
@@ -244,7 +242,7 @@ export function StudioSection() {
       <span id="about-me" className="intro-anchor" />
       <div className="intro-pin">
         <motion.div className="intro-warm" style={{ ['--rise' as string]: warm }} aria-hidden="true">
-          <div className="burn" />
+          {chair && <Heat light={0.3} />}
         </motion.div>
         <motion.div
           className="intro-hero"

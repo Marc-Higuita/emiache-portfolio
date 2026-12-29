@@ -1,13 +1,19 @@
 import { useEffect, useRef } from 'react'
 import { useReducedMotion } from '../lib/prefs'
 
-/** Two burnt textures with folds and streaks. Each fish drags the other one behind it. */
-const BURN = ['/studio/burn-hot.webp', '/studio/burn-cold.webp'].map((src) => {
+/** Smooth heat behind: base and three glows. Each fish drags the other one after it. */
+const HEATS = [
+  ['#d62408', '#ff6a14', '#8e0d03', '#f2400c'],
+  ['#0a3bd2', '#13a6ff', '#07157e', '#0f63f0'],
+]
+/** The liquid lives inside the letters, in the opposite colour of the page. */
+const LIQUID = ['/studio/liquid-cold.webp', '/studio/liquid-hot.webp'].map((src) => {
   const im = new Image()
   im.src = src
   return im
 })
-const FLAT = ['#c81c06', '#0a2cd6']
+const FLAT = ['#35cdf8', '#ffae2c']
+const INK = '#0d0503'
 const TYPE = "'EMI Wide', sans-serif"
 
 const sheet = (w: number, h: number) => {
@@ -17,7 +23,7 @@ const sheet = (w: number, h: number) => {
   return cv
 }
 
-/** White letters stretched to a box. They are laid over the heat as a difference, so they take its opposite colour. */
+/** White letters stretched to a box. They are the mould the liquid is poured into. */
 function letters(text: string, w: number, h: number, track: number) {
   const cv = sheet(w, h)
   const c = cv.getContext('2d')!
@@ -130,6 +136,8 @@ export function Curtain({ go, calm = false, quiet = false }: { go?: () => number
     const born = performance.now()
     const first = 0
     let full = 0 // when a calm curtain got to 100
+    const ink = sheet(2, 2)
+    const m = ink.getContext('2d')!
     let raf = 0
     let name: HTMLCanvasElement | undefined
     let swimmers: HTMLCanvasElement[] = []
@@ -141,52 +149,63 @@ export function Curtain({ go, calm = false, quiet = false }: { go?: () => number
       const k = Math.min(devicePixelRatio, 1.5)
       el.width = Math.max(2, el.clientWidth * k)
       el.height = Math.max(2, el.clientHeight * k)
+      ink.width = el.width
+      ink.height = el.height
       name = undefined
       swimmers = []
       digits = {}
     }
-    // white where it burns the other way, black where the texture goes through untouched
-    const swimmer = () => (swimmers[0] ??= fish(Math.min(el.width * 0.62, el.height * 0.8), '#000', '#fff'))
+    // its own ink is liquid too, and swims along with it
+    const swimmer = () => {
+      if (swimmers[0]) return swimmers[0]
+      const f = fish(Math.min(el.width * 0.62, el.height * 0.8), INK, '#fff')
+      const im = LIQUID[0]
+      if (!im.naturalWidth) return f
+      const flat = sheet(f.width, f.height)
+      flat.getContext('2d')!.drawImage(f, 0, 0)
+      const fc = f.getContext('2d')!
+      fc.setTransform(1, 0, 0, 1, 0, 0)
+      fc.globalCompositeOperation = 'multiply'
+      fc.drawImage(im, 0, 0, f.width, f.height)
+      fc.globalCompositeOperation = 'destination-in'
+      fc.drawImage(flat, 0, 0)
+      return (swimmers[0] = f)
+    }
     const count = (n: number) => (digits[n] ??= letters(String(n).padStart(3, '0'), el.width * (el.width > el.height ? 0.4 : 0.85), el.height * (el.width > el.height ? 0.36 : 0.2), 6))
     const page = (k: number, t: number) => {
       const [w, h] = [el.width, el.height]
-      const i = (first + k) % BURN.length
-      c.fillStyle = FLAT[i]
+      const i = (first + k) % HEATS.length
+      const [base, ...glows] = HEATS[i]
+      c.fillStyle = base
       c.fillRect(0, 0, w, h)
-      const im = BURN[i]
-      if (im.naturalWidth) {
-        // the picture sways in thin bands, so the whole texture rolls like water
-        const s = Math.max((w * 1.16) / im.naturalWidth, (h * 1.12) / im.naturalHeight)
-        const [bw, bh] = [im.naturalWidth * s, im.naturalHeight * s]
-        const [ox, oy] = [(w - bw) / 2 + Math.sin(t * 0.35) * w * 0.02, (h - bh) / 2 + Math.cos(t * 0.3) * h * 0.02]
-        const bands = still ? 1 : 90
-        for (let j = 0; j < bands; j++) {
-          const dx = still ? 0 : Math.sin(j * 0.11 + t * 1.5) * w * 0.026 + Math.sin(j * 0.27 - t * 1.1) * w * 0.008
-          const y = oy + (j * bh) / bands
-          c.drawImage(im, 0, (j * im.naturalHeight) / bands, im.naturalWidth, im.naturalHeight / bands, ox + dx, Math.floor(y), bw, Math.ceil(bh / bands) + 1)
-        }
-      }
-      c.globalCompositeOperation = 'difference'
+      glows.forEach((g, j) => {
+        const x = w * (0.5 + 0.48 * Math.sin(t * (0.5 + j * 0.17) + j * 2.3))
+        const y = h * (0.5 + 0.5 * Math.cos(t * (0.4 + j * 0.13) + j * 1.7))
+        const f = c.createRadialGradient(x, y, 0, x, y, Math.max(w, h) * 0.55)
+        f.addColorStop(0, g)
+        f.addColorStop(1, g + '00')
+        c.fillStyle = f
+        c.fillRect(0, 0, w, h)
+      })
+      m.globalCompositeOperation = 'source-over'
+      m.clearRect(0, 0, w, h)
       const a = (name ??= soften(letters('EMIACHE', w * 0.965, h * (w > h ? 0.5 : 0.34), 9)))
       const [top, rows] = [h * (w > h ? 0.045 : 0.1), 140]
       for (let i = 0; i < rows; i++) {
         const y = Math.round((i * a.height) / rows)
         const tall = Math.round(((i + 1) * a.height) / rows) - y
         const dx = still ? 0 : Math.sin(i * 0.072 + t * 5) * w * 0.009 + Math.sin(i * 0.2 - t * 8) * w * 0.003
-        c.drawImage(a, 0, y, a.width, tall, w * 0.0175 + dx, Math.round(top) + y, a.width, tall)
+        m.drawImage(a, 0, y, a.width, tall, w * 0.0175 + dx, Math.round(top) + y, a.width, tall)
       }
-      if (quiet) {
-        c.globalCompositeOperation = 'source-over'
-        return
-      }
+      if (!quiet) {
       // the new number runs down like paint, column by column, and squeezes the old one out
       const [was, now] = [count(pour.from), count(pour.to)]
       const [left, y0] = [Math.round(w * 0.9825 - now.width), Math.round(h * 0.9 - now.height)]
       const step = Math.max(2, Math.round(now.width / 260))
       for (let x = 0; x < now.width; x += step) {
         const lag = 0.5 + 0.28 * Math.sin((x / now.width) * 21) + 0.22 * Math.sin((x / now.width) * 52 + 1)
-        const m = Math.min(1, Math.max(0, pour.t * 1.7 - lag * 0.7))
-        const line = Math.round(now.height * m * m * (3 - 2 * m))
+        const q = Math.min(1, Math.max(0, pour.t * 1.7 - lag * 0.7))
+        const line = Math.round(now.height * q * q * (3 - 2 * q))
         const wide = Math.min(step, now.width - x)
         // the lower part of every column runs down in drops of its own length
         const u = x / now.width
@@ -198,12 +217,24 @@ export function Curtain({ go, calm = false, quiet = false }: { go?: () => number
           if (b <= a) return
           const at = (y: number) => y0 + sag + y + (y > cut ? ((y - cut) / (now.height - cut)) * drop : 0)
           const mid = Math.min(b, Math.max(a, cut))
-          if (mid > a) c.drawImage(im, x, a, wide, mid - a, left + x, at(a), wide, at(mid) - at(a))
-          if (b > mid) c.drawImage(im, x, mid, wide, b - mid, left + x, at(mid), wide, at(b) - at(mid))
+          if (mid > a) m.drawImage(im, x, a, wide, mid - a, left + x, at(a), wide, at(mid) - at(a))
+          if (b > mid) m.drawImage(im, x, mid, wide, b - mid, left + x, at(mid), wide, at(b) - at(mid))
         }
         put(now, 0, line)
         put(was, line, now.height)
       }
+      }
+      // pour the liquid into everything written so far
+      m.globalCompositeOperation = 'source-in'
+      const im = LIQUID[i]
+      m.fillStyle = FLAT[i]
+      if (!im.naturalWidth) m.fillRect(0, 0, w, h)
+      else {
+        const s = Math.max((w * 1.2) / im.naturalWidth, (h * 1.2) / im.naturalHeight)
+        const [bw, bh] = [im.naturalWidth * s, im.naturalHeight * s]
+        m.drawImage(im, (w - bw) / 2 + (still ? 0 : Math.sin(t * 0.8) * w * 0.08), (h - bh) / 2 + (still ? 0 : Math.cos(t * 0.65) * h * 0.08), bw, bh)
+      }
+      c.drawImage(ink, 0, 0)
       c.globalCompositeOperation = 'overlay'
       c.fillStyle = grain
       c.fillRect(0, 0, w, h)
@@ -248,7 +279,6 @@ export function Curtain({ go, calm = false, quiet = false }: { go?: () => number
       page(k + 1, t)
       c.restore()
       const f = swimmer()
-      c.globalCompositeOperation = 'difference'
       const mid = h * (0.56 + 0.05 * Math.sin(t * 4))
       const cut = 5
       for (let sx = 0; sx < f.width; sx += cut) {

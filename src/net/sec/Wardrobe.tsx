@@ -131,7 +131,9 @@ export function Wardrobe() {
       <WardrobeCover />
       <div ref={track} className="ward2-track">
       <motion.div className="ward2-sticky" style={reduced ? undefined : { ['--in' as string]: figure }}>
-      <motion.div className="burn ward2-burn" style={reduced ? undefined : { opacity: skin }} aria-hidden="true" />
+      <motion.div className="ward2-skin" style={reduced ? undefined : { opacity: skin }} aria-hidden="true">
+        <Heat light={0.24} className="ward2-heat" />
+      </motion.div>
       <div className="grain" aria-hidden="true" />
       {reduced ? (
         <p className="sec-body ward2-body">{t(WARDROBE.body)}</p>

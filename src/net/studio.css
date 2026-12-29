@@ -213,7 +213,7 @@
 /* nothing drawn over the studio may catch the click meant for the lamp or the bear */
 .intro-says, .intro-name, .intro-chair, .intro-warm, .intro .grain, .stu-type { pointer-events: none; }
 /* a deeper red under the inverted letters keeps the cyan bright */
-.ward2-heat::after { content: ''; position: absolute; inset: 0; background: rgb(214 104 96); mix-blend-mode: multiply; }
+.intro-warm::after, .ward2-heat::after { content: ''; position: absolute; inset: 0; background: rgb(214 104 96); mix-blend-mode: multiply; }
 .say-body { font-weight: 600; }
 /* the Spanish line is longer */
 :lang(es) .stu-over { font-size: min(6vw, 14svh); }
@@ -225,23 +225,16 @@
 .bye-hot > .heat { z-index: -1; -webkit-mask: linear-gradient(transparent, #000 26svh); mask: linear-gradient(transparent, #000 26svh); }
 .bye-hot .bye-top { background: none; }
 .bye-hot .bye-body { margin-block: 0; padding: 2svh 0 clamp(36px, 8svh, 80px); color: var(--os-ink); font-weight: 600; }
-/* round 7: a burnt texture for the inverted letters to show */
-.burn { position: absolute; inset: 0; overflow: hidden; pointer-events: none; --b: url(/studio/burn-hot.webp); }
-.burn.cold { --b: url(/studio/burn-cold.webp); }
-.burn::before { content: ''; position: absolute; inset: -14%; background: var(--b) center / cover; animation: burn 22s ease-in-out infinite alternate; }
-@keyframes burn { from { transform: translate3d(-5%, -4%, 0) scale(1.04); } to { transform: translate3d(5%, 4%, 0) scale(1.2) rotate(2.5deg); } }
-@media (prefers-reduced-motion: reduce) { .burn::before { animation: none; } }
+/* liquid inside the letters: a soft marbled ink, laid over as a difference, so the picture behind still shows */
+.say-head, .say-body, .ward2-line, .world4-title, .bye-hot .bye-body, .wcover-b .fit-t { color: transparent; background: url(/studio/ink.webp) 0 0 / max(56vw, 620px) auto; -webkit-background-clip: text; background-clip: text; animation: ink 26s linear infinite alternate; }
+@keyframes ink { to { background-position: 100vw 46vw; } }
+@media (prefers-reduced-motion: reduce) { .say-head, .say-body, .ward2-line, .world4-title, .bye-hot .bye-body, .wcover-b .fit-t { animation: none; } }
 .stu-tip { bottom: 68%; left: 56%; }
-.bye-say { position: relative; isolation: isolate; margin-top: -14svh; padding-top: 14svh; }
-.bye-say .burn { z-index: -1; -webkit-mask: linear-gradient(transparent, #000 22svh); mask: linear-gradient(transparent, #000 22svh); }
-.bye-hot .bye-body { margin: 0 1.8vw; max-width: none; padding: 6svh 0 clamp(36px, 7svh, 72px); color: #fff; mix-blend-mode: difference; font: 400 clamp(22px, 2.95vw, 62px)/1 'EMI Wide', var(--font-display); letter-spacing: -0.05em; }
+.bye-say { position: relative; margin-top: -14svh; padding-top: 14svh; }
+.bye-say::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent, rgb(214 60 40) 16svh); mix-blend-mode: multiply; }
+.bye-hot .bye-body { margin: 0 1.8vw; max-width: none; padding: 6svh 0 clamp(36px, 7svh, 72px); color: transparent; mix-blend-mode: difference; font: 400 clamp(22px, 2.95vw, 62px)/1 'EMI Wide', var(--font-display); letter-spacing: -0.05em; }
 @media (max-width: 1100px) and (orientation: portrait) { .bye-hot .bye-body { margin-inline: 5vw; font-size: clamp(22px, 5vw, 48px); } }
-.stu-fact { display: block; animation: fact 0.7s var(--ease-os); }
-@keyframes fact { from { opacity: 0; filter: blur(8px); transform: translateY(8px); } }
-@media (prefers-reduced-motion: reduce) { .stu-fact { animation: none; } }
-/* every thought of the chair crosses the big name and the burnt texture */
-.intro-warm .burn { background: var(--os-pink); }
-.intro-warm .burn::before { opacity: 0.84; filter: brightness(1.12); }
+/* every thought of the chair crosses the big name */
 .say-big { width: min(33vw, 680px); bottom: 14svh; }
 .say-big .say-body { font: 400 clamp(24px, 2.55vw, 50px)/0.98 'EMI Wide', var(--font-display); letter-spacing: -0.055em; }
 .say-big strong { font-size: 1.22em; letter-spacing: -0.06em; }
@@ -255,3 +248,18 @@
   .say-list strong { font-size: 1.15em; }
   .door-foot { bottom: 34svh; }
 }
+.stu-set { position: absolute; inset: 0; isolation: isolate; }
+.stu-over { mix-blend-mode: difference; }
+.stu-cap.c4 { left: 13.6vw; top: calc(10.3svh + var(--tall)); }
+.stu-cap.c5 { left: 71vw; top: calc(10.3svh + var(--tall)); }
+.stu-cap.c6 { right: 1.8vw; top: calc(18svh + var(--tall)); }
+.stu-cap.c3, .stu-cap.c6 { text-align: right; }
+@media (max-width: 1100px) and (orientation: portrait) {
+  .stu-cap.c2 { display: block; left: 5vw; top: calc(16.6svh + var(--tall)); }
+  .stu-cap.c4 { left: 45vw; top: calc(12svh + var(--tall)); }
+  .stu-cap.c5 { left: 5vw; top: 7.4svh; }
+  .stu-cap.c6 { right: 5vw; top: 7.4svh; }
+}
+.stu-over.stu-veil { mix-blend-mode: normal; opacity: calc(var(--wo, 1) * 0.5); text-shadow: none; }
+/* small text keeps one clear tone, the liquid is for the big words */
+.say-list .say-body, .say-head + .say-body { background: none; color: #fff; }
