@@ -8,7 +8,7 @@ import { Glyph } from './Glyph'
 import './studio.css'
 
 /** What the first screen needs before the visitor can come in. Progress counts real files. */
-const ESSENTIAL = ['/studio/bones.webp', '/studio/sofa.webp', '/studio/lamp.webp', '/studio/human.webp', '/studio/head-16.webp', '/studio/bear-00.webp']
+const ESSENTIAL = ['/studio/fish.webp', '/studio/sofa.webp', '/studio/lamp.webp', '/studio/human.webp', '/studio/head-16.webp', '/studio/bear-00.webp']
 
 function useEssentialLoad() {
   const [n, setN] = useState(0)
@@ -33,7 +33,7 @@ export function Boot({ onDone }: { onDone: () => void }) {
   const p = useEssentialLoad()
   const [done, setDone] = useState(false)
   const real = useRef(0)
-  const at = useRef({ p: 0, t: 0 })
+  const at = useRef({ p: 0, t: 0, born: 0 })
   useEffect(() => {
     real.current = p
   }, [p])
@@ -41,6 +41,9 @@ export function Boot({ onDone }: { onDone: () => void }) {
   const go = useCallback(() => {
     const now = performance.now()
     const a = at.current
+    // on a very slow machine the door opens anyway
+    if (!a.born) a.born = now
+    if (now - a.born > 7000 && real.current >= 1) a.p = 1
     a.p = Math.min(real.current, a.p + (a.t ? Math.min(0.06, (now - a.t) / 2600) : 0))
     a.t = now
     if (a.p >= 1) setDone(true)
