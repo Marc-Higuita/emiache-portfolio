@@ -6,7 +6,7 @@ import { useReducedMotion } from '../lib/prefs'
 import { Curtain } from './Curtain'
 
 /** Just enough to cover the change; a page that is still on its way keeps the curtain down at 99. */
-const TIME = 1150
+const TIME = 1700
 const WAIT = 8000
 const pending = () => !!document.querySelector('.pwait')
 
@@ -50,12 +50,12 @@ export function PageLoader() {
           className="pload"
           role="status"
           aria-label={t({ en: 'Loading', es: 'Cargando' })}
-          initial={reduced ? { opacity: 0 } : { clipPath: 'inset(100% 0 0 0)' }}
-          animate={reduced ? { opacity: 1 } : { clipPath: 'inset(0% 0 0 0)' }}
-          exit={reduced ? { opacity: 0 } : { clipPath: 'inset(0 0 100% 0)' }}
-          transition={{ duration: 0.32, ease: [0.7, 0, 0.2, 1] }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: reduced ? 0.15 : 0.45, ease: 'easeInOut' }}
         >
-          <Curtain go={go} />
+          <Curtain go={go} quiet />
         </motion.div>
       )}
     </AnimatePresence>

@@ -34,7 +34,7 @@ export default function App() {
         <NetShell />
         <PageLoader />
         <main>
-          <Suspense fallback={<div className="pwait"><Curtain /></div>}>
+          <Suspense fallback={<div className="pwait"><Curtain quiet /></div>}>
             <Routes>
               {['', '/es'].flatMap((prefix) => [
                 <Route

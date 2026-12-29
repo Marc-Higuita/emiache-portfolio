@@ -40,7 +40,10 @@ export function Connections() {
           </SceneSlot>
         </div>
       </div>
-      <p className="bye-body">{t(CLOSING.body)}</p>
+      <div className="bye-say">
+        <div className="burn" aria-hidden="true" />
+        <p className="bye-body">{t(CLOSING.body)}</p>
+      </div>
       </div>
       <ul className="bye-links">
         {links.map((l) => (

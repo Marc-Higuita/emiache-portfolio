@@ -93,7 +93,7 @@ export function World() {
   return (
     <section id="world" className="net-sec world4">
       <header className="world4-head">
-        <div className="grain" aria-hidden="true" />
+        <div className="burn cold" aria-hidden="true" />
         <h2 className="world4-title">
           <span>{t({ en: 'Selected', es: 'Proyectos' })}</span> <i className="slant">{t({ en: 'projects', es: 'selectos' })}</i>
         </h2>

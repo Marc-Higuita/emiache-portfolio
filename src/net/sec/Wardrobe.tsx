@@ -100,6 +100,9 @@ export function Wardrobe() {
     ctl.current.intro = Math.min(1, Math.max(0, (v - 0.04) / (END - 0.04)))
     setArrived(v > END)
   })
+  // first the plain orange, then its texture, and only then the runway
+  const skin = useTransform(p, [0, 0.05], [0, 1])
+  const figure = useTransform(p, [0.035, 0.09], [0, 1])
   const stageO = useTransform(p, [END - 0.06, END + 0.04], [0, 1])
   const drag = useRef<{ x: number; phase: number; t: number } | null>(null)
 
@@ -127,8 +130,8 @@ export function Wardrobe() {
     <section id="wardrobe" ref={wrap} className={'net-sec ward2' + (reduced ? ' still' : '')}>
       <WardrobeCover />
       <div ref={track} className="ward2-track">
-      <div className="ward2-sticky">
-      <Heat light={0.24} className="ward2-heat" />
+      <motion.div className="ward2-sticky" style={reduced ? undefined : { ['--in' as string]: figure }}>
+      <motion.div className="burn ward2-burn" style={reduced ? undefined : { opacity: skin }} aria-hidden="true" />
       <div className="grain" aria-hidden="true" />
       {reduced ? (
         <p className="sec-body ward2-body">{t(WARDROBE.body)}</p>
@@ -229,7 +232,7 @@ export function Wardrobe() {
           </p>
         </motion.div>
       </div>
-      </div>
+      </motion.div>
       </div>
       <Outro />
     </section>

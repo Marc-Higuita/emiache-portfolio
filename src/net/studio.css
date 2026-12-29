@@ -225,3 +225,14 @@
 .bye-hot > .heat { z-index: -1; -webkit-mask: linear-gradient(transparent, #000 26svh); mask: linear-gradient(transparent, #000 26svh); }
 .bye-hot .bye-top { background: none; }
 .bye-hot .bye-body { margin-block: 0; padding: 2svh 0 clamp(36px, 8svh, 80px); color: var(--os-ink); font-weight: 600; }
+/* round 7: a burnt texture for the inverted letters to show */
+.burn { position: absolute; inset: 0; overflow: hidden; pointer-events: none; --b: url(/studio/burn-hot.webp); }
+.burn.cold { --b: url(/studio/burn-cold.webp); }
+.burn::before { content: ''; position: absolute; inset: -14%; background: var(--b) center / cover; animation: burn 22s ease-in-out infinite alternate; }
+@keyframes burn { from { transform: translate3d(-5%, -4%, 0) scale(1.04); } to { transform: translate3d(5%, 4%, 0) scale(1.2) rotate(2.5deg); } }
+@media (prefers-reduced-motion: reduce) { .burn::before { animation: none; } }
+.stu-tip { bottom: 68%; left: 56%; }
+.bye-say { position: relative; isolation: isolate; margin-top: -14svh; padding-top: 14svh; }
+.bye-say .burn { z-index: -1; -webkit-mask: linear-gradient(transparent, #000 22svh); mask: linear-gradient(transparent, #000 22svh); }
+.bye-hot .bye-body { margin: 0 1.8vw; max-width: none; padding: 6svh 0 clamp(36px, 7svh, 72px); color: #fff; mix-blend-mode: difference; font: 400 clamp(22px, 2.95vw, 62px)/1 'EMI Wide', var(--font-display); letter-spacing: -0.05em; }
+@media (max-width: 1100px) and (orientation: portrait) { .bye-hot .bye-body { margin-inline: 5vw; font-size: clamp(22px, 5vw, 48px); } }

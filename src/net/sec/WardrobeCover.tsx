@@ -21,7 +21,7 @@ export function WardrobeCover() {
   const x2 = useTransform(p, [0.15, 0.85], ['7vw', '-7vw'])
   const scale = useTransform(p, [0.1, 0.9], [0.94, 1.12])
   // the runway climbs over the cover while it is still pinned
-  const gone = useTransform(p, [0.5, 0.68], [1, 0])
+  const gone = useTransform(p, [0.46, 0.62], [1, 0])
   // the first frame looks to one side, the middle one to the front, the last to the other side: never the back
   const front = (LOOK.length - 1) / 2
   const frame = (ms: number) => {
@@ -51,7 +51,7 @@ export function WardrobeCover() {
         <motion.p className="stu-type wcover-b" style={reduced ? undefined : { x: x2, opacity: gone }}>
           <FitLine>{t(WARDROBE.title)}</FitLine>
         </motion.p>
-        <p className="wcover-note">{t(WARDROBE.kicker)}</p>
+        <motion.p className="wcover-note" style={reduced ? undefined : { opacity: gone }}>{t(WARDROBE.kicker)}</motion.p>
       </div>
     </div>
   )

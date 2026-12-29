@@ -1,13 +1,13 @@
 import { useEffect, useRef } from 'react'
 import { useReducedMotion } from '../lib/prefs'
 
-/** Each fish drags the next heat behind it: base, three glows, and the body of the fish. */
-const HEATS = [
-  ['#d62408', '#ff5a10', '#8e0d03', '#f2400c', '#36d6f5'],
-  ['#0a3bd2', '#13a6ff', '#07157e', '#0f63f0', '#ffb42a'],
-  ['#4a0503', '#d62408', '#150202', '#8e0d03', '#ff6a18'],
-]
-const INK = '#0d0503'
+/** Two burnt textures with folds and streaks. Each fish drags the other one behind it. */
+const BURN = ['/studio/burn-hot.webp', '/studio/burn-cold.webp'].map((src) => {
+  const im = new Image()
+  im.src = src
+  return im
+})
+const FLAT = ['#c81c06', '#0a2cd6']
 const TYPE = "'EMI Wide', sans-serif"
 
 const sheet = (w: number, h: number) => {
@@ -117,7 +117,7 @@ function fish(size: number, bg: string, ink: string) {
  * The loading screen of the whole site. `go` is asked on every frame for the progress, 0 to 1;
  * without it the number creeps towards 99 for as long as the wait lasts.
  */
-export function Curtain({ go, calm = false }: { go?: () => number; /** the front door: once loaded the fish keep passing, slowly, until somebody comes in */ calm?: boolean }) {
+export function Curtain({ go, calm = false, quiet = false }: { go?: () => number; /** between pages: the word and one pass of the fish, no number */ quiet?: boolean; /** the front door: once loaded the fish keep passing, slowly, until somebody comes in */ calm?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null)
   const ask = useRef(go)
   useEffect(() => {
@@ -128,7 +128,7 @@ export function Curtain({ go, calm = false }: { go?: () => number; /** the front
     const el = ref.current!
     const c = el.getContext('2d')!
     const born = performance.now()
-    const first = calm ? 0 : Math.floor(Math.random() * HEATS.length)
+    const first = 0
     let full = 0 // when a calm curtain got to 100
     let raf = 0
     let name: HTMLCanvasElement | undefined
@@ -145,26 +145,27 @@ export function Curtain({ go, calm = false }: { go?: () => number; /** the front
       swimmers = []
       digits = {}
     }
-    const swimmer = (k: number) => {
-      const i = (first + k) % HEATS.length
-      return (swimmers[i] ??= fish(Math.min(el.width * 0.62, el.height * 0.8), HEATS[i][4], INK))
-    }
+    // white where it burns the other way, black where the texture goes through untouched
+    const swimmer = () => (swimmers[0] ??= fish(Math.min(el.width * 0.62, el.height * 0.8), '#000', '#fff'))
     const count = (n: number) => (digits[n] ??= letters(String(n).padStart(3, '0'), el.width * (el.width > el.height ? 0.4 : 0.85), el.height * (el.width > el.height ? 0.36 : 0.2), 6))
     const page = (k: number, t: number) => {
       const [w, h] = [el.width, el.height]
-      const [base, ...glows] = HEATS[(first + k) % HEATS.length].slice(0, 4)
-      c.fillStyle = base
+      const i = (first + k) % BURN.length
+      c.fillStyle = FLAT[i]
       c.fillRect(0, 0, w, h)
-      const r = Math.max(w, h) * 0.55
-      glows.forEach((g, i) => {
-        const x = w * (0.5 + 0.48 * Math.sin(t * (0.5 + i * 0.17) + i * 2.3))
-        const y = h * (0.5 + 0.5 * Math.cos(t * (0.4 + i * 0.13) + i * 1.7))
-        const f = c.createRadialGradient(x, y, 0, x, y, r)
-        f.addColorStop(0, g)
-        f.addColorStop(1, g + '00')
-        c.fillStyle = f
-        c.fillRect(0, 0, w, h)
-      })
+      const im = BURN[i]
+      if (im.naturalWidth) {
+        // the picture sways in thin bands, so the whole texture rolls like water
+        const s = Math.max((w * 1.16) / im.naturalWidth, (h * 1.12) / im.naturalHeight)
+        const [bw, bh] = [im.naturalWidth * s, im.naturalHeight * s]
+        const [ox, oy] = [(w - bw) / 2 + Math.sin(t * 0.35) * w * 0.02, (h - bh) / 2 + Math.cos(t * 0.3) * h * 0.02]
+        const bands = still ? 1 : 90
+        for (let j = 0; j < bands; j++) {
+          const dx = still ? 0 : Math.sin(j * 0.11 + t * 1.5) * w * 0.026 + Math.sin(j * 0.27 - t * 1.1) * w * 0.008
+          const y = oy + (j * bh) / bands
+          c.drawImage(im, 0, (j * im.naturalHeight) / bands, im.naturalWidth, im.naturalHeight / bands, ox + dx, Math.floor(y), bw, Math.ceil(bh / bands) + 1)
+        }
+      }
       c.globalCompositeOperation = 'difference'
       const a = (name ??= soften(letters('EMIACHE', w * 0.965, h * (w > h ? 0.5 : 0.34), 9)))
       const [top, rows] = [h * (w > h ? 0.045 : 0.1), 140]
@@ -174,18 +175,34 @@ export function Curtain({ go, calm = false }: { go?: () => number; /** the front
         const dx = still ? 0 : Math.sin(i * 0.072 + t * 5) * w * 0.009 + Math.sin(i * 0.2 - t * 8) * w * 0.003
         c.drawImage(a, 0, y, a.width, tall, w * 0.0175 + dx, Math.round(top) + y, a.width, tall)
       }
+      if (quiet) {
+        c.globalCompositeOperation = 'source-over'
+        return
+      }
       // the new number runs down like paint, column by column, and squeezes the old one out
       const [was, now] = [count(pour.from), count(pour.to)]
-      const [left, y0] = [Math.round(w * 0.9825 - now.width), Math.round(h * 0.955 - now.height)]
-      const step = Math.max(3, Math.round(now.width / 150))
+      const [left, y0] = [Math.round(w * 0.9825 - now.width), Math.round(h * 0.9 - now.height)]
+      const step = Math.max(2, Math.round(now.width / 260))
       for (let x = 0; x < now.width; x += step) {
-        const lag = 0.5 + 0.28 * Math.sin(x / step / 7) + 0.22 * Math.sin(x / step / 2.9 + 1)
+        const lag = 0.5 + 0.28 * Math.sin((x / now.width) * 21) + 0.22 * Math.sin((x / now.width) * 52 + 1)
         const m = Math.min(1, Math.max(0, pour.t * 1.7 - lag * 0.7))
-        const sag = still ? 0 : Math.sin(x / step / 9 + t * 3) * now.height * 0.018
         const line = Math.round(now.height * m * m * (3 - 2 * m))
         const wide = Math.min(step, now.width - x)
-        if (line > 0) c.drawImage(now, x, 0, wide, now.height, left + x, y0 + sag, wide, line)
-        if (line < now.height) c.drawImage(was, x, 0, wide, was.height, left + x, y0 + line + sag, wide, now.height - line)
+        // the lower part of every column runs down in drops of its own length
+        const u = x / now.width
+        const run = Math.max(0, 0.55 * Math.sin(u * 47 + 0.6 * Math.sin(t * 0.9)) + 0.45 * Math.sin(u * 91 + 2))
+        const drop = still ? 0 : now.height * (0.05 + 0.34 * run * run * (0.75 + 0.25 * Math.sin(t * 1.3 + u * 20)))
+        const sag = still ? 0 : Math.sin(u * 17 + t * 2) * now.height * 0.02
+        const cut = Math.round(now.height * 0.7)
+        const put = (im: HTMLCanvasElement, a: number, b: number) => {
+          if (b <= a) return
+          const at = (y: number) => y0 + sag + y + (y > cut ? ((y - cut) / (now.height - cut)) * drop : 0)
+          const mid = Math.min(b, Math.max(a, cut))
+          if (mid > a) c.drawImage(im, x, a, wide, mid - a, left + x, at(a), wide, at(mid) - at(a))
+          if (b > mid) c.drawImage(im, x, mid, wide, b - mid, left + x, at(mid), wide, at(b) - at(mid))
+        }
+        put(now, 0, line)
+        put(was, line, now.height)
       }
       c.globalCompositeOperation = 'overlay'
       c.fillStyle = grain
@@ -213,10 +230,10 @@ export function Curtain({ go, calm = false }: { go?: () => number; /** the front
       }
       // two fish for one load; on a long wait they keep coming
       if (p >= 1 && !full) full = t
-      const swim = calm ? p + (full ? (t - full) * 0.3 : 0) : Math.max(p * 2, ask.current && p < 0.99 ? 0 : t * 1.25)
+      const swim = quiet ? (ask.current ? (p < 1 ? p * p * (3 - 2 * p) : 1) : t * 0.6) : calm ? p + (full ? (t - full) * 0.3 : 0) : Math.max(p * 2, ask.current && p < 0.99 ? 0 : t * 1.25)
       const k = Math.floor(swim)
-      const long = swimmer(k + 1).width
-      const x = -long * 0.35 + (swim - k) * (w + long * 0.75) // nose
+      const long = swimmer().width
+      const x = -long * 0.02 + (swim - k) * (w + long * 1.04) // nose
       page(k, t)
       const edge = x - long * 0.55
       c.save()
@@ -230,14 +247,16 @@ export function Curtain({ go, calm = false }: { go?: () => number; /** the front
       c.clip()
       page(k + 1, t)
       c.restore()
-      const f = swimmer(k + 1)
+      const f = swimmer()
+      c.globalCompositeOperation = 'difference'
       const mid = h * (0.56 + 0.05 * Math.sin(t * 4))
       const cut = 5
       for (let sx = 0; sx < f.width; sx += cut) {
         const back = 1 - sx / f.width // the head barely moves, the tail whips
         const dy = Math.sin(back * 5.4 + t * 15) * h * 0.075 * back * back + Math.sin(back * 3 + t * 15) * h * 0.012
-        c.drawImage(f, sx, 0, cut + 1, f.height, x - f.width + sx, mid - f.height / 2 + dy, cut + 1, f.height)
+        c.drawImage(f, sx, 0, cut, f.height, Math.round(x) - f.width + sx, mid - f.height / 2 + dy, cut, f.height)
       }
+      c.globalCompositeOperation = 'source-over'
     }
     const loop = (now: number) => {
       draw(now)
@@ -258,6 +277,6 @@ export function Curtain({ go, calm = false }: { go?: () => number; /** the front
       cancelAnimationFrame(raf)
       ro.disconnect()
     }
-  }, [still, calm])
+  }, [still, calm, quiet])
   return <canvas ref={ref} className="curtain" aria-hidden="true" />
 }

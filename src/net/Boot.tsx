@@ -8,7 +8,7 @@ import { Glyph } from './Glyph'
 import './studio.css'
 
 /** What the first screen needs before the visitor can come in. Progress counts real files. */
-const ESSENTIAL = ['/studio/sofa.webp', '/studio/lamp.webp', '/studio/human.webp', '/studio/head-16.webp', '/studio/bear-00.webp']
+const ESSENTIAL = ['/studio/burn-hot.webp', '/studio/burn-cold.webp', '/studio/sofa.webp', '/studio/lamp.webp', '/studio/human.webp', '/studio/head-16.webp', '/studio/bear-00.webp']
 
 function useEssentialLoad() {
   const [n, setN] = useState(0)
