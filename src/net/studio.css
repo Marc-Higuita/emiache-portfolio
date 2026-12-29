@@ -278,3 +278,4 @@
   .say-list { width: auto; }
   .say-list .say-body { font-size: clamp(17px, 2.9vw, 30px); }
 }
+@media (max-width: 1100px) and (orientation: portrait) { .door-foot { bottom: 23svh; } }

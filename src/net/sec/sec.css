@@ -120,7 +120,7 @@
 .ward2-otitle span { display: block; white-space: nowrap; }
 .ward2-otitle .r { justify-self: end; color: var(--os-desk); }
 .ward2-outro .ward2-story { max-width: none; margin: 0; font: 500 clamp(30px, 4.4vw, 84px)/1.1 var(--font-ui); letter-spacing: -0.04em; }
-.ward2-outro .ward2-pic { height: 0.92em; width: 1.6em; border-radius: 0.16em; image-rendering: pixelated; background: #111; box-shadow: none; transform-origin: center; }
+.ward2-outro .ward2-pic { height: 0.92em; width: 1.6em; border-radius: 0.16em; background: #111; box-shadow: none; transform-origin: center; }
 .ward2-outro .ward2-soon { margin: clamp(28px, 5vw, 64px) 0 0; font-size: clamp(14px, 1.4vw, 20px); color: #e8431a; text-align: right; }
 
 /* round 6: contact polish */
@@ -353,9 +353,11 @@
 
 /* round 9: the orange cools down into the first project */
 .world4 { background: #0a2fb4; }
-.world4-head { padding-bottom: clamp(110px, 20svh, 210px); background: linear-gradient(transparent 36%, rgb(122 16 20 / 0.75) 58%, rgb(38 14 70 / 0.94) 76%, #0a2fb4 98%), radial-gradient(60% 130% at 92% 0%, #f7801c, transparent 70%), radial-gradient(46% 90% at 34% 60%, #ee5a12, transparent 72%), radial-gradient(60% 130% at 0% 0%, #8e1206, transparent 75%), #d8340c; }
+.world4-head { padding-bottom: clamp(110px, 20svh, 210px); background: linear-gradient(transparent 36%, rgb(122 16 20 / 0.75) 58%, rgb(38 14 70 / 0.94) 76%, #0a2fb4 98%), radial-gradient(60% 130% at 92% 0%, #f7801c, transparent 70%), radial-gradient(46% 90% at 34% 60%, #ee5a12, transparent 72%), radial-gradient(60% 130% at 0% 0%, #a81606, transparent 75%), #d8340c; }
 .proj:first-child .proj-haze { -webkit-mask: linear-gradient(transparent, #000 46%); mask: linear-gradient(transparent, #000 46%); }
 @media (min-width: 761px) {
   .proj:first-child .proj-img { -webkit-mask: linear-gradient(90deg, #000 86%, transparent), linear-gradient(transparent, #000 9%); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, #000 86%, transparent), linear-gradient(transparent, #000 9%); mask-composite: intersect; }
 }
 .proj:first-child .proj-txt::before { -webkit-mask: linear-gradient(transparent, #000 60%); mask: linear-gradient(transparent, #000 60%); }
+/* round 10: the photos are small posters, give them room */
+.ward2-outro .ward2-pic { height: 1em; width: 2em; vertical-align: -0.14em; }

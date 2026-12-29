@@ -8,7 +8,7 @@ import { Glyph } from './Glyph'
 import './studio.css'
 
 /** What the first screen needs before the visitor can come in. Progress counts real files. */
-const ESSENTIAL = ['/studio/liquid-cold.webp', '/studio/liquid-hot.webp', '/studio/sofa.webp', '/studio/lamp.webp', '/studio/human.webp', '/studio/head-16.webp', '/studio/bear-00.webp']
+const ESSENTIAL = ['/studio/bones.webp', '/studio/sofa.webp', '/studio/lamp.webp', '/studio/human.webp', '/studio/head-16.webp', '/studio/bear-00.webp']
 
 function useEssentialLoad() {
   const [n, setN] = useState(0)
@@ -41,7 +41,7 @@ export function Boot({ onDone }: { onDone: () => void }) {
   const go = useCallback(() => {
     const now = performance.now()
     const a = at.current
-    a.p = Math.min(real.current, a.p + (a.t ? Math.min(0.1, (now - a.t) / 900) : 0))
+    a.p = Math.min(real.current, a.p + (a.t ? Math.min(0.1, (now - a.t) / 2600) : 0))
     a.t = now
     if (a.p >= 1) setDone(true)
     return a.p
@@ -82,7 +82,7 @@ export function Boot({ onDone }: { onDone: () => void }) {
       onClick={() => done && enter()}
       style={{ cursor: done ? 'pointer' : 'progress' }}
     >
-      <Curtain go={go} calm />
+      <Curtain go={go} />
       <div className="sr-only" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(p * 100)} aria-label={t({ en: 'Loading', es: 'Cargando' })} />
       <div className="door-foot">
         <button

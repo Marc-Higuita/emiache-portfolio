@@ -6,7 +6,7 @@ import { useReducedMotion } from '../lib/prefs'
 import { Curtain } from './Curtain'
 
 /** Just enough to cover the change; a page that is still on its way keeps the curtain down at 99. */
-const TIME = 1700
+const TIME = 2000
 const WAIT = 8000
 const pending = () => !!document.querySelector('.pwait')
 
