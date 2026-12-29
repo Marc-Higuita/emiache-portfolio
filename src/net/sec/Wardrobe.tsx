@@ -77,6 +77,9 @@ function Line({ text, p, a, b, k }: { text: string; p: MotionValue<number>; a: n
   )
 }
 
+/** The rack keeps its own names; English shows them in English. */
+const IN_EN: Record<string, string> = { Ciclismo: 'Cycling', Rosa: 'Pink', Lila: 'Lilac', Tigre: 'Tiger' }
+
 export function Wardrobe() {
   const t = useT()
   const reduced = useReducedMotion()
@@ -90,6 +93,7 @@ export function Wardrobe() {
   const [jump, setJump] = useState<{ i: number; n: number } | null>(null)
   const ctl = useRef<WardCtl>({ i: 0, phase: FRONT, zoom: 0, busy: false, intro: reduced ? 1 : 0 })
   const lang = useLang()
+  const named = (g: string) => (lang === 'en' ? (IN_EN[g] ?? g) : g)
   const track = useRef<HTMLDivElement>(null)
   const { scrollYProgress: p } = useScroll({ target: track, offset: ['start start', 'end end'] })
   const lines = WARDROBE.body[lang].match(/[^.]+[.]+(\s|$)/g)?.map((x) => x.trim()) ?? [WARDROBE.body[lang]]
@@ -149,9 +153,9 @@ export function Wardrobe() {
 
       <div className={'ward2-stage' + (zoom ? ' zoomed' : '') + (arrived ? ' arrived' : '')}>
         {/* editorial type that changes as the rack is explored */}
-        <motion.div className="ward2-hot" aria-hidden="true" style={{ opacity: reduced ? 1 : stageO, ['--len' as string]: GARMENT_TITLE[i].length }}>
+        <motion.div className="ward2-hot" aria-hidden="true" style={{ opacity: reduced ? 1 : stageO, ['--len' as string]: named(GARMENT_TITLE[i]).length }}>
           <motion.div key={GARMENTS[i]} initial={reduced ? false : { y: '18%', opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.6, ease: [0.2, 0.9, 0.1, 1] }}>
-            <Heat lines={[GARMENT_TITLE[i].toUpperCase()]} light={0.12} melt={0.07} from={0.5} wave={1} />
+            <Heat lines={[named(GARMENT_TITLE[i]).toUpperCase()]} light={0.12} melt={0.07} from={0.5} wave={1} />
           </motion.div>
         </motion.div>
         <motion.div className="ward2-type" aria-hidden="true" style={{ opacity: reduced ? 1 : stageO }}>
@@ -205,7 +209,7 @@ export function Wardrobe() {
             </button>
             {GARMENTS.map((g, k) => (
               <button key={g} type="button" className={'ward2-chip px' + (k === i ? ' on' : '')} aria-pressed={k === i} onClick={() => go(k)}>
-                {String(k + 1).padStart(2, '0')} {k > 1 ? `${GARMENT_TITLE[k]} ${g}` : g}
+                {String(k + 1).padStart(2, '0')} {k > 1 ? `${GARMENT_TITLE[k]} ${named(g)}` : named(g)}
               </button>
             ))}
             <button type="button" className="key" onClick={() => go(i + 1)} aria-label={t({ en: 'Next garment', es: 'Prenda siguiente' })}>
