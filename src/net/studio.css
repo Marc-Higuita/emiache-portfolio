@@ -279,3 +279,8 @@
   .say-list .say-body { font-size: clamp(17px, 2.9vw, 30px); }
 }
 @media (max-width: 1100px) and (orientation: portrait) { .door-foot { bottom: 23svh; } }
+
+/* round 12: the facts are a whisper in white, a slow light runs through them */
+.stu-cap, .stu.dark .stu-cap, .stu.dark .stu-cap.c5 { color: rgb(255 255 255 / 0.9); padding: 0.9em; margin: -0.9em; text-shadow: 0 0 0.7em rgb(38 48 62 / 0.6), 0 0 0.16em rgb(38 48 62 / 0.35); -webkit-mask: linear-gradient(100deg, rgb(0 0 0 / 0.72) 30%, #000 50%, rgb(0 0 0 / 0.72) 70%) 0 0 / 300% 100%; mask: linear-gradient(100deg, rgb(0 0 0 / 0.72) 30%, #000 50%, rgb(0 0 0 / 0.72) 70%) 0 0 / 300% 100%; animation: whisper 9s ease-in-out infinite alternate; }
+@keyframes whisper { to { -webkit-mask-position: 100% 0; mask-position: 100% 0; } }
+@media (prefers-reduced-motion: reduce) { .stu-cap { animation: none; } }

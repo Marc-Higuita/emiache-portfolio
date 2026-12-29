@@ -14,7 +14,7 @@ import { WardrobeCover } from './WardrobeCover'
 const WardrobeScene = lazyPage(() => import('../../three/WardrobeScene'))
 
 /** The user's own photos and product picks, baked as pixel duotones (never shown as is). */
-const LIFE = Array.from({ length: 10 }, (_, i) => `/ropa/life/l${String(i + 1).padStart(2, '0')}.webp`)
+const LIFE = Array.from({ length: 13 }, (_, i) => `/ropa/life/l${String(i + 1).padStart(2, '0')}.webp`)
 
 
 /** A word of the closing text: lights up with the scroll, and dims again when scrolling back up. */
@@ -52,7 +52,7 @@ function Outro() {
       </div>
       <p className="ward2-story" aria-hidden="true">
         {words.map((w, k) => {
-          const pic = k > 0 && k % 7 === 3 && k < n - 2 ? LIFE[Math.floor(k / 7) % LIFE.length] : null
+          const pic = k > 0 && k % 7 === 3 && k < n - 2 ? (LIFE[Math.floor(k / 7)] ?? null) : null
           const a = reduced ? 0 : 0.2 + (k / n) * 0.68
           return <OutroWord key={k} w={w} p={p} a={a} pic={pic} />
         })}
