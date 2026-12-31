@@ -22,7 +22,11 @@ export function Film() {
     if (reduced) return
     const io = new IntersectionObserver(([e]) => {
       if (e.isIntersecting) v.play().catch(() => {})
-      else v.pause()
+      else {
+        // whoever comes back sees it from the start, through to the face at the end
+        v.pause()
+        v.currentTime = 0
+      }
     }, { threshold: 0.15 })
     io.observe(v)
     return () => io.disconnect()
@@ -38,7 +42,7 @@ export function Film() {
   return (
     <footer className="film" ref={ref}>
       <motion.div className="film-gate" style={reduced ? undefined : { scale: zoom }}>
-        <video ref={vid} src="/studio/metro.mp4" poster="/studio/metro.webp" muted loop playsInline preload="none" tabIndex={-1} aria-hidden="true" />
+        <video ref={vid} src="/studio/metro-2.mp4" poster="/studio/metro-2.webp" muted loop playsInline preload="none" tabIndex={-1} aria-hidden="true" />
       </motion.div>
       <p className="film-end">
         {title}!<span>{rest.join('! ')}</span>
