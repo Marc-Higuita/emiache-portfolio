@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Boot } from '../net/Boot'
 import { StudioSection } from '../net/Studio'
 import { NetworkSections } from '../net/Sections'
+import { Ambience } from '../net/Ambience'
 import { ahead } from '../lib/ahead'
 
 export default function Home() {
@@ -22,6 +23,7 @@ export default function Home() {
           }}
         />
       )}
+      {!boot && <Ambience />}
       <StudioSection />
       <NetworkSections />
     </>

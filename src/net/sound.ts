@@ -177,12 +177,15 @@ export function perform(k: Desk, s: Sfx, t: number) {
   }
 }
 
+/** The one audio context of the site; effects and background share it. */
+export const context = () => (live ??= desk(new AudioContext())).c
+
 export function play(s: Sfx) {
   try {
-    live ??= desk(new AudioContext())
-    if (live.c.state !== 'running') void live.c.resume()
+    context()
+    if (live!.c.state !== 'running') void live!.c.resume()
     last = performance.now()
-    perform(live, s, live.c.currentTime + 0.004)
+    perform(live!, s, live!.c.currentTime + 0.004)
   } catch {
     /* audio unavailable */
   }
