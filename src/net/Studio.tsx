@@ -10,6 +10,7 @@ import { lazyPage } from '../lib/lazyPage'
 import { usePrefs, useReducedMotion } from '../lib/prefs'
 import { BIO, HERO, MOMENTS } from './copy'
 import { Glyph } from './Glyph'
+import { useNear, useTall } from './sec/shared'
 import './studio.css'
 
 const ChairScene = lazyPage(() => import('../three/ChairScene'))
@@ -148,7 +149,7 @@ function Hero({ reduced, children }: { reduced: boolean; children?: ReactNode })
       <div className="stu-type stu-over stu-veil" aria-hidden="true">
         {HERO.front[lang].map(([w, last], k) => (
           <span key={k} className="ln">
-            {w} {last}
+            {w} <i className="slant">{last}</i>
           </span>
         ))}
       </div>
@@ -163,15 +164,17 @@ function Hero({ reduced, children }: { reduced: boolean; children?: ReactNode })
 }
 
 /** One thought of the introduction. Each leaves while the next is already arriving. */
-function Moment({ i, p }: { i: number; p?: MotionValue<number> }) {
+function Moment({ i, p, tall = false }: { i: number; p?: MotionValue<number>; tall?: boolean }) {
   const lang = useLang()
   const m = MOMENTS[i]
   const from = START + i * STEP
   const last = i === MOMENTS.length - 1
   const fall = useScroll().scrollYProgress // only a stand-in when there is no pinned progress
   const src = p ?? fall
-  const o = useTransform(src, [from - 0.035, from + 0.02, from + STEP - 0.05, from + STEP - 0.005], [0, 1, 1, last ? 1 : 0])
-  const y = useTransform(src, [from - 0.035, from + 0.02, from + STEP - 0.05, from + STEP - 0.005], [40, 0, 0, last ? 0 : -40])
+  // upright screens have one place for all of them: there each one is gone before the next arrives
+  const beats = tall ? [from, from + 0.025, from + STEP - 0.028, from + STEP - 0.003] : [from - 0.035, from + 0.02, from + STEP - 0.05, from + STEP - 0.005]
+  const o = useTransform(src, beats, [0, 1, 1, last ? 1 : 0])
+  const y = useTransform(src, beats, [40, 0, 0, last ? 0 : -40])
   const v = useTransform(o, (x) => (x < 0.01 ? 'hidden' : 'visible'))
   return (
     <motion.div className={'say' + (m.head && m.head[lang].length > 40 ? ' say-long' : '') + (m.head ? '' : m.body[lang].length > 8 ? ' say-list' : ' say-big')} style={p ? { opacity: o, y, visibility: v } : undefined}>
@@ -197,9 +200,17 @@ export function StudioSection() {
   const track = useRef<HTMLElement>(null)
   const { scrollYProgress: p } = useScroll({ target: track, offset: ['start start', 'end end'] })
   const [chair, setChair] = useState(false)
+  const tall = useTall()
+  const here = useNear(track, '10% 0px')
+  const [ready, setReady] = useState(false) // built in the background a moment after the first screen
+  useEffect(() => {
+    const id = setTimeout(() => setReady(true), 3500)
+    return () => clearTimeout(id)
+  }, [])
   const [heroOn, setHeroOn] = useState(true)
   useMotionValueEvent(p, 'change', (v) => {
     setChair(v > 0.06)
+    if (v > 0.01) setReady(true)
     setHeroOn(v < 0.24)
   })
 
@@ -254,14 +265,14 @@ export function StudioSection() {
           <Name />
         </motion.div>
         <motion.div className="intro-chair" style={{ opacity: chairO, y: chairY }}>
-          <SceneSlot enabled={chair}>
-            <ChairScene progress={p} active={chair} reduced={false} />
+          <SceneSlot enabled={ready} poster={<img src="/studio/poster-chair.webp" alt="" />}>
+            <ChairScene progress={p} active={chair && here} reduced={false} />
           </SceneSlot>
         </motion.div>
         <div className="grain" aria-hidden="true" />
         <div className="intro-says" aria-hidden="true">
           {MOMENTS.map((_, i) => (
-            <Moment key={i} i={i} p={p} />
+            <Moment key={i} i={i} p={p} tall={tall} />
           ))}
         </div>
         <motion.p className="intro-scroll" style={{ opacity: heroO }} aria-hidden="true">

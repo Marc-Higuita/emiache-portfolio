@@ -8,6 +8,7 @@ import { lazyPage } from '../../lib/lazyPage'
 import { usePrefs, useReducedMotion } from '../../lib/prefs'
 import { CLOSING } from '../copy'
 import { Glyph } from '../Glyph'
+import { useNear } from './shared'
 
 const DanceScene = lazyPage(() => import('../../three/DanceScene'))
 
@@ -17,6 +18,8 @@ export function Connections() {
   const reduced = useReducedMotion()
   const { sfx } = usePrefs()
   const ref = useRef<HTMLElement>(null)
+  const crew = useRef<HTMLDivElement>(null)
+  const near = useNear(crew, '10% 0px')
   const type = useRef<HTMLDivElement>(null)
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start end', 'start start'] })
   const inA = useTransform(p, [0.2, 1], ['-9vw', '0vw'])
@@ -34,9 +37,9 @@ export function Connections() {
         <motion.div ref={type} className="bye-type" style={reduced ? undefined : { x: inA }}>
           <Heat lines={t(CLOSING.lines).split('|')} ink={[0.03, 0.02, 0.02]} same melt={0.045} from={0.46} down wave={0.9} />
         </motion.div>
-        <div className="bye-crew">
-          <SceneSlot>
-            <DanceScene active reduced={reduced} lines={t(CLOSING.lines).split('|')} box={type} />
+        <div className="bye-crew" ref={crew}>
+          <SceneSlot poster={<img src="/studio/poster-crew.webp" alt="" />}>
+            <DanceScene active={near} reduced={reduced} lines={t(CLOSING.lines).split('|')} box={type} />
           </SceneSlot>
         </div>
       </div>

@@ -126,7 +126,7 @@ function TableDie({ rollId, layers, onResult, outcome }: { outcome?:Throw; rollI
 }
 
 function OriginalTable(){
-  const {scene}=useGLTF('/models/Mesa.glb')
+  const {scene}=useGLTF('/models/slim/Mesa.glb')
   // own copy: the cached scene is shared with the computer desk, which must keep its real size
   const desk=useMemo(()=>scene.clone(true),[scene])
   return <primitive object={desk} scale={7.4} position={[0,-5.54,0]}/>

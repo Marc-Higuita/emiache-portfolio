@@ -48,8 +48,8 @@ function ProjectRow({ p, i }: { p: Project; i: number }) {
       <motion.a {...slide(flip ? 90 : -90)} className="proj-img" href={p.href} target="_blank" rel="noreferrer" tabIndex={-1} data-tag={t(CTA[p.cta])}>
         <img
           src={`/covers/${p.id}.webp`}
-          srcSet={`/covers/${p.id}-sm.webp 960w, /covers/${p.id}.webp 1920w`}
-          sizes="(max-width: 760px) 100vw, 60vw"
+          srcSet={`/covers/${p.id}-sm.webp 960w, /covers/${p.id}-md.webp 1366w, /covers/${p.id}.webp 1920w`}
+          sizes="(max-width: 1100px) and (orientation: portrait) 100vw, (max-width: 760px) 100vw, 60vw"
           width={1920}
           height={1080}
           alt={t(p.alt)}

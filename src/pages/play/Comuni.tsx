@@ -266,7 +266,7 @@ export default function Comuni() {
           <p className="label text-white/70">
             <span className="font-mono normal-case">{f.file}</span> · {t(f.type)} · {t(f.tags)}
           </p>
-          <h1 className="text-[clamp(5rem,22vw,22rem)] leading-[0.78] font-black tracking-tighter">COMUNI</h1>
+          <h1 className="text-[19.5vw] md:text-[clamp(5rem,22vw,22rem)] leading-[0.78] font-black tracking-tighter">COMUNI</h1>
           <p className="mt-4 max-w-3xl text-3xl leading-tight font-black tracking-tight md:text-5xl">{t(f.title)}</p>
           <p className="label mt-4 text-[#ffd23a]">{t(f.hook)}</p>
         </motion.div>

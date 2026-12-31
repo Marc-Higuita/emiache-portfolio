@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useReducedMotion } from '../lib/prefs'
+import { onQuality, quality, tick } from '../lib/ticker'
 
 /* Moving colour made from a picture: the tiny blurred cover is stretched, folded and smeared like wet paint,
  * with film grain on top. Every panel on the page shares ONE WebGL context and copies its frame to a 2D canvas. */
@@ -34,7 +35,7 @@ in vec2 p; out vec2 v; void main(){ v = p*.5+.5; gl_Position = vec4(p,0.,1.); }`
 type Kit = { cv: HTMLCanvasElement; gl: WebGL2RenderingContext; u: Record<string, WebGLUniformLocation | null> }
 let kit: Kit | null | undefined
 function getKit(): Kit | null {
-  if (kit !== undefined && !kit?.gl.isContextLost()) return kit
+  if (kit === null || (kit && !kit.gl.isContextLost())) return kit
   const cv = document.createElement('canvas')
   const gl = cv.getContext('webgl2', { antialias: false, preserveDrawingBuffer: true, powerPreference: 'low-power' })
   if (!gl) return (kit = null)
@@ -68,9 +69,7 @@ export function Flow({ src, seed = 0, className = '' }: { src: string; seed?: nu
     const c = el.getContext('2d')!
     let tex: WebGLTexture | null = null
     let of: Kit | null = null
-    let raf = 0
-    let last = 0
-    let seen = false
+    let stop: (() => void) | undefined
     let dead = false
     const m = { x: 0.5, y: 0.5, e: 0, tx: 0.5, ty: 0.5, te: 0 }
     const img = new Image()
@@ -103,17 +102,8 @@ export function Flow({ src, seed = 0, className = '' }: { src: string; seed?: nu
       gl.drawArrays(gl.TRIANGLES, 0, 3)
       c.drawImage(cv, 0, cv.height - h, w, h, 0, 0, w, h)
     }
-    const loop = (now: number) => {
-      raf = 0
-      if (!seen || dead) return
-      if (now - last > 38 && !document.documentElement.dataset.hold) {
-        last = now
-        draw(now)
-      }
-      raf = requestAnimationFrame(loop)
-    }
     const size = () => {
-      const k = Math.min(0.75, 900 / Math.max(1, el.clientWidth))
+      const k = Math.min(0.75, 900 / Math.max(1, el.clientWidth)) * quality()
       el.width = Math.max(2, Math.round(el.clientWidth * k))
       el.height = Math.max(2, Math.round(el.clientHeight * k))
       if (img.complete && img.naturalWidth) draw(performance.now())
@@ -125,9 +115,10 @@ export function Flow({ src, seed = 0, className = '' }: { src: string; seed?: nu
     }
     const out = () => (m.te = 0)
     const ro = new ResizeObserver(size)
+    const off = onQuality(size)
     const io = new IntersectionObserver(([e]) => {
-      seen = e.isIntersecting
-      if (seen && !still && !raf) raf = requestAnimationFrame(loop)
+      stop?.()
+      stop = e.isIntersecting && !still ? tick(draw) : undefined
     }, { rootMargin: '10% 0px' })
     img.decode().then(() => {
       if (dead) return
@@ -138,7 +129,8 @@ export function Flow({ src, seed = 0, className = '' }: { src: string; seed?: nu
     host.addEventListener('pointerleave', out)
     return () => {
       dead = true
-      cancelAnimationFrame(raf)
+      stop?.()
+      off()
       ro.disconnect()
       io.disconnect()
       host.removeEventListener('pointermove', move)

@@ -14,6 +14,20 @@ export function useNear(ref: RefObject<HTMLElement | null>, margin = '60% 0px') 
   return near
 }
 
+const TALL = '(max-width: 1100px) and (orientation: portrait)'
+/** Phones and tablets held upright: the same query as the style sheets. */
+export function useTall(query = TALL) {
+  const [tall, setTall] = useState(() => typeof matchMedia !== 'undefined' && matchMedia(query).matches)
+  useEffect(() => {
+    const m = matchMedia(query)
+    const on = () => setTall(m.matches)
+    on()
+    m.addEventListener('change', on)
+    return () => m.removeEventListener('change', on)
+  }, [query])
+  return tall
+}
+
 /** Windows pop in with a short CRT-ish scale, once. */
 export const pop = (reduced: boolean, delay = 0) =>
   reduced

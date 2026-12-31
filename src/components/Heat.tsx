@@ -1,8 +1,11 @@
 import { useEffect, useRef } from 'react'
 import { useReducedMotion } from '../lib/prefs'
+import { onQuality, quality, tick } from '../lib/ticker'
 
 /* One small shader for everything that burns on the site: moving heat with film grain, and letters
- * that are drawn into a texture first so they can melt, wave and glow like the posters they come from. */
+ * that are drawn into a texture first so they can melt, wave and glow like the posters they come from.
+ * Every surface shares ONE WebGL context and copies its frame to a plain 2D canvas: phones keep only about
+ * eight contexts alive and silently blank the oldest ones, which used to erase the letters. */
 
 const VERT = `#version 300 es
 in vec2 p; out vec2 v; void main(){ v = p*.5+.5; gl_Position = vec4(p,0.,1.); }`
@@ -60,6 +63,7 @@ export function setType(cv: HTMLCanvasElement, lines: string[], font: string, tr
   cv.width = w
   cv.height = h
   const c = cv.getContext('2d', { willReadFrequently: false })!
+  c.globalCompositeOperation = 'source-over'
   c.fillStyle = colour
   c.font = `200px ${font}`
   const [bw, bh] = [w / (1 + 2 * PAD), h / (1 + 2 * PAD)]
@@ -77,6 +81,37 @@ export function setType(cv: HTMLCanvasElement, lines: string[], font: string, tr
     c.setTransform(bw / (same ? most : s.w), 0, 0, row / tall, bw * PAD, bh * PAD + i * (row + gap) + (row * (same ? up : s.up)) / tall)
     ;[...s.l].forEach((ch, k) => c.fillText(ch, s.at[k], 0))
   })
+}
+
+type Kit = { cv: HTMLCanvasElement; gl: WebGL2RenderingContext; u: Record<string, WebGLUniformLocation | null> }
+let kit: Kit | null | undefined
+let tries = 0
+function getKit(): Kit | null {
+  if (kit && !kit.gl.isContextLost()) return kit
+  if (kit === null || tries > 6) return null
+  tries++
+  const cv = document.createElement('canvas')
+  const gl = cv.getContext('webgl2', { alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: 'low-power' })
+  if (!gl) return (kit = null)
+  const prog = gl.createProgram()!
+  for (const [type, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]] as const) {
+    const s = gl.createShader(type)!
+    gl.shaderSource(s, src)
+    gl.compileShader(s)
+    if (import.meta.env.DEV && !gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s))
+    gl.attachShader(prog, s)
+  }
+  gl.linkProgram(prog)
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return (kit = null)
+  gl.useProgram(prog)
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
+  gl.enableVertexAttribArray(gl.getAttribLocation(prog, 'p'))
+  gl.vertexAttribPointer(gl.getAttribLocation(prog, 'p'), 2, gl.FLOAT, false, 0, 0)
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
+  const u: Kit['u'] = {}
+  for (const n of ['R', 'T', 'F', 'W', 'B', 'L', 'E', 'M', 'D', 'K']) u[n] = gl.getUniformLocation(prog, n)
+  return (kit = { cv, gl, u })
 }
 
 export type HeatProps = {
@@ -106,90 +141,79 @@ export function Heat({ lines, ink, font = "'EMI Wide'", track = -0.045, same = f
     const el = cv.current!
     const words = key?.split('|')
     const host = el.parentElement!
-    let gl: WebGL2RenderingContext | null = null
-    let raf = 0
+    const c = el.getContext('2d')!
+    let of: Kit | null = null
+    let tex: WebGLTexture | null = null
+    let stop: (() => void) | undefined
     let seen = false
     let dead = false
-    let last = 0
-    let ready = !words
     const m = { x: 0.5, y: 0.5, e: 0, tx: 0.5, ty: 0.5, te: 0 }
-    const u: Record<string, WebGLUniformLocation | null> = {}
     const born = Math.random() * 60
 
     const size = () => {
-      const k = words ? Math.min(devicePixelRatio, 1.5) : 0.55
+      const k = words ? Math.max(Math.min(devicePixelRatio, 1.5) * quality(), 0.85) : 0.55 * quality()
       return [Math.max(2, Math.round(el.clientWidth * k)), Math.max(2, Math.round(el.clientHeight * k))]
     }
-    const start = () => {
-      gl = el.getContext('webgl2', { alpha: !!words, antialias: false, premultipliedAlpha: true, powerPreference: 'low-power' })
-      if (!gl) return false
-      const prog = gl.createProgram()!
-      for (const [type, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]] as const) {
-        const s = gl.createShader(type)!
-        gl.shaderSource(s, src)
-        gl.compileShader(s)
-        if (import.meta.env.DEV && !gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s))
-        gl.attachShader(prog, s)
+    /** The letters as a texture; again after a resize or if the browser threw the context away. */
+    const load = ({ gl }: Kit) => {
+      if (tex && of?.gl === gl) gl.deleteTexture(tex)
+      tex = gl.createTexture()
+      gl.bindTexture(gl.TEXTURE_2D, tex)
+      const t = document.createElement('canvas')
+      if (words) setType(t, words, font, track, same, el.width, el.height)
+      else t.width = t.height = 1
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, t)
+      gl.generateMipmap(gl.TEXTURE_2D)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+      t.width = 0
+    }
+    let laid = ''
+    const lay = () => {
+      const [w, h] = size()
+      if (laid === w + 'x' + h || el.clientWidth < 2) return
+      laid = w + 'x' + h
+      el.width = w
+      el.height = h
+      if (tex) of?.gl.deleteTexture(tex)
+      of = tex = null
+      draw(performance.now())
+    }
+    const draw = (now: number) => {
+      if (dead) return
+      const k = getKit()
+      const [w, h] = [el.width, el.height]
+      if (!k) {
+        // no WebGL: the same letters, flat
+        if (words && !el.dataset.flat) setType(el, words, font, track, same, w, h, ink ? `rgb(${ink.map((v) => v * 255).join(' ')})` : '#e8431a')
+        el.dataset.flat = words ? '1' : ''
+        return
       }
-      gl.linkProgram(prog)
-      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return false
-      gl.useProgram(prog)
-      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
-      gl.enableVertexAttribArray(gl.getAttribLocation(prog, 'p'))
-      gl.vertexAttribPointer(gl.getAttribLocation(prog, 'p'), 2, gl.FLOAT, false, 0, 0)
-      for (const n of ['R', 'T', 'F', 'W', 'B', 'L', 'E', 'M', 'D', 'K']) u[n] = gl.getUniformLocation(prog, n)
-      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
-      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
+      const { gl, u, cv } = k
+      if (of !== k) {
+        load(k)
+        of = k
+      }
+      if (cv.width < w || cv.height < h) [cv.width, cv.height] = [Math.max(cv.width, w), Math.max(cv.height, h)]
+      m.x += (m.tx - m.x) * 0.1
+      m.y += (m.ty - m.y) * 0.1
+      m.e += (m.te - m.e) * 0.06
+      gl.viewport(0, 0, w, h)
+      gl.bindTexture(gl.TEXTURE_2D, tex)
+      gl.uniform2f(u.R, w, h)
       gl.uniform1f(u.F, words ? 1 : 0)
       gl.uniform1f(u.W, still ? wave * 0.6 : wave)
       gl.uniform1f(u.B, melt)
       gl.uniform1f(u.L, light)
       gl.uniform2f(u.D, down ? 1 : 0, from)
       gl.uniform4f(u.K, ...(ink ?? [0, 0, 0]), ink ? 1 : 0)
-      return true
-    }
-    const lay = () => {
-      const [w, h] = size()
-      if (!gl) {
-        // no WebGL: the same letters, flat
-        if (words) setType(el, words, font, track, same, w, h, ink ? `rgb(${ink.map((v) => v * 255).join(' ')})` : '#e8431a')
-        return
-      }
-      el.width = w
-      el.height = h
-      gl.viewport(0, 0, w, h)
-      gl.uniform2f(u.R, w, h)
-      if (words) {
-        const t = document.createElement('canvas')
-        setType(t, words, font, track, same, w, h)
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, t)
-        gl.generateMipmap(gl.TEXTURE_2D)
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
-        t.width = 0
-      }
-      draw(performance.now())
-    }
-    const draw = (now: number) => {
-      if (!gl || !ready) return
-      m.x += (m.tx - m.x) * 0.1
-      m.y += (m.ty - m.y) * 0.1
-      m.e += (m.te - m.e) * 0.06
       gl.uniform1f(u.T, born + (still ? 0 : now / 1000))
       gl.uniform2f(u.M, m.x, m.y)
       gl.uniform1f(u.E, m.e)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
-    }
-    const loop = (now: number) => {
-      raf = 0
-      if (!seen || dead) return
-      if (now - last > 30 && !document.documentElement.dataset.hold) {
-        last = now
-        draw(now)
-      }
-      raf = requestAnimationFrame(loop)
+      c.globalCompositeOperation = 'copy'
+      c.drawImage(cv, 0, cv.height - h, w, h, 0, 0, w, h)
     }
     const move = (e: PointerEvent) => {
       if (!seen || e.pointerType !== 'mouse') return
@@ -200,19 +224,17 @@ export function Heat({ lines, ink, font = "'EMI Wide'", track = -0.045, same = f
     }
     const io = new IntersectionObserver(([e]) => {
       seen = e.isIntersecting
-      if (seen && !gl && !el.dataset.flat) {
-        if (!start()) {
-          gl = null
-          el.dataset.flat = '1'
-        }
-        lay()
-      }
-      if (seen && !still && !raf && gl) raf = requestAnimationFrame(loop)
+      stop?.()
+      stop = undefined
+      if (!seen) return
+      lay()
+      if (!still) stop = tick(draw)
     }, { rootMargin: '20% 0px' })
-    const ro = new ResizeObserver(() => (gl || el.dataset.flat) && lay())
+    const again = () => seen && lay()
+    const ro = new ResizeObserver(again)
+    const off = onQuality(again)
     const go = () => {
       if (dead) return
-      ready = true
       io.observe(el)
       ro.observe(host)
     }
@@ -221,14 +243,12 @@ export function Heat({ lines, ink, font = "'EMI Wide'", track = -0.045, same = f
     if (!still) addEventListener('pointermove', move, { passive: true })
     return () => {
       dead = true
-      cancelAnimationFrame(raf)
+      stop?.()
+      off()
       io.disconnect()
       ro.disconnect()
       removeEventListener('pointermove', move)
-      const was = gl
-      gl = null
-      // give the context back once the canvas is really gone
-      setTimeout(() => !el.isConnected && was?.getExtension('WEBGL_lose_context')?.loseContext(), 0)
+      if (tex) of?.gl.deleteTexture(tex)
     }
   }, [key, still, font, track, same, melt, from, down, wave, light, ink?.join()]) // eslint-disable-line react-hooks/exhaustive-deps
   return (

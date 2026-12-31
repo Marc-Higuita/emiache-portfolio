@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import { useT } from '../lib/i18n'
 import { usePrefs, useReducedMotion } from '../lib/prefs'
 import { TOUCH } from '../lib/gpu'
+import { ahead } from '../lib/ahead'
 import { Curtain } from './Curtain'
 import { Glyph } from './Glyph'
 import './studio.css'
@@ -50,6 +51,9 @@ export function Boot({ onDone }: { onDone: () => void }) {
     return a.p
   }, [])
   const [leaving, setLeaving] = useState(false)
+  useEffect(() => {
+    if (done) ahead()
+  }, [done])
 
   const enter = useCallback(() => {
     if (leaving) return

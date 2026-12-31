@@ -3,6 +3,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { ContactShadows, useGLTF } from '@react-three/drei'
 import type { MotionValue } from 'framer-motion'
 import * as THREE from 'three'
+import { Ease } from './Ease'
 import { canvasDpr, canvasGl } from '../lib/gpu'
 
 /**
@@ -11,7 +12,7 @@ import { canvasDpr, canvasGl } from '../lib/gpu'
  * No cuts, no jumps to another side of the stage.
  */
 function Chair({ progress, reduced }: { progress: MotionValue<number>; reduced: boolean }) {
-  const { scene, animations } = useGLTF('/models/MacSession.glb')
+  const { scene, animations } = useGLTF('/models/slim/MacSession.glb')
   const spin = useRef<THREE.Group>(null!)
   const mixer = useMemo(() => new THREE.AnimationMixer(scene), [scene])
   const { camera, size } = useThree()
@@ -48,16 +49,17 @@ function Chair({ progress, reduced }: { progress: MotionValue<number>; reduced: 
 
 export default function ChairScene({ progress, active, reduced }: { progress: MotionValue<number>; active: boolean; reduced: boolean }) {
   return (
-    <Canvas frameloop={active ? 'always' : 'never'} dpr={canvasDpr(1.75)} camera={{ fov: 28, position: [0, 1.05, 3.95] }} gl={canvasGl({ alpha: true, antialias: true })} aria-hidden="true">
+    <Canvas frameloop={active ? 'always' : 'demand'} dpr={canvasDpr(1.75)} camera={{ fov: 28, position: [0, 1.05, 3.95] }} gl={canvasGl({ alpha: true, antialias: true })} aria-hidden="true">
       <ambientLight intensity={0.9} />
       <hemisphereLight args={['#ffffff', '#8b95a0', 1.2]} />
       <directionalLight position={[-3, 3, 2]} intensity={2.2} color="#fff1e4" />
       <directionalLight position={[3, 2, -1]} intensity={1.3} color="#dcecff" />
       <Suspense fallback={null}>
         <Chair progress={progress} reduced={reduced} />
+        <Ease />
       </Suspense>
     </Canvas>
   )
 }
 
-useGLTF.preload('/models/MacSession.glb')
+useGLTF.preload('/models/slim/MacSession.glb')

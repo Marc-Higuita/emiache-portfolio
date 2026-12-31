@@ -4,6 +4,7 @@ import { ContactShadows, useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { HEAT_GLSL, setType } from '../components/Heat'
+import { Ease } from './Ease'
 import { canvasDpr, canvasGl } from '../lib/gpu'
 
 /**
@@ -13,7 +14,7 @@ import { canvasDpr, canvasGl } from '../lib/gpu'
 const ROUTINE = ['Idle', 'Saludo', 'Floss', 'Idle', 'Dab', 'Player Select', 'Spin 360', 'Idle', 'Take the L', 'Floss']
 
 function Body({ reduced, poke }: { reduced: boolean; poke: React.RefObject<number> }) {
-  const { scene, animations } = useGLTF('/models/emiache.glb')
+  const { scene, animations } = useGLTF('/models/slim/emiache.glb')
   const turn = useRef<THREE.Group>(null)
   const { body, mixer, acts } = useMemo(() => {
     const body = cloneSkinned(scene)
@@ -164,7 +165,7 @@ function Eye() {
 export default function DanceScene({ active, reduced, lines, box }: { active: boolean; reduced: boolean; lines: string[]; box: React.RefObject<HTMLElement | null> }) {
   const poke = useRef(0)
   return (
-    <Canvas frameloop={active ? 'always' : 'never'} dpr={canvasDpr(1.5)} camera={{ fov: 24, position: [0, 1, 5] }} gl={canvasGl({ alpha: true, antialias: true })} aria-hidden="true" onClick={() => poke.current++}>
+    <Canvas frameloop={active ? 'always' : 'demand'} dpr={canvasDpr(1.5)} camera={{ fov: 24, position: [0, 1, 5] }} gl={canvasGl({ alpha: true, antialias: true })} aria-hidden="true" onClick={() => poke.current++}>
       <ambientLight intensity={1.1} />
       <hemisphereLight args={['#fff3e6', '#ff5a1c', 1.6]} />
       <directionalLight position={[-3, 4, 4]} intensity={2.6} color="#fff1e4" />
@@ -175,9 +176,10 @@ export default function DanceScene({ active, reduced, lines, box }: { active: bo
         <Body reduced={reduced} poke={poke} />
         <ContactShadows position={[0, 0.002, 0]} opacity={0.6} scale={4} blur={2.2} far={1.4} color="#3a0800" />
         <Through lines={lines} box={box} />
+        <Ease />
       </Suspense>
     </Canvas>
   )
 }
 
-useGLTF.preload('/models/emiache.glb')
+useGLTF.preload('/models/slim/emiache.glb')

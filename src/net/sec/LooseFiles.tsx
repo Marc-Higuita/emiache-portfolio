@@ -6,6 +6,7 @@ import { WORK } from '../../data/work'
 import { useT, type L } from '../../lib/i18n'
 import { usePrefs, useReducedMotion } from '../../lib/prefs'
 import { icon } from '../Window'
+import { useTall } from './shared'
 import { Viewer, type Item } from './Viewer'
 
 /**
@@ -75,6 +76,28 @@ const scatter = (seed: number): Spot[] => {
   out[FILES.findIndex((f) => f.id === SMALL)] = { x: 94.5, y: 91.5, h: 11, r: 3 }
   return out
 }
+/** Phones: fewer files on an upright screen, the big poster in the middle and the rest around it. */
+const FEW = 19
+const onPhone = (i: number) => i < FEW
+const scatterTall = (seed: number): Spot[] => {
+  const order = FILES.map((_, i) => i).filter((i) => FILES[i].id !== BIG && FILES[i].id !== SMALL && onPhone(i))
+  if (seed) order.sort((a, b) => noise(a, seed) - noise(b, seed))
+  const out: Spot[] = FILES.map(() => ({ x: 50, y: 50, h: 12, r: 0 }))
+  order.forEach((f, i) => {
+    // three rows above the poster, three below, three files in each
+    const row = Math.floor(i / 3)
+    out[f] = { x: 19 + (i % 3) * 31 + (noise(i, seed + 1) - 0.5) * 7, y: (row < 3 ? 9.5 + row * 11.5 : 67 + (row - 3) * 11.5) + (noise(i, seed + 2) - 0.5) * 3.5, h: 17 + noise(i, seed + 3) * 4.5, r: (noise(i, seed + 4) - 0.5) * 12 }
+  })
+  out[FILES.findIndex((f) => f.id === BIG)] = { x: 50, y: 48, h: 46, r: -2 }
+  out[FILES.findIndex((f) => f.id === SMALL)] = { x: 86, y: 40, h: 11, r: 5 }
+  return out
+}
+const rowsTall = (n: number): Spot[] => {
+  const cols = n > 12 ? 4 : n > 6 ? 3 : 2
+  const rows = Math.ceil(n / cols)
+  const step = Math.min(92 / rows, cols === 2 ? 30 : 22)
+  return Array.from({ length: n }, (_, i) => ({ x: ((i % cols) + 0.5) * (100 / cols), y: 50 + (Math.floor(i / cols) - (rows - 1) / 2) * step, h: step * 0.86, r: 0 }))
+}
 const inRows = (n: number, cols: number, h: number): Spot[] => {
   const rows = Math.ceil(n / cols)
   return Array.from({ length: n }, (_, i) => ({ x: 55 + ((i % cols) - (cols - 1) / 2) * (82 / cols), y: 50 + (Math.floor(i / cols) - (rows - 1) / 2) * (96 / Math.max(rows, 2)), h, r: 0 }))
@@ -84,6 +107,7 @@ export function LooseFiles() {
   const t = useT()
   const { sfx } = usePrefs()
   const reduced = useReducedMotion()
+  const phone = useTall('(max-width: 760px) and (orientation: portrait)')
   const box = useRef<HTMLUListElement>(null)
   const dealt = useInView(box, { once: true, margin: '0px 0px -30% 0px' }) || reduced
   const [seed, setSeed] = useState(0)
@@ -96,6 +120,12 @@ export function LooseFiles() {
   const wasDrag = useRef(false)
 
   const spots = useMemo(() => {
+    if (phone) {
+      const list = folder ? FILES.filter((f) => f.folder === folder) : FILES.filter((_, i) => onPhone(i) || FILES[i].id === SMALL)
+      if (!folder && !tidy) return scatterTall(seed)
+      const rows = rowsTall(list.length)
+      return FILES.map((f) => rows[list.indexOf(f)] ?? { x: 50, y: 50, h: 10, r: 0 })
+    }
     const free = tidy ? inRows(FILES.length, COLS, 19) : scatter(seed)
     if (!folder) return free
     const mine = FILES.filter((f) => f.folder === folder)
@@ -103,7 +133,7 @@ export function LooseFiles() {
     const rows = inRows(mine.length, cols, Math.min(36, 84 / Math.ceil(mine.length / cols)))
     let k = 0
     return FILES.map((f, i) => (f.folder === folder ? rows[k++] : free[i]))
-  }, [seed, tidy, folder])
+  }, [seed, tidy, folder, phone])
 
   const reset = () => setMoved({})
   const open = (f: File) => {
@@ -164,7 +194,7 @@ export function LooseFiles() {
           <ul className={'mon-files' + (dealt ? ' dealt' : '')} ref={box}>
             {FILES.map((f, i) => {
               const s = { ...spots[i], ...moved[f.id] }
-              const off = !!folder && f.folder !== folder
+              const off = folder ? f.folder !== folder : phone && !onPhone(i) && f.id !== SMALL
               const style = { '--x': dealt ? s.x : 50, '--y': dealt ? s.y : 50, '--h': s.h, '--r': `${dealt ? s.r : 0}deg`, '--i': i, zIndex: folder && !off ? 60 : top.indexOf(f.id) + 1 } as CSSProperties
               return (
                 <li key={f.id} className={'mon-file' + (CUT.test(f.id) ? ' cut' : '') + (f.id === BIG ? ' big' : '') + (off ? ' off' : '') + (moved[f.id] ? ' held' : '')} style={style}>

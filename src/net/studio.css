@@ -284,3 +284,59 @@
 .stu-cap, .stu.dark .stu-cap, .stu.dark .stu-cap.c5 { color: rgb(255 255 255 / 0.9); padding: 0.9em; margin: -0.9em; text-shadow: 0 0 0.7em rgb(38 48 62 / 0.6), 0 0 0.16em rgb(38 48 62 / 0.35); -webkit-mask: linear-gradient(100deg, rgb(0 0 0 / 0.72) 30%, #000 50%, rgb(0 0 0 / 0.72) 70%) 0 0 / 300% 100%; mask: linear-gradient(100deg, rgb(0 0 0 / 0.72) 30%, #000 50%, rgb(0 0 0 / 0.72) 70%) 0 0 / 300% 100%; animation: whisper 9s ease-in-out infinite alternate; }
 @keyframes whisper { to { -webkit-mask-position: 100% 0; mask-position: 100% 0; } }
 @media (prefers-reduced-motion: reduce) { .stu-cap { animation: none; } }
+
+/* a still holds the place of every 3D scene until the model is drawn */
+.scene-slot { position: relative; }
+.scene-poster { position: absolute; inset: 0; pointer-events: none; transition: opacity 0.5s 0.1s; }
+.scene-poster img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.scene-slot.ready > .scene-poster { opacity: 0; }
+.bye-crew .scene-poster img { position: absolute; width: auto; height: 85%; left: 72%; bottom: 5%; translate: -50% 0; }
+@media (orientation: portrait) { .bye-crew .scene-poster img { height: 56%; left: 62%; bottom: 4.5%; } }
+
+/* ───────── upright phones and tablets: the same poster, set for a tall sheet ───────── */
+@media (max-width: 1100px) and (orientation: portrait) {
+  .stu, .door { --tall: 32svh; }
+  .stu-over, :lang(es) .stu-over { padding: 0 4vw; bottom: 3svh; font-size: min(11.6vw, 6.4svh); line-height: 0.84; }
+  .stu-over .slant { display: block; }
+  .stu-over .ln { line-height: 0.84; }
+  .stu-frame { bottom: 7.5svh; }
+  .stu-cap { font-size: clamp(12px, 1.9vw, 20px); }
+  .stu-cap.c4 { left: 29vw; top: 7.4svh; }
+  .say-head { font-size: clamp(40px, 11.4vw, 100px); }
+  .say-big .say-body { font-size: clamp(27px, 7vw, 62px); }
+  .say-list .say-body { font-size: clamp(19px, 4.6vw, 40px); }
+  .say-head + .say-body { font-size: clamp(19px, 4.4vw, 34px); }
+  .name-type { height: 48svh; }
+  .wcover { height: 210svh; }
+  .wcover-a { top: 9svh; height: 58svh; }
+  .wcover-fig { height: 66svh; bottom: 17svh; }
+  .wcover-b { bottom: 6.5svh; padding: 0 4vw; }
+  .wcover-b .fit { line-height: 0.84; }
+  .wcover-note { bottom: 2.4svh; font-size: 13px; }
+  .bye-hot .bye-body { font-size: clamp(25px, 6.4vw, 54px); }
+  .film { height: 100vw; }
+}
+/* phones on their side */
+@media (max-height: 560px) and (orientation: landscape) {
+  .stu-cap { font-size: 10.5px; }
+  .stu-cap.c2, .stu-cap.c4 { display: none; }
+  .say { width: 38vw; bottom: 8svh; }
+  .say-head { font-size: 4.4vw; }
+  .say-body, .say-list .say-body { font-size: clamp(14px, 1.95vw, 18px); }
+  .say-big .say-body { font-size: 2.7vw; }
+}
+/* a finger on the glass is not a mouse: no blur behind the menu, it is redrawn on every scrolled pixel */
+@media (pointer: coarse) { .bar::before { -webkit-backdrop-filter: none; backdrop-filter: none; } }
+@media (min-width: 700px) and (max-width: 1100px) and (orientation: portrait) {
+  .intro-chair { bottom: 33svh; }
+  .name-type { height: 42svh; }
+  .say-head { font-size: 9.6vw; }
+  .say-big .say-body { font-size: 5.6vw; }
+  .say-list .say-body { font-size: 3.9vw; }
+  .bar { font-size: 17px; }
+  .bye-links span { font-size: 19px; }
+  .wcover-note { font-size: 17px; }
+  .film { height: 72vw; margin-top: -8vw; }
+  .film-end, .film-roll li { font-size: 17px; }
+  .mon-files { left: 7%; }
+}

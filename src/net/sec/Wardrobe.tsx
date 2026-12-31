@@ -5,7 +5,7 @@ import { useLang, useT } from '../../lib/i18n'
 import { usePrefs, useReducedMotion } from '../../lib/prefs'
 import { Heat } from '../../components/Heat'
 import { SceneSlot } from '../../components/SceneSlot'
-import { BACK, FRONT, GARMENTS, GARMENT_TITLE, LOOKS, type WardCtl } from '../../three/WardrobeScene'
+import { BACK, FRONT, GARMENTS, GARMENT_TITLE, LOOKS, type WardCtl } from '../../data/rack'
 import { WARDROBE } from '../copy'
 import { Glyph } from '../Glyph'
 import { useNear } from './shared'
@@ -86,7 +86,7 @@ export function Wardrobe() {
   const reduced = useReducedMotion()
   const { sfx } = usePrefs()
   const wrap = useRef<HTMLElement>(null)
-  const near = useNear(wrap)
+  const near = useNear(wrap, '10% 0px')
   const [i, setI] = useState(0)
   const [side, setSide] = useState<'front' | 'back'>('front')
   const [zoom, setZoom] = useState(false)
@@ -198,7 +198,7 @@ export function Wardrobe() {
           }}
           onDoubleClick={() => inspect(!zoom)}
         >
-          <SceneSlot fallback={<img className="ward2-poster" src="/studio/look-10.webp" alt="" />}>
+          <SceneSlot poster={<img src="/studio/poster-rack.webp" alt="" />}>
             <WardrobeScene active={near} reduced={reduced} ctl={ctl} look={jump} onLook={setLook} />
           </SceneSlot>
         </div>

@@ -29,8 +29,8 @@ function Fit({ narrow }: { narrow: boolean }) {
 
 function Setup({ screen, reduced }: { screen: RefObject<HTMLDivElement | null>; reduced: boolean }) {
   // own copies, so another scene that rescales the cached GLB (the Comuni table) can't move this desk
-  const deskSrc = useGLTF('/models/Mesa.glb').scene
-  const termSrc = useGLTF('/models/Terminal.glb').scene
+  const deskSrc = useGLTF('/models/slim/Mesa.glb').scene
+  const termSrc = useGLTF('/models/slim/Terminal.glb').scene
   const desk = useMemo(() => deskSrc.clone(true), [deskSrc])
   const term = useMemo(() => termSrc.clone(true), [termSrc])
   const g = useRef<THREE.Group>(null!)
@@ -85,7 +85,7 @@ function Setup({ screen, reduced }: { screen: RefObject<HTMLDivElement | null>; 
 const FUN = ['Saludo', 'Floss', 'Dab', 'Spin 360', 'Take the L', 'Player Select']
 export function Guest({ reduced, y = DESK_Y, at = [-0.38, 0.12], scale = 0.2, turn = 0.35 }: { reduced: boolean; y?: number; at?: [number, number]; scale?: number; turn?: number }) {
   const gl = useThree((s) => s.gl)
-  const { scene, animations } = useGLTF('/models/emiache.glb')
+  const { scene, animations } = useGLTF('/models/slim/emiache.glb')
   const body = useMemo(() => cloneSkinned(scene), [scene])
   const mixer = useMemo(() => new THREE.AnimationMixer(body), [body])
   const g = useRef<THREE.Group>(null!)
@@ -224,5 +224,5 @@ export default function DeviceScene(props: Props) {
   )
 }
 
-useGLTF.preload('/models/Terminal.glb')
-useGLTF.preload('/models/Mesa.glb')
+useGLTF.preload('/models/slim/Terminal.glb')
+useGLTF.preload('/models/slim/Mesa.glb')
