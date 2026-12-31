@@ -1,11 +1,13 @@
-import { lazy, Suspense } from 'react'
+import { Suspense } from 'react'
+import { SceneBoundary } from '../../components/SceneSlot'
+import { lazyPage } from '../../lib/lazyPage'
 import { motion } from 'framer-motion'
 import { useLang, useT } from '../../lib/i18n'
 import { useReducedMotion } from '../../lib/prefs'
 import { Glyph } from '../../net/Glyph'
 import { fileOf, storyBeats } from './shared'
 
-const DeviceScene = lazy(() => import('../../three/DeviceScene'))
+const DeviceScene = lazyPage(() => import('../../three/DeviceScene'))
 
 const URL = 'https://abraxas-cop.vercel.app/'
 const ROOM = 'https://abraxas-cop.vercel.app/salas/sala-4'
@@ -167,9 +169,11 @@ export default function Abraxas() {
           </a>
         </div>
         <div className="h-[72svh] min-h-[480px] md:h-[88vh] md:min-h-[560px]">
+          <SceneBoundary fallback={<Poster />}>
           <Suspense fallback={null}>
             <DeviceScene guest url={URL} poster={<Poster />} accent={GOLD} visitLabel={t(f.link!.label)} powerLabel={t(S.power)} reduced={reduced} />
           </Suspense>
+          </SceneBoundary>
         </div>
       </section>
 

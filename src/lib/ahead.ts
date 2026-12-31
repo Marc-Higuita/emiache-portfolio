@@ -7,12 +7,33 @@ const QUEUE: [string[], () => Promise<unknown>][] = [
   [['/models/slim/Perchero.glb', '/models/slim/Pasarela.glb'], () => import('../three/WardrobeScene')],
   [['/models/slim/emiache.glb'], () => import('../three/DanceScene')],
 ]
+
+/** The pictures further down, in the order they will be met, three at a time. */
+async function pictures() {
+  const list = [...document.querySelectorAll<HTMLImageElement>('img[loading="lazy"]')]
+  const next = async () => {
+    for (let img = list.shift(); img; img = list.shift()) {
+      const it = img
+      if (it.complete && it.naturalWidth) continue
+      const done = new Promise((r) => {
+        it.addEventListener('load', r, { once: true })
+        it.addEventListener('error', r, { once: true })
+        setTimeout(r, 12000)
+      })
+      it.loading = 'eager'
+      await done
+    }
+  }
+  await Promise.all([next(), next(), next()])
+}
+
 let on = false
 export async function ahead() {
   if (on) return
   on = true
   const net = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection
   if (net?.saveData || /2g/.test(net?.effectiveType ?? '')) return
+  void pictures()
   for (const [files, scene] of QUEUE) {
     try {
       for (const f of files) await (await fetch(f, { priority: 'low' } as RequestInit)).arrayBuffer()

@@ -1,10 +1,12 @@
-import { lazy, Suspense } from 'react'
+import { Suspense } from 'react'
+import { SceneBoundary } from '../../components/SceneSlot'
+import { lazyPage } from '../../lib/lazyPage'
 import { motion } from 'framer-motion'
 import { useLang, useT, type L } from '../../lib/i18n'
 import { useReducedMotion } from '../../lib/prefs'
 import { fileOf, storyBeats } from './shared'
 
-const DeviceScene = lazy(() => import('../../three/DeviceScene'))
+const DeviceScene = lazyPage(() => import('../../three/DeviceScene'))
 
 const URL = 'https://pelotonsync.vercel.app/?theme=light'
 const ASPHALT = '#121411'
@@ -224,9 +226,11 @@ export default function PelotonSync() {
         <h2 className="text-[clamp(2.4rem,6vw,5.5rem)] leading-[0.9] font-black tracking-tighter">{t(f.micro[4])}</h2>
         <p className="mt-2 max-w-md opacity-70">{t(S.tryBody)}</p>
         <div className="h-[72svh] min-h-[480px] md:h-[88vh] md:min-h-[560px]">
+          <SceneBoundary fallback={<Poster />}>
           <Suspense fallback={null}>
             <DeviceScene guest url={URL} poster={<Poster />} accent={VOLT} visitLabel={t(f.link!.label)} powerLabel={t(S.power)} reduced={reduced} />
           </Suspense>
+          </SceneBoundary>
         </div>
       </section>
 

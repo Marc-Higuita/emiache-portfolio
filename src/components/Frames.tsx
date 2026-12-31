@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { picture } from '../lib/again'
 
 type Box = { x: number; y: number }
 
@@ -44,12 +45,6 @@ export function Frames({
     let alive = true
     let raf = 0
     let last = -1
-    const load = async (src: string) => {
-      const i = new Image()
-      i.src = src
-      await i.decode()
-      return i
-    }
     const draw = (k: number) => {
       const f = img[k]
       if (!f || (under && !base) || k === last) return
@@ -71,14 +66,14 @@ export function Frames({
       if (started) return
       started = true
       try {
-        const [b, s] = await Promise.all([under ? load(under) : undefined, load(list[still])])
+        const [b, s] = await Promise.all([under ? picture(under) : undefined, picture(list[still])])
         if (!alive) return
         base = b
         img[still] = s
         draw(still)
         await Promise.all(
           list.map(async (u, k) => {
-            if (k !== still) img[k] = await load(u)
+            if (k !== still) img[k] = await picture(u)
           }),
         )
       } catch {

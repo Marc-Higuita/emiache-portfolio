@@ -22,8 +22,8 @@ function ProjectRow({ p, i }: { p: Project; i: number }) {
   const href = useHref()
   const reduced = useReducedMotion()
   const flip = i % 2 === 1
-  const slide = (from: number) =>
-    reduced ? {} : { initial: { x: from, opacity: 0 }, whileInView: { x: 0, opacity: 1 }, viewport: { once: true, margin: '0px 0px -12% 0px' }, transition: { duration: 0.8, ease: EASE } }
+  const slide = (from: number, o = 0) =>
+    reduced ? {} : { initial: { x: from, opacity: o }, whileInView: { x: 0, opacity: 1 }, viewport: { once: true, margin: '0px 0px -12% 0px' }, transition: { duration: 0.8, ease: EASE } }
 
   return (
     <motion.li
@@ -45,7 +45,7 @@ function ProjectRow({ p, i }: { p: Project; i: number }) {
         </span>
       )}
       {/* Same destination as the button, so the picture stays out of the tab order. */}
-      <motion.a {...slide(flip ? 90 : -90)} className="proj-img" href={p.href} target="_blank" rel="noreferrer" tabIndex={-1} data-tag={t(CTA[p.cta])}>
+      <motion.a {...slide(flip ? 60 : -60, 1)} className="proj-img" href={p.href} target="_blank" rel="noreferrer" tabIndex={-1} data-tag={t(CTA[p.cta])} style={{ backgroundImage: `url(/covers/${p.id}-blur.webp)` }}>
         <img
           src={`/covers/${p.id}.webp`}
           srcSet={`/covers/${p.id}-sm.webp 960w, /covers/${p.id}-md.webp 1366w, /covers/${p.id}.webp 1920w`}
@@ -54,6 +54,7 @@ function ProjectRow({ p, i }: { p: Project; i: number }) {
           height={1080}
           alt={t(p.alt)}
           loading="lazy"
+          decoding="async"
           draggable={false}
         />
       </motion.a>
