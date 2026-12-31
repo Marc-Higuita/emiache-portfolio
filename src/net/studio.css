@@ -49,7 +49,8 @@
 .stu-back img.stu-glow { opacity: 0; mix-blend-mode: screen; transition: opacity 0.5s; }
 .stu-cone { position: absolute; left: 50%; top: 58%; width: 520%; height: 430%; translate: -50% 0; pointer-events: none; opacity: 0; mix-blend-mode: screen; background: radial-gradient(60% 100% at 50% 0%, rgb(255 60 24 / 0.75), rgb(255 26 10 / 0.28) 45%, transparent 78%); clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); filter: blur(14px); }
 .stu-lamp img { transition: filter 0.4s; animation: lure 3.2s ease-in-out infinite; }
-.stu-lamp:hover img { filter: brightness(1.25) drop-shadow(0 0 34px rgb(255 80 30 / 0.9)); animation: none; }
+@media (hover: hover) { .stu-lamp:hover img { filter: brightness(1.25) drop-shadow(0 0 34px rgb(255 80 30 / 0.9)); animation: none; } }
+.stu-lamp:active img { filter: brightness(1.25) drop-shadow(0 0 34px rgb(255 80 30 / 0.9)); animation: none; }
 @keyframes lure { 50% { filter: drop-shadow(0 0 22px rgb(255 120 50 / 0.75)); } }
 .stu .stu-room { background: radial-gradient(70% 90% at 24% 8%, #c81505 0%, #6d0703 34%, #240202 68%, #0c0101 100%); }
 .stu.dark .stu-room { opacity: 1; animation: strike 0.7s steps(1); }
@@ -212,6 +213,8 @@
 @media (max-width: 1100px) and (orientation: portrait) { .door-foot { left: 5vw; bottom: 27svh; } }
 /* nothing drawn over the studio may catch the click meant for the lamp or the bear */
 .intro-says, .intro-name, .intro-chair, .intro-warm, .intro .grain, .stu-type { pointer-events: none; }
+/* the 3D canvas of the chair switches itself back on, and it lies over the lamp while still invisible */
+.intro-chair * { pointer-events: none !important; }
 /* a deeper red under the inverted letters keeps the cyan bright */
 .intro-warm::after, .ward2-heat::after { content: ''; position: absolute; inset: 0; background: rgb(214 104 96); mix-blend-mode: multiply; }
 .say-body { font-weight: 600; }
@@ -340,3 +343,21 @@
   .film-end, .film-roll li { font-size: 17px; }
   .mon-files { left: 7%; }
 }
+
+/* ───────── fingers: what the mouse gets by hovering, a finger gets while it presses ───────── */
+a, button, summary { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.stu-bear, .stu-lamp, .mon-file { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.stu-bear:active canvas { scale: 1.015; transform-origin: 50% 90%; }
+@media (hover: none) {
+  .bye-links a { transition: background-color 0.2s, color 0.2s, padding 0.35s var(--ease-os); }
+  .bye-links a:active { background: var(--os-pink); color: var(--os-ink); padding-left: 4vw; }
+  .proj-img { transition: filter 0.25s; }
+  .proj-img:active { filter: brightness(1.08) saturate(1.1); }
+  .gel, .key, .ward2-chip, .bar-menu, .bar-snd, .door-snd { transition: scale 0.2s var(--ease-os), background-color 0.25s, color 0.25s; }
+  .gel:active, .key:active, .ward2-chip:active, .bar-menu:active, .bar-snd:active, .door-snd:active { scale: 0.96; }
+  .mon-file button:active { rotate: 0deg; scale: 1.05; }
+}
+.mon-file.picked { z-index: 96 !important; }
+.mon-file.picked button { rotate: 0deg; scale: 1.14; }
+/* the closing words slide up over the rack: they must not take the finger meant for the clothes */
+.ward2-outro { pointer-events: none; }

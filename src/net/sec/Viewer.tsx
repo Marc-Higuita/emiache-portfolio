@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { twice } from '../../lib/point'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useT } from '../../lib/i18n'
 import { DISCIPLINES, type Img, type WorkProject } from '../../data/work'
@@ -14,6 +15,7 @@ export function Viewer({ list, at, onClose, onMove }: { list: Item[]; at: number
   const [pan, setPan] = useState({ x: 0, y: 0 })
   const ref = useRef<HTMLDivElement>(null)
   const drag = useRef<{ x: number; y: number; px: number; py: number } | null>(null)
+  const pair = useRef(twice())
   const n = list.length
   const it = at === null ? null : list[((at % n) + n) % n]
   useEffect(() => {
@@ -89,7 +91,7 @@ export function Viewer({ list, at, onClose, onMove }: { list: Item[]; at: number
               </div>
               <div
                 className={'iv-canvas' + (zoom > 1 ? ' zoomed' : '')}
-                onDoubleClick={() => setZoom((z) => (z > 1 ? 1 : 2))}
+                onClick={(e) => pair.current(e) && setZoom((z) => (z > 1 ? 1 : 2))}
                 onPointerDown={(e) => {
                   if (zoom <= 1) return
                   ;(e.target as HTMLElement).setPointerCapture?.(e.pointerId)
@@ -100,6 +102,7 @@ export function Viewer({ list, at, onClose, onMove }: { list: Item[]; at: number
                   if (d) setPan({ x: d.px + (e.clientX - d.x) / zoom, y: d.py + (e.clientY - d.y) / zoom })
                 }}
                 onPointerUp={() => (drag.current = null)}
+                onPointerCancel={() => (drag.current = null)}
                 onWheel={(e) => {
                   if (!e.ctrlKey && zoom === 1) return
                   setZoom((z) => Math.min(4, Math.max(1, z * (e.deltaY < 0 ? 1.15 : 1 / 1.15))))

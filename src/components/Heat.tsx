@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { onPoint } from '../lib/point'
 import { useReducedMotion } from '../lib/prefs'
 import { onQuality, quality, tick } from '../lib/ticker'
 
@@ -215,11 +216,12 @@ export function Heat({ lines, ink, font = "'EMI Wide'", track = -0.045, same = f
       c.globalCompositeOperation = 'copy'
       c.drawImage(cv, 0, cv.height - h, w, h, 0, 0, w, h)
     }
-    const move = (e: PointerEvent) => {
-      if (!seen || e.pointerType !== 'mouse') return
+    let unpoint: (() => void) | undefined
+    const move = (x: number, y: number) => {
+      if (!seen) return
       const r = el.getBoundingClientRect()
-      m.tx = (e.clientX - r.left) / r.width
-      m.ty = 1 - (e.clientY - r.top) / r.height
+      m.tx = (x - r.left) / r.width
+      m.ty = 1 - (y - r.top) / r.height
       m.te = m.tx > -0.1 && m.tx < 1.1 && m.ty > -0.2 && m.ty < 1.2 ? 1 : 0
     }
     const io = new IntersectionObserver(([e]) => {
@@ -240,14 +242,14 @@ export function Heat({ lines, ink, font = "'EMI Wide'", track = -0.045, same = f
     }
     if (words) document.fonts.load(`100px ${font}`).then(go, go)
     else go()
-    if (!still) addEventListener('pointermove', move, { passive: true })
+    if (!still) unpoint = onPoint(window, move, () => (m.te = 0))
     return () => {
       dead = true
       stop?.()
       off()
       io.disconnect()
       ro.disconnect()
-      removeEventListener('pointermove', move)
+      unpoint?.()
       if (tex) of?.gl.deleteTexture(tex)
     }
   }, [key, still, font, track, same, melt, from, down, wave, light, ink?.join()]) // eslint-disable-line react-hooks/exhaustive-deps

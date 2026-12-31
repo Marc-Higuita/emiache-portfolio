@@ -5,7 +5,7 @@ import { SceneSlot } from '../../components/SceneSlot'
 import { CONTACT_EMAIL, SOCIALS, openWhatsApp } from '../../data/play'
 import { useT } from '../../lib/i18n'
 import { lazyPage } from '../../lib/lazyPage'
-import { usePrefs, useReducedMotion } from '../../lib/prefs'
+import { useReducedMotion } from '../../lib/prefs'
 import { CLOSING } from '../copy'
 import { Glyph } from '../Glyph'
 import { useNear } from './shared'
@@ -16,7 +16,6 @@ const DanceScene = lazyPage(() => import('../../three/DanceScene'))
 export function Connections() {
   const t = useT()
   const reduced = useReducedMotion()
-  const { sfx } = usePrefs()
   const ref = useRef<HTMLElement>(null)
   const crew = useRef<HTMLDivElement>(null)
   const near = useNear(crew, '10% 0px')
@@ -54,11 +53,9 @@ export function Connections() {
               href={l.url}
               target={/^(mailto:|#)/.test(l.url) ? undefined : '_blank'}
               rel="noreferrer"
-              onMouseEnter={() => sfx('hover')}
               onClick={(e) => {
                 if (l.name !== 'WhatsApp') return
                 e.preventDefault()
-                sfx('confirm')
                 openWhatsApp()
               }}
             >

@@ -22,7 +22,7 @@ export function FileFrame() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || document.querySelector('[role="dialog"]')) return
-      sfx('close')
+      sfx('page')
       nav(href('/#world'))
     }
     window.addEventListener('keydown', onKey)
@@ -30,7 +30,7 @@ export function FileFrame() {
   }, [nav, href, sfx])
   useEffect(() => {
     window.scrollTo(0, 0)
-    sfx('open')
+    sfx('page')
     // the network was entered once; coming back must not replay the boot
     sessionStorage.setItem('emiache-os-start', '1')
   }, [slug, sfx])
@@ -39,7 +39,7 @@ export function FileFrame() {
   return (
     <div className="fileframe">
       <div className="ff-bar">
-        <LLink to={back} className="ff-back" onClick={() => sfx('close')} onMouseEnter={() => sfx('hover')}>
+        <LLink to={back} className="ff-back" onClick={() => sfx('page')}>
           <span className="ff-key" aria-hidden="true">
             <Glyph name="left" size={12} />
           </span>

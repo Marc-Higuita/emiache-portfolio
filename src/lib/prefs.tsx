@@ -1,4 +1,4 @@
-import { play as playSfx, type Sfx } from '../net/sound'
+import { answered, play as playSfx, type Sfx } from '../net/sound'
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 
 export const THEMES = [
@@ -14,13 +14,10 @@ type Prefs = {
   setTheme: (t: ThemeId) => void
   sound: boolean
   toggleSound: () => void
-  blip: (pitch?: number) => void
   sfx: (s: Sfx) => void
   setSound: (on: boolean) => void
 }
 const PrefsContext = createContext<Prefs | null>(null)
-
-let ctx: AudioContext | null = null
 
 export function PrefsProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<ThemeId>(
@@ -55,37 +52,19 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
     }
   }, [theme])
 
-  const blip = useCallback(
-    (pitch = 1) => {
-      if (!sound) return
-      ctx ??= new AudioContext()
-      const o = ctx.createOscillator()
-      const g = ctx.createGain()
-      o.type = 'square'
-      o.frequency.value = 440 * pitch
-      o.frequency.exponentialRampToValueAtTime(880 * pitch, ctx.currentTime + 0.06)
-      g.gain.value = 0.04
-      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.12)
-      o.connect(g).connect(ctx.destination)
-      o.start()
-      o.stop(ctx.currentTime + 0.13)
-    },
-    [sound],
-  )
-
-  useEffect(()=>{
-    if(!sound)return
-    const feedback=(event:MouseEvent)=>{
-      const control=event.target instanceof Element && event.target.closest('button,a,summary')
-      if(control)playSfx('select')
+  // anything that has no sound of its own answers with a plain tap
+  useEffect(() => {
+    if (!sound) return
+    const feedback = (e: MouseEvent) => {
+      if (!answered() && e.target instanceof Element && e.target.closest('button,a,summary')) playSfx('tap')
     }
-    document.addEventListener('click',feedback)
-    return ()=>document.removeEventListener('click',feedback)
-  },[sound,blip])
+    document.addEventListener('click', feedback)
+    return () => document.removeEventListener('click', feedback)
+  }, [sound])
 
   return (
     <PrefsContext.Provider
-      value={{ theme, setTheme: setThemeState, sound, setSound, toggleSound: () => setSound((s) => !s), blip, sfx }}
+      value={{ theme, setTheme: setThemeState, sound, setSound, toggleSound: () => setSound((s) => !s), sfx }}
     >
       {children}
     </PrefsContext.Provider>

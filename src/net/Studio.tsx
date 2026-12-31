@@ -7,6 +7,7 @@ import { BEAR, HEAD, LAYERS } from '../data/studio'
 import { TOUCH } from '../lib/gpu'
 import { useLang, useT } from '../lib/i18n'
 import { lazyPage } from '../lib/lazyPage'
+import { onPoint } from '../lib/point'
 import { usePrefs, useReducedMotion } from '../lib/prefs'
 import { BIO, HERO, MOMENTS } from './copy'
 import { Glyph } from './Glyph'
@@ -34,10 +35,11 @@ function Hero({ reduced, children }: { reduced: boolean; children?: ReactNode })
   // where the visitor is looking: 0 = far left, 1 = over by the bear
   const aim = useRef(1)
   const head = useRef(1)
+  const watched = useRef(-1e9) // when they last pointed somewhere
   const wave = useRef({ t: 0, last: 0, fast: 0 })
 
   useEffect(() => {
-    if (reduced || TOUCH) return
+    if (reduced) return
     let raf = 0
     const to = { x: 0, y: 0 }
     const now = { x: 0, y: 0 }
@@ -48,24 +50,26 @@ function Hero({ reduced, children }: { reduced: boolean; children?: ReactNode })
       root.current?.style.setProperty('--my', now.y.toFixed(4))
       raf = Math.abs(to.x - now.x) + Math.abs(to.y - now.y) > 0.002 ? requestAnimationFrame(step) : 0
     }
-    const move = (e: PointerEvent) => {
+    const move = (x: number, y: number) => {
       if (scrollY > innerHeight) return
-      to.x = (e.clientX / innerWidth) * 2 - 1
-      to.y = (e.clientY / innerHeight) * 2 - 1
       const r = me.current?.getBoundingClientRect()
-      if (r) aim.current = Math.min(1, Math.max(0, 0.45 + (e.clientX - (r.left + r.width / 2)) / (innerWidth * 0.5)))
+      if (r) aim.current = Math.min(1, Math.max(0, 0.45 + (x - (r.left + r.width / 2)) / (innerWidth * 0.5)))
+      watched.current = performance.now()
+      if (TOUCH) return // phones keep the room still while it scrolls
+      to.x = (x / innerWidth) * 2 - 1
+      to.y = (y / innerHeight) * 2 - 1
       if (!raf) raf = requestAnimationFrame(step)
     }
-    addEventListener('pointermove', move, { passive: true })
+    const off = onPoint(window, move)
     return () => {
-      removeEventListener('pointermove', move)
+      off()
       cancelAnimationFrame(raf)
     }
   }, [reduced])
 
   const headAt = (ms: number) => {
     if (reduced) return HEAD.length - 1
-    if (TOUCH) aim.current = 0.5 + 0.5 * Math.cos(ms / 1900)
+    if (TOUCH && ms - watched.current > 2600) aim.current = 0.5 + 0.5 * Math.cos(ms / 1900)
     head.current += (aim.current - head.current) * 0.09
     return head.current * (HEAD.length - 1)
   }
@@ -111,7 +115,7 @@ function Hero({ reduced, children }: { reduced: boolean; children?: ReactNode })
           aria-label={t({ en: 'Wave back at the bear', es: 'Devolverle el saludo al oso' })}
           onClick={() => {
             wave.current.fast = 1
-            sfx('select')
+            sfx('plush')
           }}
         >
           <Frames urls={BEAR} still={0} index={bearAt} width={LAYERS.bear.pw} height={LAYERS.bear.ph} />
@@ -127,7 +131,7 @@ function Hero({ reduced, children }: { reduced: boolean; children?: ReactNode })
           onClick={() => {
             setLit(true)
             setDark((d) => !d)
-            sfx('confirm')
+            sfx(dark ? 'lampOff' : 'lampOn')
           }}
         >
           <i className="stu-cone" />

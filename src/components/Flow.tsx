@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { onPoint } from '../lib/point'
 import { useReducedMotion } from '../lib/prefs'
 import { onQuality, quality, tick } from '../lib/ticker'
 
@@ -108,12 +109,11 @@ export function Flow({ src, seed = 0, className = '' }: { src: string; seed?: nu
       el.height = Math.max(2, Math.round(el.clientHeight * k))
       if (img.complete && img.naturalWidth) draw(performance.now())
     }
-    const move = (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse') return
+    const move = (x: number, y: number) => {
       const r = el.getBoundingClientRect()
-      Object.assign(m, { tx: (e.clientX - r.left) / r.width, ty: 1 - (e.clientY - r.top) / r.height, te: 1 })
+      Object.assign(m, { tx: (x - r.left) / r.width, ty: 1 - (y - r.top) / r.height, te: 1 })
     }
-    const out = () => (m.te = 0)
+    const out = () => void (m.te = 0)
     const ro = new ResizeObserver(size)
     const off = onQuality(size)
     const io = new IntersectionObserver(([e]) => {
@@ -125,16 +125,14 @@ export function Flow({ src, seed = 0, className = '' }: { src: string; seed?: nu
       ro.observe(el)
       io.observe(el)
     }, () => {})
-    host.addEventListener('pointermove', move, { passive: true })
-    host.addEventListener('pointerleave', out)
+    const unpoint = onPoint(host, move, out)
     return () => {
       dead = true
       stop?.()
       off()
       ro.disconnect()
       io.disconnect()
-      host.removeEventListener('pointermove', move)
-      host.removeEventListener('pointerleave', out)
+      unpoint()
       if (tex) of?.gl.deleteTexture(tex)
     }
   }, [src, seed, still])

@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Link, useLocation } from 'react-router-dom'
 import { useHref, useLang, useSwitchLangPath, useT } from '../lib/i18n'
 import { usePrefs, useReducedMotion } from '../lib/prefs'
+import { play } from './sound'
 import { SECTIONS, UIX } from './copy'
 import { Glyph } from './Glyph'
 
@@ -63,7 +64,7 @@ export function NetShell() {
   const href = useHref()
   const other = useSwitchLangPath()
   const reduced = useReducedMotion()
-  const { sound, toggleSound, sfx } = usePrefs()
+  const { sound, toggleSound } = usePrefs()
   const { here, away, top, tone } = useScrollState()
   const { pathname } = useLocation()
   const [menu, setMenu] = useState(false)
@@ -127,7 +128,7 @@ export function NetShell() {
             aria-label={sound ? t(UIX.soundOff) : t(UIX.soundOn)}
             onClick={() => {
               toggleSound()
-              if (!sound) setTimeout(() => sfx('confirm'), 0)
+              if (!sound) play('tap')
             }}
           >
             <Glyph name={sound ? 'sound' : 'mute'} size={14} />

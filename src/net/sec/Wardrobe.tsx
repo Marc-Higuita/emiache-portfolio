@@ -2,6 +2,8 @@ import { useRef, useState } from 'react'
 import { lazyPage } from '../../lib/lazyPage'
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from 'framer-motion'
 import { useLang, useT } from '../../lib/i18n'
+import { TOUCH } from '../../lib/gpu'
+import { twice } from '../../lib/point'
 import { usePrefs, useReducedMotion } from '../../lib/prefs'
 import { Heat } from '../../components/Heat'
 import { SceneSlot } from '../../components/SceneSlot'
@@ -86,6 +88,7 @@ export function Wardrobe() {
   const reduced = useReducedMotion()
   const { sfx } = usePrefs()
   const wrap = useRef<HTMLElement>(null)
+  const pair = useRef(twice())
   const near = useNear(wrap, '10% 0px')
   const [i, setI] = useState(0)
   const [side, setSide] = useState<'front' | 'back'>('front')
@@ -117,17 +120,17 @@ export function Wardrobe() {
     setSide('front')
     ctl.current.i = k
     ctl.current.phase = FRONT
-    sfx('hover')
+    sfx('hanger')
   }
   const turn = (s: 'front' | 'back') => {
     setSide(s)
     ctl.current.phase = s === 'front' ? FRONT : BACK
-    sfx('select')
+    sfx('cloth')
   }
   const inspect = (on: boolean) => {
     setZoom(on)
     ctl.current.zoom = on ? 1 : 0
-    sfx(on ? 'open' : 'close')
+    sfx('cloth')
   }
   const phrase = t(WARDROBE.phrases[(i * 2 + (side === 'back' ? 1 : 0)) % WARDROBE.phrases.length])
 
@@ -183,7 +186,7 @@ export function Wardrobe() {
           }}
           onPointerMove={(e) => {
             const d = drag.current
-            if (!d || e.pointerType !== 'mouse') return
+            if (!d || (e.pointerType !== 'mouse' && Math.abs(e.clientX - d.x) < 10)) return
             ctl.current.phase = Math.max(0.5, Math.min(4.5, d.phase + ((e.clientX - d.x) / 260) * 1.75))
           }}
           onPointerUp={(e) => {
@@ -192,11 +195,17 @@ export function Wardrobe() {
             ctl.current.busy = false
             if (!d) return
             const dx = e.clientX - d.x
-            const fast = Math.abs(dx) / Math.max(1, performance.now() - d.t) > 0.9
+            const fast = Math.abs(dx) / Math.max(1, performance.now() - d.t) > (e.pointerType === 'mouse' ? 0.9 : 0.5)
             if (fast && Math.abs(dx) > 60) go(i + (dx < 0 ? 1 : -1)) // flick: next garment
-            else if (e.pointerType === 'mouse' && Math.abs(dx) > 6) setSide(Math.abs(ctl.current.phase - BACK) < Math.abs(ctl.current.phase - FRONT) ? 'back' : 'front')
+            else if (Math.abs(dx) > 10) setSide(Math.abs(ctl.current.phase - BACK) < Math.abs(ctl.current.phase - FRONT) ? 'back' : 'front')
           }}
-          onDoubleClick={() => inspect(!zoom)}
+          // the finger turned out to be scrolling: the garment goes back to how it was
+          onPointerCancel={() => {
+            if (drag.current) ctl.current.phase = drag.current.phase
+            drag.current = null
+            ctl.current.busy = false
+          }}
+          onClick={(e) => pair.current(e) && inspect(!zoom)}
         >
           <SceneSlot poster={<img src="/studio/poster-rack.webp" alt="" />}>
             <WardrobeScene active={near} reduced={reduced} ctl={ctl} look={jump} onLook={setLook} />
@@ -229,13 +238,15 @@ export function Wardrobe() {
             </button>
             <span className="ward2-sep" />
             {LOOKS.map((l, k) => (
-              <button key={l} type="button" className={'key' + (look === k ? ' on' : '')} aria-pressed={look === k} onClick={() => { setJump({ i: k, n: Date.now() }); sfx('select') }}>
+              <button key={l} type="button" className={'key' + (look === k ? ' on' : '')} aria-pressed={look === k} onClick={() => { setJump({ i: k, n: Date.now() }); sfx('cloth') }}>
                 {l}
               </button>
             ))}
           </div>
           <p className="px dim ward2-tip">
-            {t({ en: 'Drag to turn the garment. Flick to change it. Double-click to zoom.', es: 'Arrastra para girar la prenda. Desliza rápido para cambiarla. Doble clic para acercar.' })}
+            {TOUCH
+              ? t({ en: 'Drag to turn the garment. Flick to change it. Double-tap to zoom.', es: 'Arrastra para girar la prenda. Desliza rápido para cambiarla. Toca dos veces para acercar.' })
+              : t({ en: 'Drag to turn the garment. Flick to change it. Double-click to zoom.', es: 'Arrastra para girar la prenda. Desliza rápido para cambiarla. Doble clic para acercar.' })}
           </p>
         </motion.div>
       </div>

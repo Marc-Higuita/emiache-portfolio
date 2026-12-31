@@ -116,7 +116,7 @@ export function World() {
                 type="button"
                 aria-pressed={group === g.id}
                 onClick={() => {
-                  sfx('select')
+                  sfx('shuffle')
                   setGroup(g.id)
                 }}
               >

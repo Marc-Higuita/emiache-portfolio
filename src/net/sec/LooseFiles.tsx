@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPE } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPE } from 'react'
 import { Heat } from '../../components/Heat'
 import { createPortal } from 'react-dom'
 import { useInView } from 'framer-motion'
@@ -118,6 +118,8 @@ export function LooseFiles() {
   const [view, setView] = useState<{ list: Item[]; at: number } | null>(null)
   const drag = useRef<{ id: string; px: number; py: number; x: number; y: number; far: boolean } | null>(null)
   const wasDrag = useRef(false)
+  const rest = useRef({ x: 0, y: 0, timer: 0 })
+  const [picked, setPicked] = useState<string | null>(null) // under a finger
 
   const spots = useMemo(() => {
     if (phone) {
@@ -138,22 +140,37 @@ export function LooseFiles() {
   const reset = () => setMoved({})
   const open = (f: File) => {
     const list = ALL.filter((x) => x.folder === f.folder)
-    sfx('open')
+    sfx('paper')
     setView({ list, at: list.findIndex((x) => x.id === f.id) })
   }
-  const close = useCallback(() => setView(null), [])
-  const move = useCallback((at: number) => setView((v) => v && { ...v, at }), [])
+  const close = useCallback(() => {
+    sfx('paperDown')
+    setView(null)
+  }, [sfx])
+  const move = useCallback((at: number) => {
+    sfx('paper')
+    setView((v) => v && { ...v, at })
+  }, [sfx])
 
   const down = (f: File, s: Spot) => (e: RPE<HTMLButtonElement>) => {
     wasDrag.current = false
-    if (e.pointerType !== 'mouse' || e.button !== 0) return
-    e.currentTarget.setPointerCapture(e.pointerId)
-    const at = moved[f.id] ?? s
-    drag.current = { id: f.id, px: e.clientX, py: e.clientY, x: at.x, y: at.y, far: false }
-    setTop((o) => [...o.filter((k) => k !== f.id), f.id])
+    if (e.button !== 0) return
+    const el = e.currentTarget
+    const { pointerId, clientX, clientY } = e
+    const take = () => {
+      el.setPointerCapture(pointerId)
+      const at = moved[f.id] ?? s
+      drag.current = { id: f.id, px: clientX, py: clientY, x: at.x, y: at.y, far: false }
+      setTop((o) => [...o.filter((k) => k !== f.id), f.id])
+    }
+    if (e.pointerType === 'mouse') return take()
+    // a finger that keeps moving is scrolling the page; one that rests on a file is picking it up
+    clearTimeout(rest.current.timer)
+    rest.current = { x: clientX, y: clientY, timer: window.setTimeout(() => { take(); setPicked(f.id) }, 230) }
   }
   const go = (e: RPE<HTMLButtonElement>) => {
     const d = drag.current
+    if (!d && Math.hypot(e.clientX - rest.current.x, e.clientY - rest.current.y) > 9) clearTimeout(rest.current.timer)
     if (!d || !box.current) return
     const [dx, dy] = [e.clientX - d.px, e.clientY - d.py]
     if (!d.far && Math.hypot(dx, dy) < 5) return
@@ -162,7 +179,24 @@ export function LooseFiles() {
     const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
     setMoved((m) => ({ ...m, [d.id]: { x: clamp(d.x + (dx / r.width) * 100, 3, 97), y: clamp(d.y + (dy / r.height) * 100, 5, 95) } }))
   }
-  const up = () => (drag.current = null)
+  const up = () => {
+    clearTimeout(rest.current.timer)
+    drag.current = null
+    setPicked(null)
+  }
+  // the page must hold still under a file that is being carried
+  useEffect(() => {
+    const el = box.current!
+    const hold = (e: TouchEvent) => drag.current && e.cancelable && e.preventDefault()
+    const menu = (e: Event) => (e as PointerEvent).pointerType !== 'mouse' && e.preventDefault()
+    el.addEventListener('touchmove', hold, { passive: false })
+    el.addEventListener('contextmenu', menu)
+    return () => {
+      clearTimeout(rest.current.timer)
+      el.removeEventListener('touchmove', hold)
+      el.removeEventListener('contextmenu', menu)
+    }
+  }, [])
 
   return (
     <div id="loose" className="recap">
@@ -180,7 +214,7 @@ export function LooseFiles() {
                   type="button"
                   aria-pressed={folder === f.id}
                   onClick={() => {
-                    sfx('select')
+                    sfx('folder')
                     reset()
                     setFolder(folder === f.id ? null : f.id)
                   }}
@@ -197,7 +231,7 @@ export function LooseFiles() {
               const off = folder ? f.folder !== folder : phone && !onPhone(i) && f.id !== SMALL
               const style = { '--x': dealt ? s.x : 50, '--y': dealt ? s.y : 50, '--h': s.h, '--r': `${dealt ? s.r : 0}deg`, '--i': i, zIndex: folder && !off ? 60 : top.indexOf(f.id) + 1 } as CSSProperties
               return (
-                <li key={f.id} className={'mon-file' + (CUT.test(f.id) ? ' cut' : '') + (f.id === BIG ? ' big' : '') + (off ? ' off' : '') + (moved[f.id] ? ' held' : '')} style={style}>
+                <li key={f.id} className={'mon-file' + (CUT.test(f.id) ? ' cut' : '') + (f.id === BIG ? ' big' : '') + (off ? ' off' : '') + (moved[f.id] ? ' held' : '') + (picked === f.id ? ' picked' : '')} style={style}>
                   <button
                     type="button"
                     disabled={off}
@@ -220,7 +254,7 @@ export function LooseFiles() {
           <button
             type="button"
             onClick={() => {
-              sfx('select')
+              sfx('shuffle')
               reset()
               setFolder(null)
               setTidy(false)
@@ -234,7 +268,7 @@ export function LooseFiles() {
             type="button"
             aria-pressed={tidy}
             onClick={() => {
-              sfx('select')
+              sfx('tidy')
               reset()
               setFolder(null)
               setTidy(true)

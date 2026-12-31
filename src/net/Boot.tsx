@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import { useT } from '../lib/i18n'
 import { usePrefs, useReducedMotion } from '../lib/prefs'
 import { TOUCH } from '../lib/gpu'
+import { play } from './sound'
 import { ahead } from '../lib/ahead'
 import { Curtain } from './Curtain'
 import { Glyph } from './Glyph'
@@ -30,7 +31,7 @@ function useEssentialLoad() {
 export function Boot({ onDone }: { onDone: () => void }) {
   const t = useT()
   const reduced = useReducedMotion()
-  const { sound, setSound } = usePrefs()
+  const { sound, setSound, sfx } = usePrefs()
   const p = useEssentialLoad()
   const [done, setDone] = useState(false)
   const real = useRef(0)
@@ -57,10 +58,10 @@ export function Boot({ onDone }: { onDone: () => void }) {
 
   const enter = useCallback(() => {
     if (leaving) return
-    if (sound) import('./sound').then((m) => m.play('boot'))
+    sfx('door')
     setLeaving(true)
     setTimeout(onDone, reduced ? 50 : 900)
-  }, [leaving, onDone, reduced, sound])
+  }, [leaving, onDone, reduced, sfx])
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
@@ -111,6 +112,7 @@ export function Boot({ onDone }: { onDone: () => void }) {
           onClick={(e) => {
             e.stopPropagation()
             setSound(!sound)
+            if (!sound) play('tap')
           }}
         >
           <Glyph name={sound ? 'sound' : 'mute'} size={14} /> {sound ? t({ en: 'Sound on', es: 'Con sonido' }) : t({ en: 'Sound off', es: 'Sin sonido' })}

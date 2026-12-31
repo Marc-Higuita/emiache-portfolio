@@ -97,7 +97,7 @@ const RULES: L[] = [
 /** A card that flips: back (deck) → front (activity) → info, and around again. */
 function FlipCard({ cat, src, onClose }: { cat: Cat; src: string; onClose: () => void }) {
   const t = useT()
-  const { blip } = usePrefs()
+  const { sfx } = usePrefs()
   const [turns, setTurns] = useState(0)
   useEffect(() => {
     const id = setTimeout(() => setTurns(1), 450)
@@ -118,7 +118,7 @@ function FlipCard({ cat, src, onClose }: { cat: Cat; src: string; onClose: () =>
         onClick={(e) => {
           e.stopPropagation()
           setTurns((n) => n + 1)
-          blip(1.5)
+          sfx('card')
         }}
         initial={{ y: 160, scale: 0.4, rotate: -10 }}
         animate={{ y: 0, scale: 1, rotate: 0 }}
@@ -188,6 +188,7 @@ function Fan({ cat, onOpen }: { cat: Cat; onOpen: (src: string) => void }) {
               viewport={{ once: true, margin: '-10%' }}
               transition={{ type: 'spring', stiffness: 120, damping: 16, delay: k * 0.03 }}
               whileHover={{ y: -40, scale: 1.12, zIndex: 50, transition: { type: 'spring', stiffness: 300, damping: 20 } }}
+              whileTap={{ y: -40, scale: 1.12, zIndex: 50, transition: { type: 'spring', stiffness: 300, damping: 20 } }}
             >
               <img src={cardSrc(cat, k + 1)} alt={`${t(d.name)} ${k + 1}`} loading="lazy" className="w-full rounded-lg shadow-xl" />
             </motion.button>
@@ -200,7 +201,7 @@ function Fan({ cat, onOpen }: { cat: Cat; onOpen: (src: string) => void }) {
 
 export default function Comuni() {
   const t = useT()
-  const { blip } = usePrefs()
+  const { sfx } = usePrefs()
   const [rollId, setRollId] = useState(0)
   const [rolling, setRolling] = useState(false)
   const [face, setFace] = useState<Face | null>(null)
@@ -229,11 +230,11 @@ export default function Comuni() {
     setFace(null)
     setDrawn(null)
     setRollId((r) => r + 1)
-    blip(0.7)
+    sfx('dice')
   }
   const reveal = (cat: Cat) => {
     setDrawn({ cat, src: cardSrc(cat, 1 + Math.floor(Math.random() * DECK[cat].count)) })
-    blip(1.4)
+    sfx('card')
   }
   const draw = (cat: Cat) => {
     if (!rolling) reveal(cat)
@@ -259,6 +260,7 @@ export default function Comuni() {
               animate={{ y: [0, 0], opacity: 1, rotate: [-6, 4, -3, 5][i] }}
               transition={{ type: 'spring', stiffness: 120, damping: 14, delay: 0.1 + i * 0.08 }}
               whileHover={{ y: -16, rotate: 0 }}
+              whileTap={{ y: -16, rotate: 0 }}
             />
           ))}
         </div>

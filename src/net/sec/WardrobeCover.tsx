@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import { FitLine } from '../../components/FitLine'
 import { Heat } from '../../components/Heat'
@@ -6,6 +6,7 @@ import { Frames } from '../../components/Frames'
 import { LAYERS, LOOK } from '../../data/studio'
 import { TOUCH } from '../../lib/gpu'
 import { useT } from '../../lib/i18n'
+import { onPoint } from '../../lib/point'
 import { useReducedMotion } from '../../lib/prefs'
 import { WARDROBE } from '../copy'
 import { useTall } from './shared'
@@ -35,18 +36,15 @@ export function WardrobeCover() {
   const front = (LOOK.length - 1) / 2
   const frame = (ms: number) => {
     if (reduced) return front
-    const aim = TOUCH ? Math.sin(ms / 1700) * 0.8 : mouse.current
+    const aim = TOUCH && !mouse.current ? Math.sin(ms / 1700) * 0.8 : mouse.current
     at.current += (aim - at.current) * 0.09
     return front * (1 + at.current)
   }
+  useEffect(() => onPoint(ref.current!, (x) => (mouse.current = (x / innerWidth) * 2 - 1), () => (mouse.current = 0)), [])
   return (
     <div
       ref={ref}
       className="wcover"
-      onPointerMove={(e) => {
-        if (e.pointerType === 'mouse') mouse.current = (e.clientX / innerWidth) * 2 - 1
-      }}
-      onPointerLeave={() => (mouse.current = 0)}
     >
       <div className="wcover-pin">
         <div className="grain" aria-hidden="true" />
