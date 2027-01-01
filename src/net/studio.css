@@ -361,3 +361,14 @@ a, button, summary { touch-action: manipulation; -webkit-tap-highlight-color: tr
 .mon-file.picked button { rotate: 0deg; scale: 1.14; }
 /* the closing words slide up over the rack: they must not take the finger meant for the clothes */
 .ward2-outro { pointer-events: none; }
+
+/* ───────── tablets and phones: what moves all the time moves only by sliding or fading, never by repainting ───────── */
+.intro-warm.lift { inset: 0 0 auto; height: 145svh; will-change: transform; -webkit-mask: linear-gradient(transparent, #000 45svh); mask: linear-gradient(transparent, #000 45svh); }
+@media (pointer: coarse) {
+  .say-head, .say-body, .ward2-line, .world4-title, .bye-hot .bye-body, .wcover-b .fit-t { animation: none; background-position: 38% 30%; }
+  .stu-cap, .stu.dark .stu-cap, .stu.dark .stu-cap.c5 { animation: none; -webkit-mask: none; mask: none; opacity: calc(var(--wo, 1) * 0.86); }
+  .stu-lamp img { animation: none; filter: drop-shadow(0 0 16px rgb(255 120 50 / 0.5)); }
+}
+/* machines that cannot keep up: the paint keeps its own grain, the one laid over the page goes */
+.lite .grain { display: none; }
+.lite .stu-veil, .lite .stu-over { text-shadow: none; }

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
+import { TOUCH } from '../lib/gpu'
 
 /**
  * Goes inside the Suspense of a scene. Tells its slot when the model is on screen (the still picture
@@ -29,7 +30,7 @@ export function Ease({ min = 0.8 }: { min?: number }) {
     if (dt > 0.25) return
     c.ema += (dt * 1000 - c.ema) * 0.06
     c.at += dt
-    if (c.at < 1.6 || c.ema < 34) return
+    if (c.at < 1.6 || c.ema < (TOUCH ? 24 : 34)) return
     const now = gl.getPixelRatio()
     if (now > min) setDpr(Math.max(min, now * 0.75))
     c.at = 0

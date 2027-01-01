@@ -5,7 +5,7 @@ import * as THREE from 'three'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { HEAT_GLSL, setType } from '../components/Heat'
 import { Ease } from './Ease'
-import { canvasDpr, canvasGl } from '../lib/gpu'
+import { canvasDpr, canvasGl, TOUCH } from '../lib/gpu'
 
 /**
  * The EMIACHE of the first home, closing the page: stands still, waves, and dances. The canvas covers the
@@ -174,7 +174,7 @@ export default function DanceScene({ active, reduced, lines, box }: { active: bo
       <Eye />
       <Suspense fallback={null}>
         <Body reduced={reduced} poke={poke} />
-        <ContactShadows position={[0, 0.002, 0]} opacity={0.6} scale={4} blur={2.2} far={1.4} color="#3a0800" />
+        <ContactShadows resolution={TOUCH ? 128 : 512} position={[0, 0.002, 0]} opacity={0.6} scale={4} blur={2.2} far={1.4} color="#3a0800" />
         <Through lines={lines} box={box} />
         <Ease />
       </Suspense>

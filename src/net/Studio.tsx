@@ -231,6 +231,7 @@ export function StudioSection() {
   const chairY = useTransform(p, [0.14, 0.27], ['16svh', '0svh'])
   // the heat climbs the wall from the floor, slowly, while he talks
   const warm = useTransform(p, [0.12, 0.36], ['130%', '-45%'])
+  const warmY = useTransform(p, [0.12, 0.36], ['130svh', '-45svh']) // the same climb without repainting its edge
 
   if (reduced)
     return (
@@ -256,7 +257,7 @@ export function StudioSection() {
     <section id="profile" ref={track} className="intro">
       <span id="about-me" className="intro-anchor" />
       <div className="intro-pin">
-        <motion.div className="intro-warm" style={{ ['--rise' as string]: warm }} aria-hidden="true">
+        <motion.div className={'intro-warm' + (TOUCH ? ' lift' : '')} style={TOUCH ? { y: warmY } : { ['--rise' as string]: warm }} aria-hidden="true">
           {chair && <Heat light={0.3} />}
         </motion.div>
         <motion.div

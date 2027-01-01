@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { picture } from '../lib/again'
+import { TOUCH } from '../lib/gpu'
 import { onPoint } from '../lib/point'
 import { useReducedMotion } from '../lib/prefs'
 import { onQuality, quality, tick } from '../lib/ticker'
@@ -104,7 +105,7 @@ export function Flow({ src, seed = 0, className = '' }: { src: string; seed?: nu
       c.drawImage(cv, 0, cv.height - h, w, h, 0, 0, w, h)
     }
     const size = () => {
-      const k = Math.min(0.75, 900 / Math.max(1, el.clientWidth)) * quality()
+      const k = Math.min(TOUCH ? 0.5 : 0.75, (TOUCH ? 560 : 900) / Math.max(1, el.clientWidth)) * quality()
       el.width = Math.max(2, Math.round(el.clientWidth * k))
       el.height = Math.max(2, Math.round(el.clientHeight * k))
       if (img.complete && img.naturalWidth) draw(performance.now())
@@ -118,7 +119,7 @@ export function Flow({ src, seed = 0, className = '' }: { src: string; seed?: nu
     const off = onQuality(size)
     const io = new IntersectionObserver(([e]) => {
       stop?.()
-      stop = e.isIntersecting && !still ? tick(draw) : undefined
+      stop = e.isIntersecting && !still ? tick(draw, el, true) : undefined
     }, { rootMargin: '10% 0px' })
     picture(src).then((i) => {
       if (dead) return

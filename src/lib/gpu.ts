@@ -6,6 +6,8 @@ export const TOUCH =
   (matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints ?? 0) > 1)
 
 const BIG = typeof window !== 'undefined' && Math.min(screen.width, screen.height) >= 700
+/** Computers and tablets: enough memory to keep the scenes built. */
+export const ROOMY = !TOUCH || BIG
 
 /** Pixel-ratio range for an R3F <Canvas>. */
 export function canvasDpr(max: number): [number, number] {

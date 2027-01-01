@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { TOUCH } from '../lib/gpu'
 import { onPoint } from '../lib/point'
 import { useReducedMotion } from '../lib/prefs'
 import { onQuality, quality, tick } from '../lib/ticker'
@@ -29,6 +30,9 @@ float heat(vec2 u){
   return smoothstep(.2,.78,a)*.92 + (s-.5)*.13; }
 `
 
+/** Samples of the melt: the grain hides the difference on a small, dense screen. */
+const TAPS = TOUCH ? 7 : 12
+
 const FRAG = `#version 300 es
 precision highp float;
 in vec2 v; out vec4 o;
@@ -45,9 +49,9 @@ ${HEAT_GLSL}void main(){
   float ax = mix(v.x, 1.-v.y, D.x);
   float r = B*pow(smoothstep(D.y,1.,ax),1.6) + B*.22*smoothstep(.62,.86,fb(u*2.1+T*.07))+near*.03+.0012;
   float s = 0.; float lod = clamp(log2(r*R.y*.35+1.),0.,5.);
-  for(int i=0;i<12;i++){ float a=float(i)*2.4+g*6.28, d=sqrt((float(i)+g)/12.)*r;
+  for(int i=0;i<${TAPS};i++){ float a=float(i)*2.4+g*6.28, d=sqrt((float(i)+g)/${TAPS}.)*r;
     s += textureLod(X, q+vec2(cos(a)*1.9/asp,sin(a))*d, lod).r; }
-  s /= 12.;
+  s /= ${TAPS}.;
   float wide = textureLod(X,q,min(6.,log2(R.y*.05))).r, far = textureLod(X,q,min(7.5,log2(R.y*.16))).r;
   if(K.a>.5){ s = clamp(s*1.08+(g-.5)*.22*s*(1.-s)*4.,0.,1.); o = vec4(K.rgb*s,s); return; }
   float x = .4+(heat(u*.9)-.45)*.62+(1.-wide)*.3+near*.35+L;
@@ -149,10 +153,13 @@ export function Heat({ lines, ink, font = "'EMI Wide'", track = -0.045, same = f
     let seen = false
     let dead = false
     const m = { x: 0.5, y: 0.5, e: 0, tx: 0.5, ty: 0.5, te: 0 }
+    let at: [number, number] | null = null // last place pointed at, measured only when it is drawn
     const born = Math.random() * 60
 
     const size = () => {
-      const k = words ? Math.max(Math.min(devicePixelRatio, 1.5) * quality(), 0.85) : 0.55 * quality()
+      let k = words ? Math.max(Math.min(devicePixelRatio, 1.5) * quality(), 0.85) : (TOUCH ? 0.42 : 0.55) * quality()
+      // tablets: many pixels, a modest chip
+      if (TOUCH) k = Math.min(k, Math.sqrt((620000 * quality()) / Math.max(1, el.clientWidth * el.clientHeight)))
       return [Math.max(2, Math.round(el.clientWidth * k)), Math.max(2, Math.round(el.clientHeight * k))]
     }
     /** The letters as a texture; again after a resize or if the browser threw the context away. */
@@ -197,6 +204,13 @@ export function Heat({ lines, ink, font = "'EMI Wide'", track = -0.045, same = f
         of = k
       }
       if (cv.width < w || cv.height < h) [cv.width, cv.height] = [Math.max(cv.width, w), Math.max(cv.height, h)]
+      if (at) {
+        const r = el.getBoundingClientRect()
+        m.tx = (at[0] - r.left) / r.width
+        m.ty = 1 - (at[1] - r.top) / r.height
+        m.te = m.tx > -0.1 && m.tx < 1.1 && m.ty > -0.2 && m.ty < 1.2 ? 1 : 0
+        at = null
+      }
       m.x += (m.tx - m.x) * 0.1
       m.y += (m.ty - m.y) * 0.1
       m.e += (m.te - m.e) * 0.06
@@ -218,11 +232,7 @@ export function Heat({ lines, ink, font = "'EMI Wide'", track = -0.045, same = f
     }
     let unpoint: (() => void) | undefined
     const move = (x: number, y: number) => {
-      if (!seen) return
-      const r = el.getBoundingClientRect()
-      m.tx = (x - r.left) / r.width
-      m.ty = 1 - (y - r.top) / r.height
-      m.te = m.tx > -0.1 && m.tx < 1.1 && m.ty > -0.2 && m.ty < 1.2 ? 1 : 0
+      if (seen) at = [x, y]
     }
     const io = new IntersectionObserver(([e]) => {
       seen = e.isIntersecting
@@ -230,7 +240,7 @@ export function Heat({ lines, ink, font = "'EMI Wide'", track = -0.045, same = f
       stop = undefined
       if (!seen) return
       lay()
-      if (!still) stop = tick(draw)
+      if (!still) stop = tick(draw, el, !words)
     }, { rootMargin: '20% 0px' })
     const again = () => seen && lay()
     const ro = new ResizeObserver(again)

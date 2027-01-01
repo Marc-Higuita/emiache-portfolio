@@ -58,7 +58,7 @@ export function Ambience() {
     }
     const look = () => {
       if (document.hidden || navigator.userActivation?.hasBeenActive === false) return
-      const talking = [...document.querySelectorAll('video')].some((v) => !v.paused && !v.muted)
+      const talking = !!document.querySelector('video[data-talk]') || [...document.querySelectorAll('video')].some((v) => !v.paused && !v.muted)
       const t = context().currentTime
       for (const { id, at, vol } of ROOMS) {
         const r = document.querySelector(at)?.getBoundingClientRect()

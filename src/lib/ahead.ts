@@ -1,3 +1,5 @@
+import { calm } from './ticker'
+
 /**
  * Brings the 3D models of the home page one after the other while the visitor is still on the first
  * screens, so none of them is waited for. On a metered or very slow line each one waits for its section.
@@ -41,5 +43,11 @@ export async function ahead() {
     } catch {
       return // the section asks for it again when it comes
     }
+  }
+  // everything is here: build the scenes one by one, never under a moving finger
+  for (const slot of document.querySelectorAll('.scene-slot')) {
+    do await new Promise((r) => setTimeout(r, 900))
+    while (!calm())
+    slot.dispatchEvent(new Event('build'))
   }
 }

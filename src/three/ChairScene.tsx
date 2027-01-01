@@ -4,7 +4,7 @@ import { ContactShadows, useGLTF } from '@react-three/drei'
 import type { MotionValue } from 'framer-motion'
 import * as THREE from 'three'
 import { Ease } from './Ease'
-import { canvasDpr, canvasGl } from '../lib/gpu'
+import { canvasDpr, canvasGl, TOUCH } from '../lib/gpu'
 
 /**
  * EMIACHE in the Rimax chair with the MacBook (MacSession.glb, 19 s loop).
@@ -42,7 +42,7 @@ function Chair({ progress, reduced }: { progress: MotionValue<number>; reduced: 
       <group ref={spin}>
         <primitive object={scene} />
       </group>
-      <ContactShadows position={[0, 0, 0]} opacity={0.4} scale={3.4} blur={2.4} far={1.2} />
+      <ContactShadows resolution={TOUCH ? 128 : 512} position={[0, 0, 0]} opacity={0.4} scale={3.4} blur={2.4} far={1.2} />
     </>
   )
 }
