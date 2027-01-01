@@ -1,14 +1,16 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
+import { SceneBoundary } from '../../components/SceneSlot'
+import { lazyPage } from '../../lib/lazyPage'
 import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion'
 import type { Face } from '../../three/Dice'
-import { BACK, CATS, type Cat } from '../../three/CardTable'
+import { BACK, CATS, type Cat } from '../../data/deck'
 import { ScrollParagraph } from '../../components/About'
 import { icon } from '../../net/Window'
 import { fileOf, storyBeats } from './shared'
 import { UI, useLang, useT, type L } from '../../lib/i18n'
 import { usePrefs } from '../../lib/prefs'
 
-const CardTable = lazy(() => import('../../three/CardTable'))
+const CardTable = lazyPage(() => import('../../three/CardTable'))
 
 const PURPLE = '#5b2a86'
 
@@ -380,9 +382,11 @@ export default function Comuni() {
           />
         ))}
         <motion.div className="relative mt-6 h-[78vh] min-h-[30rem]" style={{ scale: tableScale }}>
+          <SceneBoundary fallback={null}>
           <Suspense fallback={null}>
             <CardTable rollId={rollId} onResult={onResult} onPick={draw} glow={drawn?.cat ?? null} felt="#4a2370" />
           </Suspense>
+          </SceneBoundary>
           <div className="pointer-events-none absolute bottom-4 left-5 flex flex-wrap gap-1.5">
             {CATS.map((c) => (
               <span key={c} className="label rounded-full px-2.5 py-1" style={{ background: DECK[c].color }}>

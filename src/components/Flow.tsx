@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { picture } from '../lib/again'
 import { onPoint } from '../lib/point'
 import { useReducedMotion } from '../lib/prefs'
 import { onQuality, quality, tick } from '../lib/ticker'
@@ -73,8 +74,7 @@ export function Flow({ src, seed = 0, className = '' }: { src: string; seed?: nu
     let stop: (() => void) | undefined
     let dead = false
     const m = { x: 0.5, y: 0.5, e: 0, tx: 0.5, ty: 0.5, te: 0 }
-    const img = new Image()
-    img.src = src
+    let img = new Image()
     const draw = (now: number) => {
       const k = getKit()
       if (!k) return void c.drawImage(img, 0, 0, el.width, el.height)
@@ -120,8 +120,9 @@ export function Flow({ src, seed = 0, className = '' }: { src: string; seed?: nu
       stop?.()
       stop = e.isIntersecting && !still ? tick(draw) : undefined
     }, { rootMargin: '10% 0px' })
-    img.decode().then(() => {
+    picture(src).then((i) => {
       if (dead) return
+      img = i
       ro.observe(el)
       io.observe(el)
     }, () => {})

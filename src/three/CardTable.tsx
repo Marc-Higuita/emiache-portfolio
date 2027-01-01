@@ -4,25 +4,31 @@ import { Canvas, useFrame, useLoader, type ThreeEvent } from '@react-three/fiber
 import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { FACES, NORMALS, faceTextures, roundedCube, type Face } from './Dice'
+import { BACK, CATS, type Cat } from '../data/deck'
+import { picture } from '../lib/again'
 import { canvasDpr, canvasGl, shadowSize } from '../lib/gpu'
 
-export type Cat = Exclude<Face, 'comodin'>
-export const CATS: Cat[] = ['actuar', 'escribir', 'dibujar', 'reto']
 export const DECK_X: Record<Cat, number> = { actuar: -2.1, escribir: -0.7, dibujar: 0.7, reto: 2.1 }
 const DECK_Z = -0.1
 const CARD_W = 0.9
 const CARD_D = CARD_W * (397 / 227)
 const LAYER = 0.035
 
-export const BACK: Record<Cat, string> = {
-  actuar: '/comuni/cards/back-01.webp',
-  escribir: '/comuni/cards/back-02.webp',
-  dibujar: '/comuni/cards/back-05.webp',
-  reto: '/comuni/cards/back-04.webp',
+/** The plain texture loader gives up at the first failure, and takes the whole page with it. */
+class SureLoader extends THREE.TextureLoader {
+  load(url: string, ok?: (t: THREE.Texture<HTMLImageElement>) => void, _?: (e: ProgressEvent) => void, fail?: (e: unknown) => void) {
+    const t = new THREE.Texture<HTMLImageElement>()
+    picture(url).then((i) => {
+      t.image = i
+      t.needsUpdate = true
+      ok?.(t)
+    }, fail)
+    return t
+  }
 }
 
 function Deck({ cat, glow, layers, onPick }: { cat: Cat; glow: boolean; layers: number; onPick: (c: Cat) => void }) {
-  const tex = useLoader(THREE.TextureLoader, BACK[cat])
+  const tex = useLoader(SureLoader, BACK[cat])
   tex.colorSpace = THREE.SRGBColorSpace
   tex.anisotropy = 8
   const g = useRef<THREE.Group>(null!)

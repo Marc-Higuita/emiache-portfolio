@@ -302,7 +302,7 @@
 /* round 5 */
 .proj { position: relative; isolation: isolate; overflow: hidden; }
 .proj-haze { filter: saturate(1.45) brightness(1.12); }
-.proj-img { background: none; -webkit-mask: linear-gradient(90deg, #000 86%, transparent); mask: linear-gradient(90deg, #000 86%, transparent); }
+.proj-img { background: none 50% / cover; -webkit-mask: linear-gradient(90deg, #000 86%, transparent); mask: linear-gradient(90deg, #000 86%, transparent); }
 .proj.flip .proj-img { -webkit-mask: linear-gradient(270deg, #000 86%, transparent); mask: linear-gradient(270deg, #000 86%, transparent); }
 .proj-txt::before { background: linear-gradient(90deg, transparent, rgb(12 9 8 / 0.34) 60%); }
 .proj.flip .proj-txt::before { background: linear-gradient(270deg, transparent, rgb(12 9 8 / 0.34) 60%); }
